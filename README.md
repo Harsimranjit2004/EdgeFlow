@@ -1,0 +1,86 @@
+# EdgeFlow native inference runner
+
+This repository contains a TinyCNN-focused C++17 inference runner backed by the locally checked-out ExecuTorch runtime. It is an engineering milestone, not yet a general-purpose SDK.
+
+## Prerequisites
+
+- macOS or Linux with CMake and a C++17 compiler.
+- Python environment configured at `.venv/bin/python` with PyTorch and the ExecuTorch export dependencies.
+- ExecuTorch source in `third_party/executorch`, with core, runtime, file data loader, portable kernels and portable operator-registration archives built. The root CMake configuration defaults to the Debug archives under `third_party/executorch/cmake-out`.
+- The model artifact `models/tinycnn.pte` and binary Float32 fixtures. Model and `.f32` files are ignored by Git in this checkout; generate or obtain these locally.
+
+## Build
+
+Configure and build the runtime dependencies first according to the local ExecuTorch checkout. Then:
+
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+The runner links portable kernels and force-loads the portable operator registration archive. If the ExecuTorch archives are elsewhere, set `EXECUTORCH_CORE_LIBRARY`, `EXECUTORCH_RUNTIME_LIBRARY`, `EXECUTORCH_DATA_LOADER_LIBRARY`, `EXECUTORCH_PORTABLE_KERNELS_LIBRARY`, and `EXECUTORCH_PORTABLE_OPS_LIBRARY` at CMake configure time.
+
+## Export and reproducible references
+
+The export implementation is `scripts/export_tinycnn.py`. It creates the seeded evaluation-mode TinyCNN and its initial input/reference artifacts. Review the script before regenerating base artifacts because exporting may replace the model file. Fixture generation checks the model SHA recorded in `models/fixture.json` before producing deterministic input/reference pairs:
+
+```bash
+.venv/bin/python scripts/generate_reference_fixtures.py
+```
+
+The generated fixture and reproducibility manifests record input/model checksums and framework metadata. Float32 files are interpreted as native little-endian binary on the supported Apple Silicon/Linux test machines; the current runner and Python tools assume this representation. The model contract is input `[1, 3, 32, 32]` Float32 and output `[1, 10]` Float32.
+
+## Native inference and parity
+
+```bash
+./build/edgeflow_low_level models/tinycnn.pte models/input.f32 models/actual.f32
+.venv/bin/python scripts/verify_numerical_parity.py \
+  --expected models/expected.f32 --actual models/actual.f32 \
+  --atol 1e-5 --rtol 1e-4
+```
+
+The checker compares every element using `abs(actual-expected) <= atol + rtol*abs(expected)`, reports maximum/mean absolute error, RMSE and relative-error diagnostics, and returns nonzero on invalid files or parity failure. Run the deterministic native end-to-end suite with:
+
+```bash
+ctest --test-dir build -R 'NumericalParity|TinyCNNNumericalParity|InputBindingNegativeTests' --output-on-failure
+```
+
+## Benchmark
+
+A normal three-argument invocation remains supported. Benchmark defaults are 10 warm-ups and 100 measured iterations; explicit configuration and JSON output:
+
+```bash
+./build/edgeflow_low_level models/tinycnn.pte models/input.f32 build/actual.f32 \
+  --benchmark --warmup 10 --iterations 100 \
+  --repeat-input models/input_second.f32 --repeat-output build/repeat.f32 \
+  --expected models/expected.f32 --json build/benchmark.json
+```
+
+The benchmark loads Program and Method once, rebinds inputs for each iteration, and separates binding, execution, retrieval, copying and end-to-end timings. Latency percentiles use the nearest-rank definition `ceil(p*n)`; standard deviation is population standard deviation. P99 from small samples is indicative only, not robust tail-latency evidence. JSON includes initialization phases, allocator capacity/usage, application-owned buffer sizes and supported RSS snapshots. Temporary allocator usage is measured after execution and is not peak temporary usage. Explicit arena capacities are not total process memory. Timing and RSS are platform/build dependent; use a Release build for performance comparisons and do not compare sanitizer timings with Release timings.
+
+## Sanitizers and lifecycle stress
+
+Configure a separate instrumented build:
+
+```bash
+cmake -S . -B build-sanitize -DEDGEFLOW_ENABLE_SANITIZERS=ON
+cmake --build build-sanitize --target edgeflow_low_level
+ctest --test-dir build-sanitize --output-on-failure
+```
+
+This option instruments EdgeFlow native targets with AddressSanitizer and UndefinedBehaviorSanitizer. Prebuilt ExecuTorch static archives are not instrumented unless rebuilt separately with matching sanitizer flags. LeakSanitizer availability depends on platform/toolchain; do not treat its absence as a clean leak result.
+
+Ordinary lifecycle smoke test (three fresh processes) is part of CTest. Extended stress:
+
+```bash
+cmake --build build --target edgeflow_lifecycle_stress
+```
+
+The extended script runs 1,000 fresh-process initialize/destroy cycles. It exercises process teardown and failure cleanup, but is not a same-process 1,000-cycle leak-accumulation test. RSS growth alone is not proof of a leak because allocators and the OS may retain pages.
+
+## Expected behavior and limitations
+
+Successful inference writes ten Float32 values (40 bytes) to the requested output path. The runner validates the TinyCNN-specific input/output contract and currently reports a deprecated `Method::get_input()` API warning in some ExecuTorch versions; the call is used to verify memory-planned input copying. Model/operator coverage, binary endianness assumptions, memory estimates, and benchmark environment data are specific to this checkout. No public C ABI, asynchronous scheduler, compatibility resolver, or general model-admission layer is provided yet.
+
+Troubleshooting: verify model/input sizes and fixture manifest hashes; ensure portable operator registration was force-loaded; inspect configured archive paths; use a fresh output path (CTest does this automatically); and run the parity checker separately to distinguish runner failure from numerical mismatch.
