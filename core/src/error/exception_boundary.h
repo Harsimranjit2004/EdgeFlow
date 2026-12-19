@@ -1,6 +1,7 @@
 #pragma once
 
 #include "error.h"
+#include "status_error.h"
 
 #include <new>
 #include <stdexcept>
@@ -26,6 +27,14 @@ ef_status_t boundary(
         return set(
             EF_OUT_OF_MEMORY,
             "Memory allocation failed"
+        );
+
+    } catch (const StatusError& ex) {
+        // A typed failure from an adapter carries its own stable status; keep
+        // the message so the C caller can diagnose the stage.
+        return set(
+            ex.status(),
+            ex.what()
         );
 
     } catch (const std::invalid_argument& ex) {

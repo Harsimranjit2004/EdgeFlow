@@ -240,6 +240,17 @@ int main() {
         std::memcpy(&survived_value, surviving->data(), sizeof(survived_value));
         check(survived_value == 3.0f, "output bytes changed after predictor destruction");
 
+        const ef_status_t mapped = error::boundary([]() -> ef_status_t {
+            throw error::StatusError(EF_NOT_FOUND, "missing model");
+        });
+        check(mapped == EF_NOT_FOUND, "boundary did not preserve the StatusError status");
+        check(std::string(error::message()) == "missing model",
+              "boundary did not preserve the StatusError message");
+
+        const ef_status_t cleared = error::boundary([]() -> ef_status_t { return EF_OK; });
+        check(cleared == EF_OK, "clean call failed");
+        check(error::message()[0] == '\0', "success did not clear the last error");
+
         std::cout << "Adapter contract test passed: seam, lifecycle, errors, close policy, "
                      "output ownership\n";
         return 0;
