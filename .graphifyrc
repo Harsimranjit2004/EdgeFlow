@@ -1,0 +1,9 @@
+# graphify project configuration
+# Every header in this repository is C++-parseable: the public ones guard their
+# declarations with extern "C", and the private ones are C++ classes. Parsing
+# them as C++ is what lets the graph see the class-shaped internals.
+language.h=cpp
+
+# Query defaults tuned for this repository: depth 3 reaches doc -> assignment -> code.
+query_depth=3
+query_budget=2500

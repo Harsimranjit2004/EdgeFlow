@@ -1,0 +1,31 @@
+{
+  "configurations": [
+    {
+      "name": "EdgeFlow (macOS arm64, C++17)",
+      "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+      "includePath": [
+        "${workspaceFolder}/core/include",
+        "${workspaceFolder}/core/src",
+        "${workspaceFolder}/third_party/executorch",
+        "${workspaceFolder}/third_party/executorch/runtime/core/portable_type/c10",
+        "${workspaceFolder}/third_party/executorch/cmake-out/include"
+      ],
+      "defines": [
+        "EF_USE_SHARED"
+      ],
+      "cStandard": "c17",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "macos-clang-arm64",
+      "compilerPath": "/usr/bin/clang++",
+      "browse": {
+        "path": [
+          "${workspaceFolder}/core",
+          "${workspaceFolder}/tests",
+          "${workspaceFolder}/examples"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      }
+    }
+  ],
+  "version": 4
+}

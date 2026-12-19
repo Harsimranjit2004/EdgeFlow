@@ -1,0 +1,12 @@
+# graphify scan exclusions for the EdgeFlow repository
+# The ExecuTorch checkout and its build tree are third-party; they are not this codebase.
+third_party/
+build/
+build-sanitize/
+.venv/
+models/
+graphify-out/
+benchmarks/
+runtimes/
+bindings/
+.DS_Store

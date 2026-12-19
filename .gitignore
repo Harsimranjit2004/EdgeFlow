@@ -1,0 +1,22 @@
+build*/
+cmake-build-*/
+.vscode/.cmake/
+.vscode/ipch/
+.venv/
+.DS_Store
+__pycache__/
+*.o
+*.a
+*.dylib
+models/*.pte
+models/*.f32
+
+# graphify context graph — regenerable, see AGENTS.md
+graphify-out/
+
+# clangd compile database link (recreated by scripts/setup_compile_commands.sh)
+compile_commands.json
+
+# local tool caches and scratch notes
+.cache/
+idea.md

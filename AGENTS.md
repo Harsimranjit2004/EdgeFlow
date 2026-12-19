@@ -1,0 +1,91 @@
+# AGENTS.md — working in this repository
+
+EdgeFlow is an on-device ML orchestration SDK. This checkout is the **M0 vertical slice plus the
+beginning of the public C ABI (W2)**. It is an engineering milestone, not a released SDK.
+
+## Where the plan lives
+
+Read these before starting work; they are the intent, while the code is the state.
+
+| Path | What it is |
+|---|---|
+| `docs/curriculum/README.md` | Hierarchy: milestones → workshops → assignments, and the working agreement |
+| `docs/curriculum/ROADMAP.md` | M0–M14 outcomes, P0/P1 delivery split, current position |
+| `docs/curriculum/m0/w2/README.md` | The W2 catalogue A01–A12 and the invariants it guards |
+| `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
+| `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
+
+Current position: **A09 complete, A10 (Run and Execution) next.** Contracts live in
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` and `ADR-0002-predictor-contract.md`. Do not start
+a later assignment before the earlier one's conformance test is green.
+
+## Build and test
+
+```bash
+# Core library + all EdgeFlow tests (no ExecuTorch required for these targets)
+cmake -S . -B build && cmake --build build
+ctest --test-dir build -R EdgeFlow --output-on-failure
+
+# Editor/LSP compile database (clangd, cpptools). Run after adding a source file.
+./scripts/setup_compile_commands.sh
+
+# Everything (needs the ExecuTorch checkout + its Debug archives under third_party/executorch/cmake-out)
+ctest --test-dir build --output-on-failure
+
+# Instrumented lane
+cmake -S . -B build-sanitize -DEDGEFLOW_ENABLE_SANITIZERS=ON
+cmake --build build-sanitize && ctest --test-dir build-sanitize -R EdgeFlow --output-on-failure
+```
+
+Note: the root `CMakeLists.txt` calls `find`-style existence checks on the ExecuTorch archives at
+configure time, so a fresh configure fails on a machine without them. The `build/` directory that
+ships with this checkout is already configured; prefer building into it, or configure with the
+`EXECUTORCH_*_LIBRARY` cache variables pointed at a real checkout.
+
+## Invariants you must not break
+
+1. **The public headers are the product.** `core/include/edgeflow/*.h` is C11 and C++17 clean, and
+   nothing from `core/src/` may appear in them.
+2. **No exception crosses the ABI.** Every `extern "C" EF_API` entry point goes through
+   `edgeflow::error::boundary`.
+3. **Handles are tokens, never pointers to objects.** A caller-supplied handle is a map key. Never
+   dereference it.
+4. **A caller's success must clear the last error.** `boundary` clears on entry; do not leave a stale
+   message behind on the happy path.
+5. **Struct growth is additive.** New fields go at the end of a public struct with a
+   `struct_version` bump; a function signature change is a soname change.
+6. **Borrowed input, owned output.** Input bytes are borrowed for the duration of a call; output bytes
+   are copied into an EdgeFlow `Buffer` and released by exactly one owner.
+7. **Validate tensor metadata without touching `descriptor->data`.** Hostile sizes must produce a
+   status, not a read.
+
+## Testing conventions
+
+* One test binary per concern, registered with `add_test` in the root `CMakeLists.txt`.
+* `tests/conformance/` compiles as **C11** and uses only the public headers — that is what makes it a
+  conformance test rather than a unit test.
+* Negative paths are first-class: for every status code a public function can return, there is a test
+  that reaches it.
+* `tests/smoke_test.cpp` is stale (expects version `0.1.0`, is not registered in CMake). Do not
+  resurrect it; extend the registered tests instead.
+
+## Context graph
+
+`graphify-out/` holds a knowledge graph of this repository (code + curriculum + design docs). It is
+gitignored and regenerable.
+
+```bash
+graphify query "how does a buffer reach the caller"      # broad traversal
+graphify def ef_engine_create                              # file:line
+graphify callers register_engine --depth 2                 # impact
+graphify explain "HandleTable"                             # neighbourhood
+graphify update .                                           # after code changes (no LLM)
+```
+
+Ask the graph first for structural questions, then `read_file` the lines it points at.
+
+## Style
+
+C++17, no exceptions out of the ABI, `snake_case` for the C surface, `PascalCase` types and
+`camelCase`/`snake_case` internals matching the file you are in. Comments explain *why* a constraint
+exists, not what the next line does — the current code is the model to follow.
