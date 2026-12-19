@@ -1,6 +1,6 @@
 # ADR-0005 — ExecuTorch adapter contract (W3-A01)
 
-**Status:** accepted · **Date:** 2026-12-19 · **Scope:** M0 / W3 — Real ExecuTorch Adapter
+**Status:** implemented (W3-A01…A09) · **Date:** 2026-12-19 · **Scope:** M0 / W3 — Real ExecuTorch Adapter
 **Assignment:** W3-A01 — Adapter Boundary and Contract
 
 ## Context

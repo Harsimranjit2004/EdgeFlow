@@ -252,6 +252,7 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER)
     add_library(edgeflow_executorch_adapter STATIC
         core/src/adapter/executorch/executorch_adapter.cpp
         core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/register_builtin.cpp
     )
     add_library(edgeflow::executorch_adapter ALIAS edgeflow_executorch_adapter)
     target_compile_features(edgeflow_executorch_adapter PRIVATE cxx_std_17)
@@ -316,6 +317,59 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER)
             ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
     )
     set_tests_properties(EdgeFlowExecuTorchAdapterTest PROPERTIES TIMEOUT 120)
+
+    # W3-A09 — a pure-C caller reaching the real ExecuTorch adapter through
+    # ef_engine_create -> ef_predictor_create("<model>.pte") -> predict / submit.
+    add_executable(edgeflow_predictor_executorch_abi_test
+        tests/conformance/test_predictor_executorch_abi.c
+        tests/fixtures/executorch_test_support.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/register_builtin.cpp
+        core/src/api/c_api.cpp
+        core/src/api/c_api_buf.cpp
+        core/src/api/c_api_predictor.cpp
+        core/src/api/c_api_run.cpp
+        core/src/buffer/output_owner.cpp
+        core/src/engine/version.cpp
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_predictor_executorch_abi_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_link_libraries(edgeflow_predictor_executorch_abi_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_predictor_executorch_abi_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_predictor_executorch_abi_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    set_target_properties(edgeflow_predictor_executorch_abi_test PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+    )
+    add_test(NAME EdgeFlowPredictorExecutorchAbiTest
+        COMMAND edgeflow_predictor_executorch_abi_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
+            ${CMAKE_CURRENT_BINARY_DIR}/edgeflow_corrupt_model.pte
+    )
+    set_tests_properties(EdgeFlowPredictorExecutorchAbiTest PROPERTIES TIMEOUT 120)
 endif()
 
 add_executable(edgeflow_tests tests/test_edgeflow.cpp)

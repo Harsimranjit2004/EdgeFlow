@@ -15,9 +15,10 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **A09 complete, A10 (Run and Execution) next.** Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` and `ADR-0002-predictor-contract.md`. Do not start
-a later assignment before the earlier one's conformance test is green.
+Current position: **M0 / W3 complete — real ExecuTorch adapter behind the public C ABI.** Contracts live
+in `docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0005-executorch-adapter.md`. Next:
+W4 Compatibility Resolver. Do not start a later assignment before the earlier one's conformance test is
+green.
 
 ## Build and test
 

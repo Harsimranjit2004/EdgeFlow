@@ -2,13 +2,27 @@
 
 #include "execution/execution_dispatcher.h"
 
+#include <mutex>
 #include <stdexcept>
 #include <utility>
 
 namespace edgeflow {
 
+namespace {
+
+// Guarded by its own mutex so registering a resolver cannot race a lookup.
+std::mutex resolver_mutex;
+ExecutorResolver executor_resolver;
+
+}  // namespace
+
 Engine::Engine(EngineConfig config)
     : config_(std::move(config)) {}
+
+void Engine::set_executor_resolver(ExecutorResolver resolver) {
+    std::lock_guard<std::mutex> lock(resolver_mutex);
+    executor_resolver = std::move(resolver);
+}
 
 Engine::~Engine() {
     // Drains and joins outside every registry lock. A queued task holds a
@@ -53,14 +67,26 @@ std::shared_ptr<ExecutionInterface> Engine::create_executor(const std::string& n
     {
         std::lock_guard<std::mutex> lock(executors_mutex_);
         const auto found = executors_.find(name);
-        if (found == executors_.end()) return nullptr;
-        factory = found->second;
+        if (found != executors_.end()) {
+            factory = found->second;
+        }
+    }
+
+    if (!factory) {
+        // Explicit registrations always win; the built-in resolver is only a
+        // fallback for a name the map does not know (a model path in M0).
+        ExecutorResolver resolver;
+        {
+            std::lock_guard<std::mutex> lock(resolver_mutex);
+            resolver = executor_resolver;
+        }
+        return resolver ? resolver(name) : nullptr;
     }
 
     // Construction happens outside the lock: a factory allocates, may throw, and
     // could re-enter the engine. Holding the registry mutex there would turn a
     // slow load into a stall for every other lookup.
-    return factory ? factory() : nullptr;
+    return factory();
 }
 
 }  // namespace edgeflow

@@ -19,6 +19,11 @@ class ExecutionDispatcher;
 // by name only; the factory itself never crosses the boundary.
 using ExecutorFactory = std::function<std::shared_ptr<ExecutionInterface>()>;
 
+// Resolves a model name the explicit factory map does not know. Installed by an
+// adapter translation unit (W3) so the core library never links a runtime
+// itself; the resolver returns null when the name is not its model.
+using ExecutorResolver = std::function<std::shared_ptr<ExecutionInterface>(const std::string&)>;
+
 class Engine final : public HandleObject {
 public:
     explicit Engine(EngineConfig config);
@@ -41,6 +46,10 @@ public:
     // Returns null when no factory is registered under `name`. The factory runs
     // outside the registry lock so it cannot deadlock a concurrent lookup.
     std::shared_ptr<ExecutionInterface> create_executor(const std::string& name) const;
+
+    // Process-wide fallback for names not present in the explicit map. Not part
+    // of the public ABI; adapters call it from their own translation unit.
+    static void set_executor_resolver(ExecutorResolver resolver);
 
     // Created on first use so an engine that never submits starts no thread.
     // Shut down (drained and joined) by ~Engine.
