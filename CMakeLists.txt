@@ -1,0 +1,538 @@
+cmake_minimum_required(VERSION 3.20)
+project(EdgeFlow VERSION 0.0.1 LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(EDGEFLOW_ENABLE_SANITIZERS
+    "Instrument EdgeFlow native code with AddressSanitizer and UBSan"
+    OFF
+)
+option(EDGEFLOW_ENABLE_TSAN
+    "Instrument EdgeFlow native code with ThreadSanitizer"
+    OFF
+)
+if(EDGEFLOW_ENABLE_SANITIZERS AND EDGEFLOW_ENABLE_TSAN)
+    message(FATAL_ERROR "Enable either ASan/UBSan or ThreadSanitizer, not both")
+endif()
+if(EDGEFLOW_ENABLE_SANITIZERS)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+        add_link_options(-fsanitize=address,undefined)
+    else()
+        message(FATAL_ERROR "EDGEFLOW_ENABLE_SANITIZERS requires Clang or GCC")
+    endif()
+endif()
+if(EDGEFLOW_ENABLE_TSAN)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+        add_link_options(-fsanitize=thread)
+    else()
+        message(FATAL_ERROR "EDGEFLOW_ENABLE_TSAN requires Clang or GCC")
+    endif()
+endif()
+
+enable_testing()
+find_package(Threads REQUIRED)
+add_executable(
+    edgeflow_low_level
+    examples/native/low_level_runner.cpp
+)
+set(EXECUTORCH_CORE_LIBRARY
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/executorch/cmake-out/Debug/libexecutorch_core.a"
+    CACHE FILEPATH "Path to the built ExecuTorch core static library"
+)
+if(NOT EXISTS "${EXECUTORCH_CORE_LIBRARY}")
+    message(FATAL_ERROR
+        "ExecuTorch core library not found at ${EXECUTORCH_CORE_LIBRARY}. "
+        "Configure and build ExecuTorch first."
+    )
+endif()
+
+set(EDGEFLOW_PYTHON_EXECUTABLE
+    "${CMAKE_CURRENT_SOURCE_DIR}/.venv/bin/python"
+    CACHE FILEPATH "Python environment containing the ExecuTorch build dependencies"
+)
+execute_process(
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}" -c "import torch; print(torch.__path__[0])"
+    OUTPUT_VARIABLE EDGEFLOW_TORCH_PACKAGE_DIR
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+    RESULT_VARIABLE EDGEFLOW_TORCH_LOOKUP_RESULT
+)
+if(NOT EDGEFLOW_TORCH_LOOKUP_RESULT EQUAL 0)
+    message(FATAL_ERROR
+        "Could not locate PyTorch headers using ${EDGEFLOW_PYTHON_EXECUTABLE}. "
+        "Install torch in the configured Python environment."
+    )
+endif()
+set(EDGEFLOW_EXECUTORCH_INCLUDE_DIRS
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party"
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/executorch/runtime/core/portable_type/c10"
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/executorch/cmake-out/include"
+    "${EDGEFLOW_TORCH_PACKAGE_DIR}/include"
+    "${EDGEFLOW_TORCH_PACKAGE_DIR}/include/torch/csrc/api/include"
+)
+
+add_library(EdgeFlowExecuTorchCore STATIC IMPORTED GLOBAL)
+set_target_properties(EdgeFlowExecuTorchCore PROPERTIES
+    IMPORTED_LOCATION "${EXECUTORCH_CORE_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}"
+)
+set(EXECUTORCH_RUNTIME_LIBRARY
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/executorch/cmake-out/Debug/libexecutorch.a"
+    CACHE FILEPATH "Path to the built ExecuTorch runtime static library"
+)
+if(NOT EXISTS "${EXECUTORCH_RUNTIME_LIBRARY}")
+    message(FATAL_ERROR
+        "ExecuTorch runtime library not found at ${EXECUTORCH_RUNTIME_LIBRARY}. "
+        "Configure and build ExecuTorch first."
+    )
+endif()
+
+add_library(EdgeFlowExecuTorchRuntime STATIC IMPORTED GLOBAL)
+set_target_properties(EdgeFlowExecuTorchRuntime PROPERTIES
+    IMPORTED_LOCATION "${EXECUTORCH_RUNTIME_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}"
+)
+
+set(EXECUTORCH_DATA_LOADER_LIBRARY
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/executorch/cmake-out/extension/data_loader/Debug/libextension_data_loader.a"
+    CACHE FILEPATH "Path to the built ExecuTorch data loader static library"
+)
+if(NOT EXISTS "${EXECUTORCH_DATA_LOADER_LIBRARY}")
+    message(FATAL_ERROR
+        "ExecuTorch data loader library not found at ${EXECUTORCH_DATA_LOADER_LIBRARY}. "
+        "Enable EXECUTORCH_BUILD_EXTENSION_DATA_LOADER and build extension_data_loader."
+    )
+endif()
+
+add_library(EdgeFlowExecuTorchDataLoader STATIC IMPORTED GLOBAL)
+set_target_properties(EdgeFlowExecuTorchDataLoader PROPERTIES
+    IMPORTED_LOCATION "${EXECUTORCH_DATA_LOADER_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}"
+    INTERFACE_LINK_LIBRARIES EdgeFlowExecuTorchCore
+)
+set(EXECUTORCH_PORTABLE_KERNELS_LIBRARY
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/executorch/cmake-out/kernels/portable/Debug/libportable_kernels.a"
+    CACHE FILEPATH "Path to the built ExecuTorch portable kernels archive"
+)
+set(EXECUTORCH_PORTABLE_OPS_LIBRARY
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/executorch/cmake-out/kernels/portable/Debug/libportable_ops_lib.a"
+    CACHE FILEPATH "Path to the built ExecuTorch portable operator registration archive"
+)
+foreach(_library IN ITEMS
+        EXECUTORCH_PORTABLE_KERNELS_LIBRARY
+        EXECUTORCH_PORTABLE_OPS_LIBRARY)
+    if(NOT EXISTS "${${_library}}")
+        message(FATAL_ERROR "ExecuTorch portable kernel dependency not found: ${${_library}}")
+    endif()
+endforeach()
+
+add_library(EdgeFlowExecuTorchPortableKernels STATIC IMPORTED GLOBAL)
+set_target_properties(EdgeFlowExecuTorchPortableKernels PROPERTIES
+    IMPORTED_LOCATION "${EXECUTORCH_PORTABLE_KERNELS_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}"
+)
+
+target_link_libraries(edgeflow_low_level PRIVATE
+    EdgeFlowExecuTorchRuntime
+    EdgeFlowExecuTorchDataLoader
+    EdgeFlowExecuTorchCore
+    EdgeFlowExecuTorchPortableKernels
+)
+# The portable-ops archive consists of static registration initializers and has
+# no referenced public symbol. Force-load it so its kernels enter the registry.
+if(APPLE)
+    target_link_options(edgeflow_low_level PRIVATE
+        "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+    )
+else()
+    target_link_options(edgeflow_low_level PRIVATE
+        "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+    )
+endif()
+
+add_executable(
+    edgeflow_allocator_experiment
+    experiments/executorch_allocator.cpp
+)
+target_link_libraries(edgeflow_allocator_experiment PRIVATE EdgeFlowExecuTorchCore)
+
+add_executable(
+    edgeflow_hierarchical_allocator_experiment
+    experiments/hierarchical_allocator.cpp
+)
+target_link_libraries(
+    edgeflow_hierarchical_allocator_experiment
+    PRIVATE EdgeFlowExecuTorchCore
+)
+
+add_executable(
+    edgeflow_tensor_evalue_experiment
+    experiments/tensor_evalue.cpp
+)
+target_link_libraries(
+    edgeflow_tensor_evalue_experiment
+    PRIVATE EdgeFlowExecuTorchRuntime EdgeFlowExecuTorchCore
+)
+
+add_test(
+    NAME NumericalParityUnitTests
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_numerical_parity.py"
+)
+add_test(
+    NAME TinyCNNNumericalParity
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_native_parity_suite.py"
+            --runner "$<TARGET_FILE:edgeflow_low_level>"
+            --model "${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte"
+            --manifest "${CMAKE_CURRENT_SOURCE_DIR}/models/reproducibility.json"
+            --checker "${CMAKE_CURRENT_SOURCE_DIR}/scripts/verify_numerical_parity.py"
+)
+set_tests_properties(TinyCNNNumericalParity PROPERTIES TIMEOUT 300)
+add_test(
+    NAME InputBindingNegativeTests
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_input_binding_negative_test.py"
+            --runner "$<TARGET_FILE:edgeflow_low_level>"
+            --model "${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte"
+            --input "${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32"
+)
+add_test(
+    NAME NativeLifecycleSmoke
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_lifecycle_stress.py"
+            --runner "$<TARGET_FILE:edgeflow_low_level>"
+            --model "${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte"
+            --input "${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32"
+            --iterations 3
+)
+set_tests_properties(NativeLifecycleSmoke PROPERTIES TIMEOUT 120)
+add_custom_target(
+    edgeflow_lifecycle_stress
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_lifecycle_stress.py"
+            --runner "$<TARGET_FILE:edgeflow_low_level>"
+            --model "${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte"
+            --input "${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32"
+            --iterations 1000
+    DEPENDS edgeflow_low_level
+    USES_TERMINAL
+)
+add_subdirectory(core)
+
+# Everything a test needs to exercise the internal core: registry, engine (and its
+# dispatcher), predictor, runs, buffers and tensor validation. Declared once so a
+# new core file does not have to be added to five targets by hand.
+set(EDGEFLOW_TEST_CORE_SOURCES
+    core/src/api/handle_registry.cpp
+    core/src/buffer/buffer.cpp
+    core/src/engine/engine.cpp
+    core/src/engine/engine_config.cpp
+    core/src/engine/handle_table.cpp
+    core/src/error/error.cpp
+    core/src/execution/execution_dispatcher.cpp
+    core/src/predictor/predictor.cpp
+    core/src/run/run.cpp
+    core/src/tensor/dtype.cpp
+    core/src/tensor/tensor_validation.cpp
+)
+
+add_executable(edgeflow_tests tests/test_edgeflow.cpp)
+target_link_libraries(edgeflow_tests PRIVATE edgeflow::edgeflow)
+add_test(NAME EdgeFlowCoreTest COMMAND edgeflow_tests)
+
+add_executable(edgeflow_engine_test
+    tests/unit/test_engine.cpp
+    core/src/engine/engine.cpp
+    core/src/engine/engine_config.cpp
+    core/src/execution/execution_dispatcher.cpp
+    core/src/predictor/predictor.cpp
+    core/src/run/run.cpp
+    core/src/api/handle_registry.cpp
+    core/src/engine/handle_table.cpp
+    core/src/error/error.cpp
+    core/src/tensor/dtype.cpp
+    core/src/tensor/tensor_validation.cpp
+    core/src/buffer/buffer.cpp
+)
+target_include_directories(edgeflow_engine_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_link_libraries(edgeflow_engine_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowEngineUnitTest COMMAND edgeflow_engine_test)
+
+
+add_executable(edgeflow_handle_registry_test
+    tests/unit/test_handle_registry.cpp
+    ${EDGEFLOW_TEST_CORE_SOURCES}
+)
+target_include_directories(edgeflow_handle_registry_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_link_libraries(edgeflow_handle_registry_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowHandleRegistryUnitTest COMMAND edgeflow_handle_registry_test)
+
+add_executable(edgeflow_buffer_test
+    tests/unit/test_buffer.cpp
+    core/src/buffer/buffer.cpp
+    core/src/buffer/output_owner.cpp
+)
+target_include_directories(edgeflow_buffer_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_link_libraries(edgeflow_buffer_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowBufferUnitTest COMMAND edgeflow_buffer_test)
+
+add_executable(edgeflow_public_header_test
+    tests/conformance/test_public_header.c
+)
+target_link_libraries(edgeflow_public_header_test PRIVATE edgeflow::edgeflow)
+set_target_properties(edgeflow_public_header_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowPublicHeaderTest COMMAND edgeflow_public_header_test)
+
+add_executable(edgeflow_tensor_layout_test
+    tests/conformance/test_tensor_layout.c
+)
+target_include_directories(edgeflow_tensor_layout_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+set_target_properties(edgeflow_tensor_layout_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowTensorLayoutTest COMMAND edgeflow_tensor_layout_test)
+
+add_executable(edgeflow_dtype_test
+    tests/unit/test_dtype.cpp
+    core/src/tensor/dtype.cpp
+)
+target_include_directories(edgeflow_dtype_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+add_test(NAME EdgeFlowDtypeTest COMMAND edgeflow_dtype_test)
+
+add_executable(edgeflow_tensor_spec_test
+    tests/unit/test_tensor_spec.cpp
+)
+target_include_directories(edgeflow_tensor_spec_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+add_test(NAME EdgeFlowTensorSpecTest COMMAND edgeflow_tensor_spec_test)
+
+add_executable(edgeflow_tensor_validation_test
+    tests/unit/test_tensor_validation.cpp
+    core/src/tensor/dtype.cpp
+    core/src/tensor/tensor_validation.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_tensor_validation_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+add_test(NAME EdgeFlowTensorValidationTest COMMAND edgeflow_tensor_validation_test)
+
+add_executable(edgeflow_error_unit_test
+    tests/unit/test_error.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_error_unit_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_link_libraries(edgeflow_error_unit_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowErrorUnitTest COMMAND edgeflow_error_unit_test)
+
+add_executable(edgeflow_handle_table_test
+    tests/unit/test_handle_table.cpp
+    core/src/engine/handle_table.cpp
+)
+target_include_directories(edgeflow_handle_table_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+)
+target_link_libraries(edgeflow_handle_table_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowHandleTableTest COMMAND edgeflow_handle_table_test)
+
+add_executable(edgeflow_engine_config_test
+    tests/unit/test_engine_config.cpp
+    core/src/engine/engine_config.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_engine_config_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+add_test(NAME EdgeFlowEngineConfigTest COMMAND edgeflow_engine_config_test)
+
+add_executable(edgeflow_demo
+    examples/native/edgeflow_demo.c
+)
+
+target_link_libraries(edgeflow_demo
+    PRIVATE edgeflow::edgeflow
+)
+
+set_target_properties(edgeflow_demo PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+
+add_executable(edgeflow_engine_lifecycle_test
+    tests/conformance/test_engine_lifecycle.c
+)
+target_link_libraries(edgeflow_engine_lifecycle_test PRIVATE edgeflow::edgeflow)
+set_target_properties(edgeflow_engine_lifecycle_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowEngineLifecycleTest COMMAND edgeflow_engine_lifecycle_test)
+
+add_executable(edgeflow_buffer_abi_test
+    tests/conformance/test_buffer_abi.c
+)
+target_link_libraries(edgeflow_buffer_abi_test PRIVATE edgeflow::edgeflow)
+set_target_properties(edgeflow_buffer_abi_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowBufferAbiTest COMMAND edgeflow_buffer_abi_test)
+
+add_executable(edgeflow_predictor_test
+    tests/unit/test_predictor.cpp
+    ${EDGEFLOW_TEST_CORE_SOURCES}
+)
+target_include_directories(edgeflow_predictor_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_link_libraries(edgeflow_predictor_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowPredictorUnitTest COMMAND edgeflow_predictor_test)
+
+# The conformance binary compiles the C ABI and its dependencies itself rather
+# than linking the shared library: the internal registry and executor factory
+# are hidden symbols, and a test must not end up with two registries.
+add_executable(edgeflow_predictor_abi_test
+    tests/conformance/test_predictor_abi.c
+    tests/fixtures/predictor_test_support.cpp
+    core/src/api/c_api.cpp
+    core/src/api/c_api_buf.cpp
+    core/src/api/c_api_predictor.cpp
+    core/src/api/c_api_run.cpp
+    core/src/buffer/output_owner.cpp
+    core/src/engine/version.cpp
+    ${EDGEFLOW_TEST_CORE_SOURCES}
+)
+target_include_directories(edgeflow_predictor_abi_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_link_libraries(edgeflow_predictor_abi_test PRIVATE Threads::Threads)
+set_target_properties(edgeflow_predictor_abi_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowPredictorAbiTest COMMAND edgeflow_predictor_abi_test)
+
+add_executable(edgeflow_run_test
+    tests/unit/test_run.cpp
+    ${EDGEFLOW_TEST_CORE_SOURCES}
+)
+target_include_directories(edgeflow_run_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_link_libraries(edgeflow_run_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowRunUnitTest COMMAND edgeflow_run_test)
+
+add_executable(edgeflow_run_abi_test
+    tests/conformance/test_run_api.c
+    tests/fixtures/predictor_test_support.cpp
+    core/src/api/c_api.cpp
+    core/src/api/c_api_buf.cpp
+    core/src/api/c_api_predictor.cpp
+    core/src/api/c_api_run.cpp
+    core/src/buffer/output_owner.cpp
+    core/src/engine/version.cpp
+    ${EDGEFLOW_TEST_CORE_SOURCES}
+)
+target_include_directories(edgeflow_run_abi_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_link_libraries(edgeflow_run_abi_test PRIVATE Threads::Threads)
+set_target_properties(edgeflow_run_abi_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowRunAbiTest COMMAND edgeflow_run_abi_test)
+
+# A11 — ABI versioning. The layout test compiles the live headers only; the frozen
+# test compiles a copied v1 header set and links the current library, which is what
+# turns "we did not break callers" into a build failure instead of a promise.
+add_executable(edgeflow_abi_layout_test
+    tests/conformance/test_abi_layout_v1.c
+)
+target_include_directories(edgeflow_abi_layout_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+set_target_properties(edgeflow_abi_layout_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowAbiLayoutTest COMMAND edgeflow_abi_layout_test)
+
+add_executable(edgeflow_abi_frozen_test
+    tests/conformance/test_abi_frozen_v1.c
+)
+target_include_directories(edgeflow_abi_frozen_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/conformance/frozen_v1
+)
+target_link_libraries(edgeflow_abi_frozen_test PRIVATE edgeflow::edgeflow)
+set_target_properties(edgeflow_abi_frozen_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowAbiFrozenTest COMMAND edgeflow_abi_frozen_test)
+
+# A12 — negative matrix across every exported function.
+add_executable(edgeflow_negative_matrix_test
+    tests/conformance/test_negative_matrix.c
+    tests/fixtures/predictor_test_support.cpp
+    core/src/api/c_api.cpp
+    core/src/api/c_api_buf.cpp
+    core/src/api/c_api_predictor.cpp
+    core/src/api/c_api_run.cpp
+    core/src/buffer/output_owner.cpp
+    core/src/engine/version.cpp
+    ${EDGEFLOW_TEST_CORE_SOURCES}
+)
+target_include_directories(edgeflow_negative_matrix_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_link_libraries(edgeflow_negative_matrix_test PRIVATE Threads::Threads)
+set_target_properties(edgeflow_negative_matrix_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+    CXX_STANDARD 17
+    CXX_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowNegativeMatrixTest COMMAND edgeflow_negative_matrix_test)
