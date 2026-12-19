@@ -1,0 +1,72 @@
+# EdgeFlow roadmap
+
+Fifteen milestones, four of them (M0–M3) already partially realized in this repository's code, and a
+delivery split that decomposes M0 into eleven weeks of features.
+
+## 1. Milestone roadmap (canonical, Technical Blueprint p.30)
+
+### Foundation and core execution
+
+| # | Milestone | Outcome | State |
+|---|---|---|---|
+| M0 | [Runtime Vertical Slice](milestones/M00-runtime-vertical-slice.md) | One real model loads, executes, and returns results through EdgeFlow | `done` |
+| M1 | [Model Lifecycle](milestones/M01-model-lifecycle.md) | Manifests, registry, artifacts, install, versioning, rollback | `planned` |
+| M2 | [Trust and Integrity](milestones/M02-trust-and-integrity.md) | Signed metadata, hashes, expiry, anti-rollback, secure artifacts | `planned` |
+| M3 | [Runtime Adapter](milestones/M03-runtime-adapter.md) | Runtime abstraction, compatibility, capabilities, error mapping | `planned` |
+| M4 | [Sessions and Leases](milestones/M04-sessions-and-leases.md) | Session lifecycle, pooling, leases, cancellation, quarantine | `planned` |
+| M5 | [Scheduler and Admission](milestones/M05-scheduler-and-admission.md) | Global scheduler, bounded queues, priorities, admission | `planned` |
+
+### Orchestration and intelligence
+
+| # | Milestone | Outcome | State |
+|---|---|---|---|
+| M6 | [Model-call DAG](milestones/M06-model-call-dag.md) | Graph registry, typed graph, validation, planning, execution | `planned` |
+| M7 | [Observability](milestones/M07-observability.md) | Traces, metrics, logs, privacy, telemetry export | `planned` |
+| M8 | [Contracts + Predictor](milestones/M08-contracts-and-predictor.md) | Typed contracts, named predictor registry, request assembly | `planned` |
+| M9 | [Reliability + Adaptive](milestones/M09-reliability-and-adaptive.md) | Fallback, circuit breakers, degradation, hysteresis | `planned` |
+| M10 | [Streaming](milestones/M10-streaming.md) | Data rings, timestamps, backpressure, stream lifecycle | `planned` |
+
+### Validation and productization
+
+| # | Milestone | Outcome | State |
+|---|---|---|---|
+| M11 | [Reference Workload A](milestones/M11-reference-workload-a.md) | Real-time stream-based ML validation | `planned` |
+| M12 | [Reference Workload B](milestones/M12-reference-workload-b.md) | Request-based multi-model workflow validation | `planned` |
+| M13 | [Additional Runtime Adapters](milestones/M13-additional-runtime-adapters.md) | Core ML, LiteRT and justified runtime integrations | `planned` |
+| M14 | [Packaging, CLI and Documentation](milestones/M14-packaging-cli-docs.md) | SDK packaging, native integration, manifest tooling, docs | `planned` |
+
+## 2. Delivery decomposition of M0 (Implementation Plan)
+
+The Implementation Plan is not a second roadmap; it is how the first milestone is shipped. P0 + P1
+is 71 features and constitutes the proposed v0.1 scope.
+
+| Delivery milestone | Name | Features |
+|---|---|---|
+| P0 | Feasibility slice | 14 |
+| M1 | Model management and local lifecycle | 17 |
+| M2 | Runtime compatibility, contracts and device profiles | 14 |
+| M3 | Sessions and resource governor | 10 |
+| M4 | Global scheduling and admission control | 5 |
+| M5 | Core reliability, developer controls and privacy | 11 |
+
+`P0` is realized here as M0's vertical slice (native runner + fixtures + parity), and `P1-M1…M5` are
+delivery slices across the M0–M5 learning roadmap. When a delivery milestone and a roadmap milestone
+share a number, they are different objects — always qualify which one is meant.
+
+## 3. Current position
+
+**M0 is complete**, with all three of its workshops closed and catalogued. [W0 — Runtime
+Fundamentals](m0/w0/README.md) (A01–A06) covers the runtime contract, tensor wire format, allocators,
+ownership at the seam and process teardown. [W1 — First Inference
+Pipeline](m0/w1/README.md) (A01–A08) covers the seeded export, pinned fixtures, native runner,
+numerical parity, negative input binding, benchmark method and the sanitizer lane. [W2 — Public C
+ABI](m0/w2/README.md) (A01–A12) delivers the versioned C surface. Contracts live in ADRs 0001 (buffers),
+0002 (predictor), 0003 (runs) and 0004 (ABI versioning).
+
+The next milestone is [M1 — Model Lifecycle](milestones/M01-model-lifecycle.md): manifests, a registry,
+artifacts, installation and rollback, behind the same `model_name` selector that `ef_predictor_create`
+already exposes.
+
+Verified on 2026-12-14: `ctest` reports 25/25 (the four native parity/lifecycle gates included — native
+parity 5/5 pairs, negative binding clean, lifecycle 3/3 in CTest and 50/50 on demand), and
+`ctest -R EdgeFlow` reports 21/21 in Debug, Release, ASan/UBSan and TSan lanes.
