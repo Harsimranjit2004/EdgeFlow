@@ -536,3 +536,18 @@ set_target_properties(edgeflow_negative_matrix_test PROPERTIES
     CXX_STANDARD_REQUIRED YES
 )
 add_test(NAME EdgeFlowNegativeMatrixTest COMMAND edgeflow_negative_matrix_test)
+
+# W3-A01 — adapter boundary contract, driven through a fake adapter. Deliberately
+# does NOT add the ExecuTorch include directories: if the seam ever needed a
+# runtime header, this target would fail to compile.
+add_executable(edgeflow_adapter_contract_test
+    tests/unit/test_adapter_contract.cpp
+    ${EDGEFLOW_TEST_CORE_SOURCES}
+)
+target_include_directories(edgeflow_adapter_contract_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_link_libraries(edgeflow_adapter_contract_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowAdapterContractTest COMMAND edgeflow_adapter_contract_test)
