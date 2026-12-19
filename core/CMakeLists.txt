@@ -1,0 +1,45 @@
+add_library(edgeflow SHARED
+    src/api/c_api.cpp
+    src/api/c_api_buf.cpp
+    src/api/c_api_predictor.cpp
+    src/api/c_api_run.cpp
+    src/buffer/buffer.cpp
+    src/buffer/output_owner.cpp
+    src/api/handle_registry.cpp
+    src/engine/engine.cpp
+    src/engine/engine_config.cpp
+    src/engine/handle_table.cpp
+    src/engine/version.cpp
+    src/error/error.cpp
+    src/execution/execution_dispatcher.cpp
+    src/predictor/predictor.cpp
+    src/run/run.cpp
+    src/tensor/dtype.cpp
+    src/tensor/tensor_validation.cpp
+)
+
+add_library(edgeflow::edgeflow ALIAS edgeflow)
+
+target_compile_features(edgeflow
+    PRIVATE cxx_std_17
+)
+
+target_include_directories(edgeflow
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:include>
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_compile_definitions(edgeflow
+    PRIVATE EF_BUILD_SHARED
+    INTERFACE EF_USE_SHARED
+)
+
+set_target_properties(edgeflow PROPERTIES
+    CXX_VISIBILITY_PRESET hidden
+    C_VISIBILITY_PRESET hidden
+    VISIBILITY_INLINES_HIDDEN YES
+    OUTPUT_NAME edgeflow
+)
