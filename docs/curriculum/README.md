@@ -64,3 +64,4 @@ allowed to change as long as the milestone outcome does not.
 * [m0/w0/README.md](m0/w0/README.md) — W0 Runtime Fundamentals, A01–A06.
 * [m0/w1/README.md](m0/w1/README.md) — W1 First Inference Pipeline, A01–A08.
 * [m0/w2/README.md](m0/w2/README.md) — W2 Public C ABI, A01–A12.
+* [m0/w3/README.md](m0/w3/README.md) — W3 Real ExecuTorch Adapter, A01–A09.

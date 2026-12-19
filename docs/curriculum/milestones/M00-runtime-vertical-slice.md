@@ -11,9 +11,11 @@ Prove that one real model can load, execute and return results through EdgeFlow.
 | [W0](../m0/w0/README.md) | Runtime Fundamentals | A01–A06 | `done` |
 | [W1](../m0/w1/README.md) | First Inference Pipeline | A01–A08 | `done` |
 | [W2](../m0/w2/README.md) | Public C ABI | A01–A12 | `done` (canonical) |
+| [W3](../m0/w3/README.md) | Real ExecuTorch Adapter | A01–A09 | `done` |
 
-W0 and W1 are this repository's teaching split of the native half; W2's catalogue is the one supplied by
-the handoff. All three are catalogued with per-assignment pages and verified evidence.
+W0, W1 and W3 are this repository's teaching split of the native/real-runtime half; W2's catalogue is
+the one supplied by the handoff. All four are catalogued with per-assignment pages and verified
+evidence — W3 makes `ef_predictor_predict` run the real `models/tinycnn.pte` through ExecuTorch.
 
 ## What this milestone must contain
 
@@ -28,6 +30,8 @@ the handoff. All three are catalogued with per-assignment pages and verified evi
 - [x] `EdgeFlowEngineLifecycleTest` passes 1,000 same-process create/destroy cycles
 - [x] Every W2 assignment A01–A12 is `done` and its conformance test is registered in CTest
 - [x] The C ABI covers create → predict → submit → run → result → release, with an ABI version gate
+- [x] W3: the real ExecuTorch adapter runs `models/tinycnn.pte` through `ef_predictor_predict` and
+      `ef_predictor_submit`/`ef_run_*` (parity at atol 1e-5 / rtol 1e-4; `libedgeflow` stays ET-free)
 - [x] The native lane is gated too: parity, negative input binding and lifecycle smoke all run in `ctest`
 
 ## Pointers
