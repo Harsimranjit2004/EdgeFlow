@@ -239,6 +239,47 @@ set(EDGEFLOW_TEST_CORE_SOURCES
     core/src/tensor/tensor_validation.cpp
 )
 
+# ---------------------------------------------------------------------------
+# W3 — Real ExecuTorch adapter (ADR-0005)
+#
+# A separate static library: libedgeflow stays runtime-free, and ExecuTorch
+# headers/archives are PRIVATE to this target.
+# ---------------------------------------------------------------------------
+option(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER
+    "Build the ExecuTorch ExecutionInterface adapter (W3)" ON)
+
+if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER)
+    add_library(edgeflow_executorch_adapter STATIC
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+    )
+    add_library(edgeflow::executorch_adapter ALIAS edgeflow_executorch_adapter)
+    target_compile_features(edgeflow_executorch_adapter PRIVATE cxx_std_17)
+    target_include_directories(edgeflow_executorch_adapter PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    )
+    target_link_libraries(edgeflow_executorch_adapter
+        PUBLIC edgeflow::edgeflow
+        PRIVATE
+            EdgeFlowExecuTorchRuntime
+            EdgeFlowExecuTorchDataLoader
+            EdgeFlowExecuTorchCore
+            EdgeFlowExecuTorchPortableKernels
+    )
+    # The portable-ops archive is registration-only (no referenced symbol):
+    # force-load it into every consumer's final link.
+    if(APPLE)
+        target_link_options(edgeflow_executorch_adapter INTERFACE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_executorch_adapter INTERFACE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+endif()
+
 add_executable(edgeflow_tests tests/test_edgeflow.cpp)
 target_link_libraries(edgeflow_tests PRIVATE edgeflow::edgeflow)
 add_test(NAME EdgeFlowCoreTest COMMAND edgeflow_tests)
