@@ -684,3 +684,17 @@ target_include_directories(edgeflow_adapter_contract_test PRIVATE
 )
 target_link_libraries(edgeflow_adapter_contract_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowAdapterContractTest COMMAND edgeflow_adapter_contract_test)
+
+# W4-A01 — compatibility data model (ADR-0006). Synthetic records only; the
+# translation unit compiles directly so no internal symbol is exported.
+add_executable(edgeflow_compatibility_test
+    tests/unit/test_compatibility.cpp
+    core/src/compat/compatibility.cpp
+    core/src/tensor/dtype.cpp
+)
+target_include_directories(edgeflow_compatibility_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_compatibility_test PRIVATE cxx_std_17)
+add_test(NAME EdgeFlowCompatibilityResolverTest COMMAND edgeflow_compatibility_test)

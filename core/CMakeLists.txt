@@ -5,6 +5,7 @@ add_library(edgeflow SHARED
     src/api/c_api_run.cpp
     src/buffer/buffer.cpp
     src/buffer/output_owner.cpp
+    src/compat/compatibility.cpp
     src/api/handle_registry.cpp
     src/engine/engine.cpp
     src/engine/engine_config.cpp
