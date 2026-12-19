@@ -278,6 +278,44 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER)
             "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
         )
     endif()
+
+    # W3-A03 — adapter unit test (model validation / Program load). ExecuTorch
+    # headers and archives are reachable only for this ET-dependent target.
+    add_executable(edgeflow_executorch_adapter_test
+        tests/unit/test_executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_executorch_adapter_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_link_libraries(edgeflow_executorch_adapter_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_executorch_adapter_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_executorch_adapter_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    add_test(NAME EdgeFlowExecuTorchAdapterTest
+        COMMAND edgeflow_executorch_adapter_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
+    )
+    set_tests_properties(EdgeFlowExecuTorchAdapterTest PROPERTIES TIMEOUT 120)
 endif()
 
 add_executable(edgeflow_tests tests/test_edgeflow.cpp)

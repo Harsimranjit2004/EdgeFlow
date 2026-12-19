@@ -35,7 +35,7 @@ no public header and no exported symbol.
 | **validate** (construction) | model path non-empty, method name non-empty, arena sizes in `1..UINT32_MAX` | — | `EF_INVALID_ARGUMENT` (empty path/method, bad arena) |
 | **open model** | readable `.pte` file | `FileDataLoader` held by the adapter | `EF_NOT_FOUND` (missing file / access) |
 | **load program** | loader loaded | `Program` held; loader outlives it | `EF_RUNTIME_ERROR` (invalid program), else mapped ET error |
-| **load metadata** | program loaded, method exists | input/output `TensorSpec` + scalar types copied; binding arrays built | `EF_NOT_FOUND` (no such method), `EF_NOT_SUPPORTED` (counts, tags, rank, dtype, layout, byte-count mismatch) |
+| **load metadata** | program loaded, method exists | input/output `TensorSpec` + scalar types copied; binding arrays built | `EF_INVALID_ARGUMENT` (no such method — ExecuTorch reports it as `InvalidArgument`), `EF_NOT_SUPPORTED` (counts, tags, rank, dtype, layout, byte-count mismatch) |
 | **allocate** | specs valid | planned buffers from metadata, method arena, temp arena, three allocators, `MemoryManager` | `EF_OUT_OF_MEMORY` (allocation failure); nothing published |
 | **load method** | allocators ready | `Method` loaded through `MemoryManager` | mapped ET error; partial construction unwinds |
 | **run** (`execute`) | input `Buffer` size == `input_spec.byte_count` | bind → execute → validate output tensor → copy into a new owned `Buffer` | `EF_INVALID_ARGUMENT` (size mismatch), mapped ET error on `set_input` / `execute` / `get_outputs`, `EF_RUNTIME_ERROR` (output not a tensor / wrong dtype, shape or byte count / null storage) |
