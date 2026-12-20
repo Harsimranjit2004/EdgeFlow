@@ -249,13 +249,27 @@ option(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER
     "Build the ExecuTorch ExecutionInterface adapter (W3)" ON)
 
 if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER)
+    # W4-A02 — build identity for the capability report (ADR-0007). The version
+    # is CMake configuration; the commit has one source of truth, the recorded
+    # evidence file, read at configure time.
+    set(EDGEFLOW_EXECUTORCH_VERSION "1.5.0"
+        CACHE STRING "ExecuTorch runtime version reported by the W4 capability report")
+    file(READ "${CMAKE_CURRENT_SOURCE_DIR}/docs/evidence/m0-executorch-commit.txt"
+        EDGEFLOW_EXECUTORCH_COMMIT)
+    string(STRIP "${EDGEFLOW_EXECUTORCH_COMMIT}" EDGEFLOW_EXECUTORCH_COMMIT)
+
     add_library(edgeflow_executorch_adapter STATIC
         core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_capabilities.cpp
         core/src/adapter/executorch/executorch_error.cpp
         core/src/adapter/executorch/register_builtin.cpp
     )
     add_library(edgeflow::executorch_adapter ALIAS edgeflow_executorch_adapter)
     target_compile_features(edgeflow_executorch_adapter PRIVATE cxx_std_17)
+    target_compile_definitions(edgeflow_executorch_adapter PRIVATE
+        EDGEFLOW_EXECUTORCH_VERSION="${EDGEFLOW_EXECUTORCH_VERSION}"
+        EDGEFLOW_EXECUTORCH_COMMIT="${EDGEFLOW_EXECUTORCH_COMMIT}"
+    )
     target_include_directories(edgeflow_executorch_adapter PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/core/src
         ${CMAKE_CURRENT_SOURCE_DIR}/core/include
@@ -370,6 +384,27 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER)
             ${CMAKE_CURRENT_BINARY_DIR}/edgeflow_corrupt_model.pte
     )
     set_tests_properties(EdgeFlowPredictorExecutorchAbiTest PROPERTIES TIMEOUT 120)
+
+    # W4-A02 — capability report test (ADR-0007). Deliberately compiles the
+    # provider and the compatibility model WITHOUT ExecuTorch include dirs: if
+    # the report ever needed an ET header this target would fail to compile.
+    add_executable(edgeflow_executorch_capabilities_test
+        tests/unit/test_executorch_capabilities.cpp
+        core/src/adapter/executorch/executorch_capabilities.cpp
+        core/src/compat/compatibility.cpp
+        core/src/tensor/dtype.cpp
+    )
+    target_include_directories(edgeflow_executorch_capabilities_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    )
+    target_compile_features(edgeflow_executorch_capabilities_test PRIVATE cxx_std_17)
+    target_compile_definitions(edgeflow_executorch_capabilities_test PRIVATE
+        EDGEFLOW_EXECUTORCH_VERSION="${EDGEFLOW_EXECUTORCH_VERSION}"
+        EDGEFLOW_EXECUTORCH_COMMIT="${EDGEFLOW_EXECUTORCH_COMMIT}"
+    )
+    add_test(NAME EdgeFlowExecuTorchCapabilitiesTest
+        COMMAND edgeflow_executorch_capabilities_test)
 endif()
 
 add_executable(edgeflow_tests tests/test_edgeflow.cpp)
