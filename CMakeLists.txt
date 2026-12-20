@@ -846,3 +846,59 @@ target_include_directories(edgeflow_candidate_resolution_test PRIVATE
 )
 target_compile_features(edgeflow_candidate_resolution_test PRIVATE cxx_std_17)
 add_test(NAME EdgeFlowCandidateResolutionTest COMMAND edgeflow_candidate_resolution_test)
+
+# W5-A01…A06 — resource governor (ADR-0009). Hand-checkable accounting-unit
+# fixtures; resource sources are compiled directly so no internal symbol is
+# exported from the shared library.
+set(EDGEFLOW_RESOURCE_TEST_SOURCES
+    core/src/resource/accounting.cpp
+    core/src/resource/budget.cpp
+    core/src/resource/eviction.cpp
+    core/src/resource/governor.cpp
+)
+
+add_executable(edgeflow_resource_accounting_test
+    tests/unit/test_resource_accounting.cpp
+    core/src/resource/accounting.cpp
+)
+target_include_directories(edgeflow_resource_accounting_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_resource_accounting_test PRIVATE cxx_std_17)
+add_test(NAME EdgeFlowResourceAccountingTest COMMAND edgeflow_resource_accounting_test)
+
+add_executable(edgeflow_resource_budget_test
+    tests/unit/test_resource_budget.cpp
+    core/src/resource/budget.cpp
+)
+target_include_directories(edgeflow_resource_budget_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_resource_budget_test PRIVATE cxx_std_17)
+add_test(NAME EdgeFlowResourceBudgetTest COMMAND edgeflow_resource_budget_test)
+
+add_executable(edgeflow_resource_governor_test
+    tests/unit/test_resource_governor.cpp
+    ${EDGEFLOW_RESOURCE_TEST_SOURCES}
+)
+target_include_directories(edgeflow_resource_governor_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_resource_governor_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_resource_governor_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowResourceGovernorTest COMMAND edgeflow_resource_governor_test)
+
+add_executable(edgeflow_resource_concurrency_test
+    tests/unit/test_resource_concurrency.cpp
+    ${EDGEFLOW_RESOURCE_TEST_SOURCES}
+)
+target_include_directories(edgeflow_resource_concurrency_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_resource_concurrency_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_resource_concurrency_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowResourceConcurrencyTest COMMAND edgeflow_resource_concurrency_test)

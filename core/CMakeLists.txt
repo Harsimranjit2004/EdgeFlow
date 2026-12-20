@@ -9,6 +9,10 @@ add_library(edgeflow SHARED
     src/compat/requirements.cpp
     src/compat/rules.cpp
     src/compat/resolver.cpp
+    src/resource/accounting.cpp
+    src/resource/budget.cpp
+    src/resource/eviction.cpp
+    src/resource/governor.cpp
     src/api/handle_registry.cpp
     src/engine/engine.cpp
     src/engine/engine_config.cpp
