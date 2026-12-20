@@ -15,10 +15,11 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **M0 / W7 in progress — W7-A01 boundary contract and W7-A02 Android facade done;
-W7-A03 (iOS) next.** Contracts live in `docs/decisions/ADR-0001-buffer-ownership-contract.md` ..
-`ADR-0012-android-integration.md`; W7 scope in `docs/curriculum/m0/w7/README.md`. Do not start a later
-assignment before the earlier one's conformance test is green.
+Current position: **M0 / W7 complete (A01–A05 done; physical-device smoke unverified and listed in
+`docs/mobile/w7-w8-handoff.md`); W8 M0 Integration Gate next.** Contracts live in
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0014-react-native-facade.md`; W7 scope
+in `docs/curriculum/m0/w7/README.md`. Do not start a later assignment before the earlier one's
+conformance test is green.
 
 ## Build and test
 

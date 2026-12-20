@@ -15,7 +15,7 @@ Prove that one real model can load, execute and return results through EdgeFlow.
 | [W4](../m0/w4/README.md) | Compatibility Resolver | A01–A06 | `done` |
 | [W5](../m0/w5/README.md) | Resource Admission Policy | A01–A06 | `done` |
 | [W6](../m0/w6/README.md) | Reproducible Host CI | A01–A05 | `done` |
-| [W7](../m0/w7/README.md) | Mobile Device Integration | A01–A05 | `in progress` (A01–A02 done) |
+| [W7](../m0/w7/README.md) | Mobile Device Integration | A01–A05 | `done` (physical-device smoke unverified) |
 
 W0, W1, W3, W4, W5 and W6 are this repository's teaching split of the native/real-runtime half; W2's
 catalogue is the one supplied by the handoff. All seven are catalogued with per-assignment pages and
@@ -47,10 +47,13 @@ and gated across Debug/Release/ASan+UBSan/TSan lanes.
       evictions; contention/churn/pressure/pinned cases green in the TSan lane
 - [x] W6: reproducible host CI — fresh clean Debug/Release/ASan+UBSan/TSan lanes (40/40 each),
       fail-closed fixture verification, labelled gates with required-inventory checks, workflow + logs
-- [ ] W7: mobile device integration — A01 boundary contract (21 approved functions, host lifecycle
-      contract 42/42) and A02 Android facade done (Kotlin/JNI over the C ABI, arm64-v8a + x86_64 AAR,
-      16/16 JVM unit tests, 2/2 emulator instrumentation tests, physical device unverified);
-      iOS (A03), React Native (A04) and device validation (A05) pending
+- [x] W7: mobile device integration — A01 boundary contract (21 approved functions, host lifecycle
+      contract), A02 Android Kotlin/JNI facade (arm64-v8a + x86_64 AAR, 16/16 JVM tests, 2/2 emulator
+      instrumentation tests), A03 iOS Swift facade (static CEdgeFlow.xcframework, 20/20 Swift tests,
+      simulator compile+link), A04 React Native/Expo TS facade (16/16 host tests, async-only native
+      contract), A05 shared C01–C16 contract cases across Kotlin/Swift/TS (`MobileConformanceContractTest`,
+      ctest 43/43) with support matrix and W7→W8 handoff; physical-device smoke **unverified** (no
+      hardware attached) and listed for W8
 - [x] The native lane is gated too: parity, negative input binding and lifecycle smoke all run in `ctest`
 
 ## Pointers

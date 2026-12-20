@@ -14,9 +14,9 @@ and platform lifetimes. Host/emulator evidence never counts as physical-device v
 |---|---|---|---|
 | A01 | [Cross-Platform Boundary and Lifecycle](A01-boundary-and-lifecycle.md) | ADR-0011: 21-function ABI inventory, handle/output ownership, threads, error mapping, shutdown; ABI inventory + host boundary tests | `done` |
 | A02 | [Android Native Integration](A02-android-integration.md) | Kotlin/JNI facade over the C ABI, NDK build for arm64-v8a + x86_64, AAR packaging, JVM + emulator tests | `done` (device unverified) |
-| A03 | iOS Native Integration | Swift facade + C/ObjC bridge, framework layout, simulator/device columns | next |
-| A04 | React Native and Expo Facade | Typed TS facade, async promises, teardown, dev builds | planned |
-| A05 | Mobile Conformance and Device Validation | Shared contract suite, emulator vs physical device evidence, W8 handoff | planned |
+| A03 | [iOS Native Integration](A03-ios-integration.md) | Swift facade + static `CEdgeFlow.xcframework` (iOS device/simulator + macOS host), 20 Swift tests | `done` (device/simulator runtime unverified) |
+| A04 | [React Native and Expo Facade](A04-react-native-facade.md) | Typed async-only TS facade over a TurboModule-spec native module contract, 16 host tests | `done` (RN dev build unverified) |
+| A05 | [Mobile Conformance and Device Validation](A05-conformance-and-device-validation.md) | C01–C16 shared contract cases across Kotlin/Swift/TS, `MobileConformanceContractTest`, support matrix, W8 handoff | `done` (physical-device smoke unverified) |
 
 ## Files (A01)
 
@@ -27,11 +27,14 @@ and platform lifetimes. Host/emulator evidence never counts as physical-device v
 | `scripts/check_public_abi.py` | `MobileAbiInventoryTest`: inventory ↔ `EF_API` headers drift guard |
 | `tests/unit/test_mobile_boundary.cpp` | `EdgeFlowMobileBoundaryTest`: host lifecycle contract on the C ABI with the mock executor |
 | `bindings/android/` | A02: Gradle library module, JNI bridge (`edgeflow_jni.cpp`), Kotlin facade, `build-native.sh`; ADR-0012 |
-| `bindings/ios/`, `bindings/react-native/` | empty placeholders until A03–A04 |
+| `bindings/ios/` | A03: Swift package, `build-frameworks.sh` (xcframework), `EdgeFlow.swift`, XCTest suites; ADR-0013 |
+| `bindings/react-native/` | A04: typed TS facade (`src/`), host tests, lockfile, README; ADR-0014 |
+| `docs/mobile/` | A01 inventory, A05 conformance cases, support matrix, W7→W8 handoff |
+| `scripts/check_mobile_conformance.py` | `MobileConformanceContractTest`: C01–C16 present in Kotlin/Swift/TS
 
-## Evidence (A01–A02, verified 2026-12-20)
+## Evidence (A01–A05, verified 2026-12-20)
 
-- `ctest --test-dir build` → **42 / 42**; gate `full` passed (inventory 42)
+- `ctest --test-dir build` → **43 / 43**; gate `full` passed (inventory 43)
 - `EdgeFlowMobileBoundaryTest`: `Mobile boundary contract test passed: handles closed once, outputs copied, errors mapped, stale handles rejected`
 - `MobileAbiInventoryTest`: `Public ABI inventory OK: 21 approved functions match the headers`
 - Standalone core build → **31 / 31** (`gate standalone` passed)
@@ -41,15 +44,26 @@ and platform lifetimes. Host/emulator evidence never counts as physical-device v
   `classes.jar` + `jni/<abi>/*.so`; `:edgeflow:connectedDebugAndroidTest` on Pixel_7 AVD (API 37,
   arm64-v8a) **2 / 2**; physical Android device **unverified**; ExecuTorch on Android **unverified**
 - Toolchain on this host: Gradle 9.6.0, AGP 9.5.1, JDK 17, NDK 27.1.12297006, SDK CMake 3.22.1;
-  Xcode 27.3, Swift 6.4.4; no physical Android/iOS device attached
+  Xcode 27.3, Swift 6.4.4, iOS SDK 27.3, CMake 4.3.2; Node 25.8.2, TypeScript 6.0.3;
+  no physical Android/iOS device attached
+- **A03 iOS**: `build-frameworks.sh` → `CEdgeFlow.xcframework` (`ios-arm64`, `ios-arm64-simulator`,
+  `macos-arm64`; 21 `ef_*` per slice); `swift test` **20 / 20** (16 facade + 4 real C ABI);
+  simulator slice typecheck + link OK; physical device / simulator runtime **unverified**
+- **A04 React Native**: `npm test` **16 / 16** (tsc strict build + `node --test`); RN/Expo
+  development build and device runs **unverified**
+- **A05 conformance**: `MobileConformanceContractTest` → 16 cases present in Kotlin, Swift and
+  TypeScript suites; `ctest` **43 / 43**; `docs/mobile/{conformance-cases,support-matrix,w7-w8-handoff}.md`;
+  physical-device smoke **unverified** and listed for W8
 
 ## Exit criteria (W7 overall)
 
-- [ ] Each facade calls only the 21 approved C functions; inventory test stays green
-- [ ] Handles have explicit ownership and exactly-once release across language wrappers
-- [ ] Blocking work stays off UI/JS threads; completion delivery mechanism recorded per platform
-- [ ] Errors map consistently (status code + copied message)
-- [ ] Native packages build for selected architectures / versions pinned per platform
-- [ ] Emulator/simulator and physical-device evidence kept in separate columns; device smoke on
-      selected Android and iOS hardware before any device claim
-- [ ] Remaining unsupported/unverified combinations listed and handed to W8
+- [x] Each facade calls only the 21 approved C functions; inventory test stays green
+- [x] Handles have explicit ownership and exactly-once release across language wrappers
+- [x] Blocking work stays off UI/JS threads; completion delivery mechanism recorded per platform
+- [x] Errors map consistently (status code + copied message)
+- [x] Native packages build for selected architectures / versions pinned per platform
+- [x] Emulator/simulator and physical-device evidence kept in separate columns; shared contract
+      cases C01–C16 green in Kotlin, Swift and TypeScript suites
+- [ ] Device smoke on selected Android and iOS hardware before any device claim — **unverified**
+      (no hardware attached; listed in `docs/mobile/w7-w8-handoff.md` for W8)
+- [x] Remaining unsupported/unverified combinations listed and handed to W8

@@ -72,23 +72,32 @@ pinned/in-flight resources. [W6 — Reproducible Host CI](m0/w6/README.md) (A01�
 reproducible: fresh clean Debug/Release/ASan+UBSan/TSan lanes, recorded toolchain/dependency identity,
 fail-closed fixture verification, labelled gates with required-inventory checks, and a GitHub Actions
 workflow with logs/artifacts. [W7 — Mobile Device
-Integration](m0/w7/README.md) is in progress: A01 fixes the cross-platform boundary contract (the 21
-approved `ef_*` functions, handle/output ownership, threads, error mapping, shutdown) with an ABI
-inventory drift guard and a host lifecycle contract test; A02 adds the Android Kotlin/JNI facade
-(`bindings/android/`, NDK-built arm64-v8a + x86_64 AAR, 16/16 JVM unit tests, 2/2 emulator
-instrumentation tests; physical device unverified); A03–A05 (iOS, React Native, device validation)
-are pending. Contracts live in ADRs 0001 (buffers), 0002 (predictor), 0003 (runs),
-0004 (ABI versioning), 0005 (ExecuTorch adapter), 0006 (compatibility data model), 0007 (capability
-report), 0008 (rules, resolution, conformance), 0009 (resource governor), 0010 (reproducible host CI),
-0011 (mobile boundary contract) and 0012 (Android integration).
+Integration](m0/w7/README.md) (A01–A05) brings the frozen C ABI to mobile through one boundary
+contract (ADR-0011: 21 approved `ef_*` functions, closeable handles, copied outputs, worker-only
+blocking calls, typed errors) and three thin facades: Android Kotlin/JNI (`bindings/android/`, ADR-0012:
+NDK-built arm64-v8a + x86_64 AAR, 16/16 JVM tests, 2/2 emulator instrumentation tests), iOS Swift
+(`bindings/ios/`, ADR-0013: static `CEdgeFlow.xcframework` for device/simulator/macOS host, 20/20
+`swift test`, simulator slice compile+link), and React Native/Expo TypeScript (`bindings/react-native/`,
+ADR-0014: async-only TurboModule-spec contract, 16/16 host tests, dev build required — Expo Go cannot
+load custom native modules). A05 reuses the same C01–C16 lifecycle/error/handle contract cases across
+Kotlin, Swift and TypeScript (`MobileConformanceContractTest`), records the support matrix and hands
+unverified device-gated claims to W8. Physical-device smoke, ExecuTorch on mobile and RN dev builds
+remain **unverified** (no hardware/RN toolchain run here). Contracts live in ADRs 0001 (buffers),
+0002 (predictor), 0003 (runs), 0004 (ABI versioning), 0005 (ExecuTorch adapter), 0006 (compatibility
+data model), 0007 (capability report), 0008 (rules, resolution, conformance), 0009 (resource governor),
+0010 (reproducible host CI), 0011 (mobile boundary contract), 0012 (Android integration), 0013 (iOS
+integration) and 0014 (React Native facade).
 
-The next milestone is [M1 — Model Lifecycle](milestones/M01-model-lifecycle.md): manifests, a registry,
-artifacts, installation and rollback, behind the same `model_name` selector that `ef_predictor_create`
-already exposes.
+The next step in M0 is W8 — M0 Integration Gate (`m0/README.md`: W8 planned in the M0 spine); after
+M0 closes, [M1 — Model Lifecycle](milestones/M01-model-lifecycle.md): manifests, a registry, artifacts,
+installation and rollback, behind the same `model_name` selector that `ef_predictor_create` already
+exposes.
 
-Verified on 2026-12-20: `ctest` reports 42/42 (the four native parity/lifecycle gates included — native
-parity 5/5 pairs, negative binding clean, lifecycle 3/3 in CTest and 50/50 on demand), `ctest -R EdgeFlow`
-reports 36/36, the fresh host matrix lanes (Debug, Release, ASan+UBSan combined, TSan) each report 40/40
-at W6 close (now 42 with the two W7-A01 tests), the standalone core build reports 31/31, and
-`scripts/run_conformance.sh` reports 10/10 per lane including the real-ExecuTorch
-`EdgeFlowPredictorExecutorchAbiTest`.
+Verified on 2026-12-20: `ctest` reports 43/43 (the four native parity/lifecycle gates included — native
+parity 5/5 pairs, negative binding clean, lifecycle 3/3 in CTest and 50/50 on demand, plus
+`MobileAbiInventoryTest` and `MobileConformanceContractTest`), `ctest -R EdgeFlow` reports 36/36, the
+fresh host matrix lanes (Debug, Release, ASan+UBSan combined, TSan) each report 40/40 at W6 close, the
+standalone core build reports 31/31, and `scripts/run_conformance.sh` reports 10/10 per lane including
+the real-ExecuTorch `EdgeFlowPredictorExecutorchAbiTest`. Mobile evidence: Kotlin JVM 16/16, Android
+emulator instrumentation 2/2 (Pixel_7 AVD API 37 arm64-v8a), Swift `swift test` 20/20 (macOS slice),
+iOS simulator slice compile+link, TypeScript `npm test` 16/16.
