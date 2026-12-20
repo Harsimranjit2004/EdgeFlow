@@ -12,6 +12,13 @@ option(EDGEFLOW_ENABLE_TSAN
     "Instrument EdgeFlow native code with ThreadSanitizer"
     OFF
 )
+# W6-A01/A05 — standalone configure for the unit-only CI job: no ExecuTorch
+# archives and no PyTorch/Python are required; only runtime-independent EdgeFlow
+# core targets and their tests are configured.
+option(EDGEFLOW_STANDALONE_CORE
+    "Configure only runtime-independent EdgeFlow targets (no ExecuTorch archives or PyTorch required)"
+    OFF
+)
 if(EDGEFLOW_ENABLE_SANITIZERS AND EDGEFLOW_ENABLE_TSAN)
     message(FATAL_ERROR "Enable either ASan/UBSan or ThreadSanitizer, not both")
 endif()
@@ -34,6 +41,7 @@ endif()
 
 enable_testing()
 find_package(Threads REQUIRED)
+if(NOT EDGEFLOW_STANDALONE_CORE)
 add_executable(
     edgeflow_low_level
     examples/native/low_level_runner.cpp
@@ -182,6 +190,11 @@ add_test(
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_numerical_parity.py"
 )
 add_test(
+    NAME FixtureVerificationUnitTests
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_fixture_verification.py"
+)
+add_test(
     NAME TinyCNNNumericalParity
     COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_native_parity_suite.py"
@@ -220,6 +233,7 @@ add_custom_target(
     DEPENDS edgeflow_low_level
     USES_TERMINAL
 )
+endif()  # NOT EDGEFLOW_STANDALONE_CORE
 add_subdirectory(core)
 
 # Everything a test needs to exercise the internal core: registry, engine (and its
@@ -248,7 +262,7 @@ set(EDGEFLOW_TEST_CORE_SOURCES
 option(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER
     "Build the ExecuTorch ExecutionInterface adapter (W3)" ON)
 
-if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER)
+if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
     # W4-A02 — build identity for the capability report (ADR-0007). The version
     # is CMake configuration; the commit has one source of truth, the recorded
     # evidence file, read at configure time.
@@ -902,3 +916,60 @@ target_include_directories(edgeflow_resource_concurrency_test PRIVATE
 target_compile_features(edgeflow_resource_concurrency_test PRIVATE cxx_std_17)
 target_link_libraries(edgeflow_resource_concurrency_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowResourceConcurrencyTest COMMAND edgeflow_resource_concurrency_test)
+
+# ---------------------------------------------------------------------------
+# W6-A03 — CTest labels (names and behaviour unchanged).
+#
+# `core` tests need only the built EdgeFlow core: no ExecuTorch archives, no
+# model fixtures, no Python. Capability labels (`requires-et`, `requires-model`,
+# `requires-python`) let gates select or exclude by prerequisite.
+# ---------------------------------------------------------------------------
+set(EDGEFLOW_CORE_UNIT_TESTS
+    EdgeFlowCoreTest
+    EdgeFlowEngineUnitTest
+    EdgeFlowHandleRegistryUnitTest
+    EdgeFlowBufferUnitTest
+    EdgeFlowDtypeTest
+    EdgeFlowTensorSpecTest
+    EdgeFlowTensorValidationTest
+    EdgeFlowErrorUnitTest
+    EdgeFlowHandleTableTest
+    EdgeFlowEngineConfigTest
+    EdgeFlowPredictorUnitTest
+    EdgeFlowRunUnitTest
+    EdgeFlowAdapterContractTest
+    EdgeFlowCompatibilityResolverTest
+    EdgeFlowModelRequirementsTest
+    EdgeFlowCompatibilityRulesTest
+    EdgeFlowCandidateResolutionTest
+    EdgeFlowResourceAccountingTest
+    EdgeFlowResourceBudgetTest
+    EdgeFlowResourceGovernorTest
+    EdgeFlowResourceConcurrencyTest
+)
+set(EDGEFLOW_CORE_CONFORMANCE_TESTS
+    EdgeFlowPublicHeaderTest
+    EdgeFlowTensorLayoutTest
+    EdgeFlowEngineLifecycleTest
+    EdgeFlowBufferAbiTest
+    EdgeFlowPredictorAbiTest
+    EdgeFlowRunAbiTest
+    EdgeFlowAbiLayoutTest
+    EdgeFlowAbiFrozenTest
+    EdgeFlowNegativeMatrixTest
+)
+set_tests_properties(${EDGEFLOW_CORE_UNIT_TESTS} PROPERTIES LABELS "unit;core")
+set_tests_properties(${EDGEFLOW_CORE_CONFORMANCE_TESTS} PROPERTIES LABELS "conformance;core")
+
+if(NOT EDGEFLOW_STANDALONE_CORE)
+    set_tests_properties(NumericalParityUnitTests FixtureVerificationUnitTests
+        PROPERTIES LABELS "unit;python;requires-python")
+    set_tests_properties(TinyCNNNumericalParity InputBindingNegativeTests NativeLifecycleSmoke
+        PROPERTIES LABELS "integration;python;requires-model;requires-et;requires-python")
+    set_tests_properties(EdgeFlowExecuTorchAdapterTest EdgeFlowExecuTorchCompatibilityIntegrationTest
+        PROPERTIES LABELS "integration;requires-model;requires-et")
+    set_tests_properties(EdgeFlowPredictorExecutorchAbiTest
+        PROPERTIES LABELS "conformance;requires-model;requires-et")
+    set_tests_properties(EdgeFlowExecuTorchCapabilitiesTest EdgeFlowCompatibilityMatrixTest
+        PROPERTIES LABELS "unit;requires-et")
+endif()

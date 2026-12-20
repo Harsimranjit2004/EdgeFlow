@@ -14,6 +14,9 @@ models/*.f32
 # graphify context graph — regenerable, see AGENTS.md
 graphify-out/
 
+# reproducible host CI output (build directories, logs, reports)
+ci-out/
+
 # clangd compile database link (recreated by scripts/setup_compile_commands.sh)
 compile_commands.json
 

@@ -1,0 +1,32 @@
+# W6-A03 — required CTest tests for an EDGEFLOW_STANDALONE_CORE=ON build (unit-only
+# CI job: no ExecuTorch archives, no model fixtures, no Python). One name per line.
+EdgeFlowCoreTest
+EdgeFlowEngineUnitTest
+EdgeFlowHandleRegistryUnitTest
+EdgeFlowBufferUnitTest
+EdgeFlowDtypeTest
+EdgeFlowTensorSpecTest
+EdgeFlowTensorValidationTest
+EdgeFlowErrorUnitTest
+EdgeFlowHandleTableTest
+EdgeFlowEngineConfigTest
+EdgeFlowPredictorUnitTest
+EdgeFlowRunUnitTest
+EdgeFlowAdapterContractTest
+EdgeFlowCompatibilityResolverTest
+EdgeFlowModelRequirementsTest
+EdgeFlowCompatibilityRulesTest
+EdgeFlowCandidateResolutionTest
+EdgeFlowResourceAccountingTest
+EdgeFlowResourceBudgetTest
+EdgeFlowResourceGovernorTest
+EdgeFlowResourceConcurrencyTest
+EdgeFlowPublicHeaderTest
+EdgeFlowTensorLayoutTest
+EdgeFlowEngineLifecycleTest
+EdgeFlowBufferAbiTest
+EdgeFlowPredictorAbiTest
+EdgeFlowRunAbiTest
+EdgeFlowAbiLayoutTest
+EdgeFlowAbiFrozenTest
+EdgeFlowNegativeMatrixTest

@@ -1,0 +1,74 @@
+# W6-A05 — reproducible host CI (ADR-0010).
+#
+# Two jobs:
+#   * unit-only          runs on a hosted Ubuntu runner with NO ExecuTorch
+#                        archives, NO model fixtures and NO PyTorch: configures with
+#                        EDGEFLOW_STANDALONE_CORE=ON and runs the `core` gate.
+#   * host-matrix        runs on a self-hosted runner that has the ExecuTorch
+#                        checkout/archives, .venv (torch) and local model fixtures
+#                        (models/tinycnn.pte + .f32 files are gitignored): runs the
+#                        clean Debug / Release / ASan+UBSan / TSan matrix.
+#
+# Host CI proves host-side build and test behaviour only. Prebuilt ExecuTorch
+# archives are not instrumented by EdgeFlow sanitizer flags and no mobile-device
+# behaviour is validated here (see docs/ci/host-ci.md).
+name: host-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-only:
+    name: unit-only (standalone core)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record host identity
+        run: bash scripts/host_identity.sh ci-out/unit-only/logs/identity.txt
+      - name: Configure standalone core
+        run: |
+          cmake -S . -B ci-out/unit-only \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DEDGEFLOW_STANDALONE_CORE=ON \
+            2>&1 | tee ci-out/unit-only/logs/configure.log
+      - name: Build
+        run: cmake --build ci-out/unit-only -j"$(nproc)" 2>&1 | tee ci-out/unit-only/logs/build.log
+      - name: Gate standalone (inventory + core tests)
+        run: bash scripts/run_host_gates.sh --build-dir ci-out/unit-only --gate standalone --log-dir ci-out/unit-only/logs
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-only-logs
+          path: ci-out/unit-only/logs
+
+  host-matrix:
+    name: "host-matrix (self-hosted: Debug, Release, ASan+UBSan, TSan)"
+    runs-on: [self-hosted, edgeflow-host]
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Record host identity
+        run: bash scripts/host_identity.sh ci-out/identity-pre.txt
+      - name: Verify fixtures
+        run: python3 scripts/verify_fixtures.py 2>&1 | tee ci-out/fixture-check.log
+      - name: Run clean host matrix
+        run: bash scripts/run_host_matrix.sh --lane all --out-root ci-out
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-matrix-logs
+          path: |
+            ci-out/identity-pre.txt
+            ci-out/fixture-check.log
+            ci-out/*/logs
