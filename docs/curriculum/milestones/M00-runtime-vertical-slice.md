@@ -14,12 +14,14 @@ Prove that one real model can load, execute and return results through EdgeFlow.
 | [W3](../m0/w3/README.md) | Real ExecuTorch Adapter | A01–A09 | `done` |
 | [W4](../m0/w4/README.md) | Compatibility Resolver | A01–A06 | `done` |
 | [W5](../m0/w5/README.md) | Resource Admission Policy | A01–A06 | `done` |
+| [W6](../m0/w6/README.md) | Reproducible Host CI | A01–A05 | `done` |
 
-W0, W1, W3, W4 and W5 are this repository's teaching split of the native/real-runtime half; W2's
-catalogue is the one supplied by the handoff. All six are catalogued with per-assignment pages and
+W0, W1, W3, W4, W5 and W6 are this repository's teaching split of the native/real-runtime half; W2's
+catalogue is the one supplied by the handoff. All seven are catalogued with per-assignment pages and
 verified evidence — W3 makes `ef_predictor_predict` run the real `models/tinycnn.pte` through
-ExecuTorch, W4 decides compatibility from that adapter's evidence without loading a model, and W5
-accounts, reserves and admits within a memory envelope without touching the public ABI.
+ExecuTorch, W4 decides compatibility from that adapter's evidence without loading a model, W5 accounts,
+reserves and admits within a memory envelope, and W6 makes the host build reproducible, fixture-checked
+and gated across Debug/Release/ASan+UBSan/TSan lanes.
 
 ## What this milestone must contain
 
@@ -42,6 +44,8 @@ accounts, reserves and admits within a memory envelope without touching the publ
 - [x] W5: resource governor accounts shared/private/estimated/unknown memory, computes an effective
       budget with headroom, reserves atomically, admits with reasons and recommends only unpinned
       evictions; contention/churn/pressure/pinned cases green in the TSan lane
+- [x] W6: reproducible host CI — fresh clean Debug/Release/ASan+UBSan/TSan lanes (40/40 each),
+      fail-closed fixture verification, labelled gates with required-inventory checks, workflow + logs
 - [x] The native lane is gated too: parity, negative input binding and lifecycle smoke all run in `ctest`
 
 ## Pointers
@@ -49,6 +53,7 @@ accounts, reserves and admits within a memory envelope without touching the publ
 - [M0 workshop catalogue](../m0/README.md)
 - [W0 — Runtime Fundamentals](../m0/w0/README.md) · [W1 — First Inference Pipeline](../m0/w1/README.md) ·
   [W2 — Public C ABI](../m0/w2/README.md) · [W3 — Real ExecuTorch Adapter](../m0/w3/README.md) ·
-  [W4 — Compatibility Resolver](../m0/w4/README.md) · [W5 — Resource Admission Policy](../m0/w5/README.md)
+  [W4 — Compatibility Resolver](../m0/w4/README.md) · [W5 — Resource Admission Policy](../m0/w5/README.md) ·
+  [W6 — Reproducible Host CI](../m0/w6/README.md)
 - `docs/reference/architecture/api-design.md` — the target `ef_*` surface
 - `docs/reference/architecture/lifecycle-model.md` — handle and lifecycle states

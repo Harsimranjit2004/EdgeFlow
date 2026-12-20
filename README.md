@@ -79,6 +79,23 @@ cmake --build build --target edgeflow_lifecycle_stress
 
 The extended script runs 1,000 fresh-process initialize/destroy cycles. It exercises process teardown and failure cleanup, but is not a same-process 1,000-cycle leak-accumulation test. RSS growth alone is not proof of a leak because allocators and the OS may retain pages.
 
+## Reproducible host CI
+
+Host build/test gates and the clean Debug / Release / ASan+UBSan / TSan matrix are scripted (see
+`docs/ci/host-ci.md` and ADR-0010):
+
+```bash
+python3 scripts/verify_fixtures.py                          # fail-closed fixture hash check
+bash scripts/check_ci_guards.sh                             # negative configure guards + standalone config
+bash scripts/run_host_gates.sh --build-dir build --gate full  # required inventory (40) + full suite
+bash scripts/run_host_matrix.sh --lane all                  # fresh clean lanes under ci-out/
+```
+
+A unit-only configure without ExecuTorch/PyTorch is available with `-DEDGEFLOW_STANDALONE_CORE=ON`
+(30 core tests). `.github/workflows/host-ci.yml` runs the standalone job on a hosted runner and the full
+matrix on a self-hosted runner that carries the local ExecuTorch archives, `.venv` and model fixtures.
+Host CI proves host behaviour only; prebuilt ExecuTorch archives are not instrumented.
+
 ## Expected behavior and limitations
 
 Successful inference writes ten Float32 values (40 bytes) to the requested output path. The runner validates the TinyCNN-specific input/output contract and currently reports a deprecated `Method::get_input()` API warning in some ExecuTorch versions; the call is used to verify memory-planned input copying. Model/operator coverage, binary endianness assumptions, memory estimates, and benchmark environment data are specific to this checkout. No public C ABI, asynchronous scheduler, compatibility resolver, or general model-admission layer is provided yet.

@@ -15,10 +15,10 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **M0 / W5 complete — resource admission governor (W0–W5 closed).** Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0009-resource-governor.md`. Next: W6
-Reproducible Host CI. Do not start a later assignment before the earlier one's conformance test is
-green.
+Current position: **M0 / W6 complete — reproducible host CI (W0–W6 closed).** Contracts live in
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0010-reproducible-host-ci.md`; CI runbook
+in `docs/ci/host-ci.md`. Next: W7 Mobile Device Integration. Do not start a later assignment before the
+earlier one's conformance test is green.
 
 ## Build and test
 
