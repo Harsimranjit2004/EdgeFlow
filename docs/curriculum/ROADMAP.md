@@ -55,22 +55,25 @@ share a number, they are different objects — always qualify which one is meant
 
 ## 3. Current position
 
-**M0 is complete**, with all four of its workshops closed and catalogued. [W0 — Runtime
+**M0 is complete through W4**, with five workshops closed and catalogued. [W0 — Runtime
 Fundamentals](m0/w0/README.md) (A01–A06) covers the runtime contract, tensor wire format, allocators,
 ownership at the seam and process teardown. [W1 — First Inference
 Pipeline](m0/w1/README.md) (A01–A08) covers the seeded export, pinned fixtures, native runner,
 numerical parity, negative input binding, benchmark method and the sanitizer lane. [W2 — Public C
 ABI](m0/w2/README.md) (A01–A12) delivers the versioned C surface. [W3 — Real ExecuTorch
 Adapter](m0/w3/README.md) (A01–A09) puts the real ExecuTorch runtime behind `ExecutionInterface` and the
-C ABI — `ef_predictor_predict` now executes `models/tinycnn.pte` and matches the reference. Contracts
-live in ADRs 0001 (buffers), 0002 (predictor), 0003 (runs), 0004 (ABI versioning) and 0005 (ExecuTorch
-adapter).
+C ABI — `ef_predictor_predict` now executes `models/tinycnn.pte` and matches the reference. [W4 —
+Compatibility Resolver](m0/w4/README.md) (A01–A06) compares model requirements against the adapter's
+capability report with tri-state evidence (unknown is not support), deterministic ranking and
+per-candidate reasons. Contracts live in ADRs 0001 (buffers), 0002 (predictor), 0003 (runs), 0004 (ABI
+versioning), 0005 (ExecuTorch adapter), 0006 (compatibility data model), 0007 (capability report) and
+0008 (rules, resolution, conformance).
 
 The next milestone is [M1 — Model Lifecycle](milestones/M01-model-lifecycle.md): manifests, a registry,
 artifacts, installation and rollback, behind the same `model_name` selector that `ef_predictor_create`
 already exposes.
 
-Verified on 2026-12-19: `ctest` reports 28/28 (the four native parity/lifecycle gates included — native
+Verified on 2026-12-19: `ctest` reports 35/35 (the four native parity/lifecycle gates included — native
 parity 5/5 pairs, negative binding clean, lifecycle 3/3 in CTest and 50/50 on demand), `ctest -R EdgeFlow`
-reports 24/24 in Debug, Release, ASan/UBSan and TSan lanes, and `scripts/run_conformance.sh` reports
+reports 31/31 in Debug, Release, ASan/UBSan and TSan lanes, and `scripts/run_conformance.sh` reports
 10/10 per lane including the real-ExecuTorch `EdgeFlowPredictorExecutorchAbiTest`.

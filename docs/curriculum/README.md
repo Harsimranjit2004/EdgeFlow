@@ -60,8 +60,9 @@ allowed to change as long as the milestone outcome does not.
 
 * [ROADMAP.md](ROADMAP.md) — all fifteen milestones, the P0/P1 delivery split, and current position.
 * [milestones/](milestones/) — one page per milestone.
-* [m0/README.md](m0/README.md) — M0's three workshops and its exit criteria.
+* [m0/README.md](m0/README.md) — M0's workshops and its exit criteria.
 * [m0/w0/README.md](m0/w0/README.md) — W0 Runtime Fundamentals, A01–A06.
 * [m0/w1/README.md](m0/w1/README.md) — W1 First Inference Pipeline, A01–A08.
 * [m0/w2/README.md](m0/w2/README.md) — W2 Public C ABI, A01–A12.
 * [m0/w3/README.md](m0/w3/README.md) — W3 Real ExecuTorch Adapter, A01–A09.
+* [m0/w4/README.md](m0/w4/README.md) — W4 Compatibility Resolver, A01–A06.

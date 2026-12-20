@@ -12,10 +12,12 @@ Prove that one real model can load, execute and return results through EdgeFlow.
 | [W1](../m0/w1/README.md) | First Inference Pipeline | A01–A08 | `done` |
 | [W2](../m0/w2/README.md) | Public C ABI | A01–A12 | `done` (canonical) |
 | [W3](../m0/w3/README.md) | Real ExecuTorch Adapter | A01–A09 | `done` |
+| [W4](../m0/w4/README.md) | Compatibility Resolver | A01–A06 | `done` |
 
-W0, W1 and W3 are this repository's teaching split of the native/real-runtime half; W2's catalogue is
-the one supplied by the handoff. All four are catalogued with per-assignment pages and verified
-evidence — W3 makes `ef_predictor_predict` run the real `models/tinycnn.pte` through ExecuTorch.
+W0, W1, W3 and W4 are this repository's teaching split of the native/real-runtime half; W2's catalogue
+is the one supplied by the handoff. All five are catalogued with per-assignment pages and verified
+evidence — W3 makes `ef_predictor_predict` run the real `models/tinycnn.pte` through ExecuTorch, and W4
+decides compatibility from that adapter's evidence without loading a model.
 
 ## What this milestone must contain
 
@@ -32,12 +34,16 @@ evidence — W3 makes `ef_predictor_predict` run the real `models/tinycnn.pte` t
 - [x] The C ABI covers create → predict → submit → run → result → release, with an ABI version gate
 - [x] W3: the real ExecuTorch adapter runs `models/tinycnn.pte` through `ef_predictor_predict` and
       `ef_predictor_submit`/`ef_run_*` (parity at atol 1e-5 / rtol 1e-4; `libedgeflow` stays ET-free)
+- [x] W4: compatibility resolver decides eligibility from `ModelRequirements` vs `RuntimeCapabilities`
+      with tri-state evidence (Unknown never support), deterministic ranking and per-candidate reasons;
+      the real adapter metadata resolves to the `executorch` candidate (`1.5.0+985c1cec`)
 - [x] The native lane is gated too: parity, negative input binding and lifecycle smoke all run in `ctest`
 
 ## Pointers
 
 - [M0 workshop catalogue](../m0/README.md)
 - [W0 — Runtime Fundamentals](../m0/w0/README.md) · [W1 — First Inference Pipeline](../m0/w1/README.md) ·
-  [W2 — Public C ABI](../m0/w2/README.md)
+  [W2 — Public C ABI](../m0/w2/README.md) · [W3 — Real ExecuTorch Adapter](../m0/w3/README.md) ·
+  [W4 — Compatibility Resolver](../m0/w4/README.md)
 - `docs/reference/architecture/api-design.md` — the target `ef_*` surface
 - `docs/reference/architecture/lifecycle-model.md` — handle and lifecycle states
