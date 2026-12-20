@@ -1,0 +1,65 @@
+> Task :edgeflow:preBuild UP-TO-DATE
+> Task :edgeflow:preDebugBuild UP-TO-DATE
+> Task :edgeflow:generateDebugResources UP-TO-DATE
+> Task :edgeflow:packageDebugResources UP-TO-DATE
+> Task :edgeflow:processDebugNavigationResources UP-TO-DATE
+> Task :edgeflow:parseDebugLocalResources UP-TO-DATE
+> Task :edgeflow:generateDebugRFile UP-TO-DATE
+> Task :edgeflow:compileDebugKotlin UP-TO-DATE
+> Task :edgeflow:javaPreCompileDebug UP-TO-DATE
+> Task :edgeflow:compileDebugJavaWithJavac NO-SOURCE
+> Task :edgeflow:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :edgeflow:preDebugAndroidTestBuild UP-TO-DATE
+> Task :edgeflow:generateDebugAndroidTestResources UP-TO-DATE
+> Task :edgeflow:packageDebugAndroidTestResources UP-TO-DATE
+> Task :edgeflow:processDebugAndroidTestNavigationResources UP-TO-DATE
+> Task :edgeflow:parseDebugAndroidTestLocalResources UP-TO-DATE
+> Task :edgeflow:generateDebugAndroidTestRFile UP-TO-DATE
+> Task :edgeflow:javaPreCompileDebugAndroidTest UP-TO-DATE
+> Task :edgeflow:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :edgeflow:generateDebugAssets UP-TO-DATE
+> Task :edgeflow:mergeDebugAssets UP-TO-DATE
+> Task :edgeflow:mergeDebugAndroidTestAssets UP-TO-DATE
+> Task :edgeflow:compressDebugAndroidTestAssets UP-TO-DATE
+> Task :edgeflow:generateDebugAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :edgeflow:compressDebugJavaRes UP-TO-DATE
+> Task :edgeflow:checkDebugAndroidTestDuplicateClasses UP-TO-DATE
+> Task :edgeflow:desugarDebugAndroidTestFileDependencies UP-TO-DATE
+> Task :edgeflow:mergeExtDexDebugAndroidTest UP-TO-DATE
+> Task :edgeflow:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :edgeflow:writeDebugAarMetadata UP-TO-DATE
+> Task :edgeflow:mergeLibDexDebugAndroidTest UP-TO-DATE
+> Task :edgeflow:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :edgeflow:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :edgeflow:compileDebugAndroidTestNavigationResources UP-TO-DATE
+> Task :edgeflow:mapDebugSourceSetPaths UP-TO-DATE
+> Task :edgeflow:compileDebugLibraryResources UP-TO-DATE
+> Task :edgeflow:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :edgeflow:extractDeepLinksDebug UP-TO-DATE
+> Task :edgeflow:processDebugManifest UP-TO-DATE
+> Task :edgeflow:mergeDebugAndroidTestManifest UP-TO-DATE
+> Task :edgeflow:processDebugAndroidTestManifest UP-TO-DATE
+> Task :edgeflow:processDebugAndroidTestResources UP-TO-DATE
+> Task :edgeflow:mergeDebugJniLibFolders UP-TO-DATE
+> Task :edgeflow:mergeDebugNativeLibs UP-TO-DATE
+> Task :edgeflow:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :edgeflow:mergeDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :edgeflow:mergeDebugAndroidTestNativeLibs UP-TO-DATE
+> Task :edgeflow:stripDebugAndroidTestDebugSymbols UP-TO-DATE
+> Task :edgeflow:validateSigningDebugAndroidTest UP-TO-DATE
+> Task :edgeflow:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :edgeflow:compileDebugAndroidTestKotlin
+> Task :edgeflow:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :edgeflow:compressDebugAndroidTestJavaRes UP-TO-DATE
+> Task :edgeflow:mergeDebugAndroidTestJavaResource UP-TO-DATE
+> Task :edgeflow:dexBuilderDebugAndroidTest
+> Task :edgeflow:mergeProjectDexDebugAndroidTest
+> Task :edgeflow:packageDebugAndroidTest
+> Task :edgeflow:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+
+> Task :edgeflow:connectedDebugAndroidTest
+Running tests on devices: Pixel_7(AVD) - 17
+
+BUILD SUCCESSFUL in 7s
+52 actionable tasks: 5 executed, 47 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

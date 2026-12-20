@@ -86,19 +86,28 @@ remain **unverified** (no hardware/RN toolchain run here). Contracts live in ADR
 0002 (predictor), 0003 (runs), 0004 (ABI versioning), 0005 (ExecuTorch adapter), 0006 (compatibility
 data model), 0007 (capability report), 0008 (rules, resolution, conformance), 0009 (resource governor),
 0010 (reproducible host CI), 0011 (mobile boundary contract), 0012 (Android integration), 0013 (iOS
-integration) and 0014 (React Native facade).
+integration) and 0014 (React Native facade). [W8 — M0 Integration
+Gate](m0/w8/README.md) (A01–A05) evaluates the composed system: evidence freeze (ADR-0015), a C11
+public-ABI client running the real TinyCNN through the real ExecuTorch adapter (golden within
+`atol=1e-5 rtol=1e-4`, max abs error 2.235e-08; cold load 11.6 ms, cold inference 108.0 ms, warm mean
+106.6 ms, backend unknown), 100-cycle handle counters returning to baseline, mobile matrix with
+emulator (3/3 × API 37/34) and simulator (10/10 probe) bridge evidence, sanitizer core lane 31/31, and
+a go/no-go report recommending **No-Go** for full M0 because physical Android/iOS device rows and
+mobile ExecuTorch runtime E2E are Unverified. Contracts now run to ADR-0015.
 
-The next step in M0 is W8 — M0 Integration Gate (`m0/README.md`: W8 planned in the M0 spine); after
-M0 closes, [M1 — Model Lifecycle](milestones/M01-model-lifecycle.md): manifests, a registry, artifacts,
-installation and rollback, behind the same `model_name` selector that `ef_predictor_create` already
-exposes.
+After M0 closes, [M1 — Model Lifecycle](milestones/M01-model-lifecycle.md): manifests, a registry,
+artifacts, installation and rollback, behind the same `model_name` selector that `ef_predictor_create`
+already exposes. M0 is not formally closed while the gate recommendation is No-Go pending device
+evidence or an owner-approved scope exception.
 
-Verified on 2026-12-20: `ctest` reports 43/43 (the four native parity/lifecycle gates included — native
+Verified on 2026-12-20: `ctest` reports 45/45 (the four native parity/lifecycle gates included — native
 parity 5/5 pairs, negative binding clean, lifecycle 3/3 in CTest and 50/50 on demand, plus
-`MobileAbiInventoryTest` and `MobileConformanceContractTest`), `ctest -R EdgeFlow` reports 36/36, the
-fresh host matrix lanes (Debug, Release, ASan+UBSan combined, TSan) each report 40/40 at W6 close, the
-standalone core build reports 31/31, and `scripts/run_conformance.sh` reports 10/10 per lane including
-the real-ExecuTorch `EdgeFlowPredictorExecutorchAbiTest`. Mobile evidence: Kotlin JVM 16/16, Android
-emulator instrumentation 2/2 (Pixel_7 AVD API 37 arm64-v8a, Pixel_7_2 AVD API 34 arm64-v8a), Swift
-`swift test` 20/20 (macOS slice) + simulator runtime probe 9/9 PASS (iPhone 18 Pro, iOS 27.3), iOS
-simulator slice compile+link, TypeScript `npm test` 16/16.
+`MobileAbiInventoryTest`, `MobileConformanceContractTest`, `EdgeFlowM0HostE2eTest` and
+`EdgeFlowM0LifecycleCountersTest`), `ctest -R EdgeFlow` reports 36/36, the fresh host matrix lanes
+(Debug, Release, ASan+UBSan combined, TSan) each report 40/40 at W6 close, the sanitizer core lane
+reports 31/31 for W8, the standalone core build reports 31/31, and `scripts/run_conformance.sh` reports
+11/11 per lane including the real-ExecuTorch `EdgeFlowPredictorExecutorchAbiTest` and
+`EdgeFlowM0HostE2eTest`. Mobile evidence: Kotlin JVM 16/16, Android emulator instrumentation 3/3
+(Pixel_7 AVD API 37 arm64-v8a, Pixel_7_2 AVD API 34 arm64-v8a), Swift `swift test` 20/20 (macOS slice) +
+simulator runtime probe 10/10 PASS (iPhone 18 Pro, iOS 27.3), iOS simulator slice compile+link,
+TypeScript `npm test` 16/16. M0 gate report: `docs/m0/final-report.md`.

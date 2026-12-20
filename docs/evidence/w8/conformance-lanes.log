@@ -1,0 +1,138 @@
+== build
+Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
+      Start  9: EdgeFlowPredictorExecutorchAbiTest
+ 1/11 Test  #9: EdgeFlowPredictorExecutorchAbiTest ...   Passed    0.37 sec
+      Start 10: EdgeFlowM0HostE2eTest
+ 2/11 Test #10: EdgeFlowM0HostE2eTest ................   Passed   14.24 sec
+      Start 19: EdgeFlowPublicHeaderTest
+ 3/11 Test #19: EdgeFlowPublicHeaderTest .............   Passed    0.00 sec
+      Start 20: EdgeFlowTensorLayoutTest
+ 4/11 Test #20: EdgeFlowTensorLayoutTest .............   Passed    0.00 sec
+      Start 27: EdgeFlowEngineLifecycleTest
+ 5/11 Test #27: EdgeFlowEngineLifecycleTest ..........   Passed    0.00 sec
+      Start 28: EdgeFlowBufferAbiTest
+ 6/11 Test #28: EdgeFlowBufferAbiTest ................   Passed    0.00 sec
+      Start 30: EdgeFlowPredictorAbiTest
+ 7/11 Test #30: EdgeFlowPredictorAbiTest .............   Passed    0.00 sec
+      Start 32: EdgeFlowRunAbiTest
+ 8/11 Test #32: EdgeFlowRunAbiTest ...................   Passed    0.00 sec
+      Start 33: EdgeFlowAbiLayoutTest
+ 9/11 Test #33: EdgeFlowAbiLayoutTest ................   Passed    0.00 sec
+      Start 34: EdgeFlowAbiFrozenTest
+10/11 Test #34: EdgeFlowAbiFrozenTest ................   Passed    0.00 sec
+      Start 35: EdgeFlowNegativeMatrixTest
+11/11 Test #35: EdgeFlowNegativeMatrixTest ...........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Label Time Summary:
+conformance       =  14.63 sec*proc (11 tests)
+core              =   0.02 sec*proc (9 tests)
+requires-et       =  14.61 sec*proc (2 tests)
+requires-model    =  14.61 sec*proc (2 tests)
+
+Total Test time (real) =  14.63 sec
+== build-release
+Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build-release
+      Start  9: EdgeFlowPredictorExecutorchAbiTest
+ 1/11 Test  #9: EdgeFlowPredictorExecutorchAbiTest ...   Passed    0.39 sec
+      Start 10: EdgeFlowM0HostE2eTest
+ 2/11 Test #10: EdgeFlowM0HostE2eTest ................   Passed   13.10 sec
+      Start 19: EdgeFlowPublicHeaderTest
+ 3/11 Test #19: EdgeFlowPublicHeaderTest .............   Passed    0.01 sec
+      Start 20: EdgeFlowTensorLayoutTest
+ 4/11 Test #20: EdgeFlowTensorLayoutTest .............   Passed    0.00 sec
+      Start 27: EdgeFlowEngineLifecycleTest
+ 5/11 Test #27: EdgeFlowEngineLifecycleTest ..........   Passed    0.01 sec
+      Start 28: EdgeFlowBufferAbiTest
+ 6/11 Test #28: EdgeFlowBufferAbiTest ................   Passed    0.00 sec
+      Start 30: EdgeFlowPredictorAbiTest
+ 7/11 Test #30: EdgeFlowPredictorAbiTest .............   Passed    0.01 sec
+      Start 32: EdgeFlowRunAbiTest
+ 8/11 Test #32: EdgeFlowRunAbiTest ...................   Passed    0.00 sec
+      Start 33: EdgeFlowAbiLayoutTest
+ 9/11 Test #33: EdgeFlowAbiLayoutTest ................   Passed    0.00 sec
+      Start 34: EdgeFlowAbiFrozenTest
+10/11 Test #34: EdgeFlowAbiFrozenTest ................   Passed    0.00 sec
+      Start 35: EdgeFlowNegativeMatrixTest
+11/11 Test #35: EdgeFlowNegativeMatrixTest ...........   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Label Time Summary:
+conformance       =  13.54 sec*proc (11 tests)
+core              =   0.06 sec*proc (9 tests)
+requires-et       =  13.48 sec*proc (2 tests)
+requires-model    =  13.48 sec*proc (2 tests)
+
+Total Test time (real) =  13.54 sec
+== build-sanitize
+Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build-sanitize
+      Start  9: EdgeFlowPredictorExecutorchAbiTest
+ 1/11 Test  #9: EdgeFlowPredictorExecutorchAbiTest ...   Passed    0.41 sec
+      Start 10: EdgeFlowM0HostE2eTest
+ 2/11 Test #10: EdgeFlowM0HostE2eTest ................   Passed   16.69 sec
+      Start 19: EdgeFlowPublicHeaderTest
+ 3/11 Test #19: EdgeFlowPublicHeaderTest .............   Passed    0.01 sec
+      Start 20: EdgeFlowTensorLayoutTest
+ 4/11 Test #20: EdgeFlowTensorLayoutTest .............   Passed    0.01 sec
+      Start 27: EdgeFlowEngineLifecycleTest
+ 5/11 Test #27: EdgeFlowEngineLifecycleTest ..........   Passed    0.01 sec
+      Start 28: EdgeFlowBufferAbiTest
+ 6/11 Test #28: EdgeFlowBufferAbiTest ................   Passed    0.01 sec
+      Start 30: EdgeFlowPredictorAbiTest
+ 7/11 Test #30: EdgeFlowPredictorAbiTest .............   Passed    0.01 sec
+      Start 32: EdgeFlowRunAbiTest
+ 8/11 Test #32: EdgeFlowRunAbiTest ...................   Passed    0.01 sec
+      Start 33: EdgeFlowAbiLayoutTest
+ 9/11 Test #33: EdgeFlowAbiLayoutTest ................   Passed    0.01 sec
+      Start 34: EdgeFlowAbiFrozenTest
+10/11 Test #34: EdgeFlowAbiFrozenTest ................   Passed    0.01 sec
+      Start 35: EdgeFlowNegativeMatrixTest
+11/11 Test #35: EdgeFlowNegativeMatrixTest ...........   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Label Time Summary:
+conformance       =  17.19 sec*proc (11 tests)
+core              =   0.08 sec*proc (9 tests)
+requires-et       =  17.11 sec*proc (2 tests)
+requires-model    =  17.11 sec*proc (2 tests)
+
+Total Test time (real) =  17.19 sec
+== build-tsan
+Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build-tsan
+      Start  9: EdgeFlowPredictorExecutorchAbiTest
+ 1/11 Test  #9: EdgeFlowPredictorExecutorchAbiTest ...   Passed    0.95 sec
+      Start 10: EdgeFlowM0HostE2eTest
+ 2/11 Test #10: EdgeFlowM0HostE2eTest ................   Passed   32.58 sec
+      Start 19: EdgeFlowPublicHeaderTest
+ 3/11 Test #19: EdgeFlowPublicHeaderTest .............   Passed    0.03 sec
+      Start 20: EdgeFlowTensorLayoutTest
+ 4/11 Test #20: EdgeFlowTensorLayoutTest .............   Passed    0.02 sec
+      Start 27: EdgeFlowEngineLifecycleTest
+ 5/11 Test #27: EdgeFlowEngineLifecycleTest ..........   Passed    0.03 sec
+      Start 28: EdgeFlowBufferAbiTest
+ 6/11 Test #28: EdgeFlowBufferAbiTest ................   Passed    0.02 sec
+      Start 30: EdgeFlowPredictorAbiTest
+ 7/11 Test #30: EdgeFlowPredictorAbiTest .............   Passed    0.02 sec
+      Start 32: EdgeFlowRunAbiTest
+ 8/11 Test #32: EdgeFlowRunAbiTest ...................   Passed    0.03 sec
+      Start 33: EdgeFlowAbiLayoutTest
+ 9/11 Test #33: EdgeFlowAbiLayoutTest ................   Passed    0.02 sec
+      Start 34: EdgeFlowAbiFrozenTest
+10/11 Test #34: EdgeFlowAbiFrozenTest ................   Passed    0.02 sec
+      Start 35: EdgeFlowNegativeMatrixTest
+11/11 Test #35: EdgeFlowNegativeMatrixTest ...........   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Label Time Summary:
+conformance       =  33.75 sec*proc (11 tests)
+core              =   0.22 sec*proc (9 tests)
+requires-et       =  33.53 sec*proc (2 tests)
+requires-model    =  33.53 sec*proc (2 tests)
+
+Total Test time (real) =  33.76 sec
+
+Conformance: all lanes green

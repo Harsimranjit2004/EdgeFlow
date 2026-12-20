@@ -41,8 +41,8 @@ and platform lifetimes. Host/emulator evidence never counts as physical-device v
 - `libedgeflow.dylib` 21 `ef_*` exports unchanged; `core/include/edgeflow/` untouched
 - **A02 Android**: `build-native.sh` → arm64-v8a + x86_64 (`libedgeflow.so` 21 `ef_*`, `libedgeflow_jni.so`
   17 JNI symbols); `:edgeflow:testDebugUnitTest` **16 / 16**; `:edgeflow:assembleDebug` → AAR with
-  `classes.jar` + `jni/<abi>/*.so`; `:edgeflow:connectedDebugAndroidTest` **2 / 2** on Pixel_7 AVD
-  (API 37, arm64-v8a) **and 2 / 2** on Pixel_7_2 AVD (API 34 / Android 14, arm64-v8a); physical
+  `classes.jar` + `jni/<abi>/*.so`; `:edgeflow:connectedDebugAndroidTest` **3 / 3** on Pixel_7 AVD
+  (API 37, arm64-v8a) **and 3 / 3** on Pixel_7_2 AVD (API 34 / Android 14, arm64-v8a); physical
   Android device **unverified**; ExecuTorch on Android **unverified**
 - Toolchain on this host: Gradle 9.6.0, AGP 9.5.1, JDK 17, NDK 27.1.12297006, SDK CMake 3.22.1;
   Xcode 27.3, Swift 6.4.4, iOS SDK 27.3, CMake 4.3.2; Node 25.8.2, TypeScript 6.0.3;
@@ -50,7 +50,7 @@ and platform lifetimes. Host/emulator evidence never counts as physical-device v
 - **A03 iOS**: `build-frameworks.sh` → `CEdgeFlow.xcframework` (`ios-arm64`, `ios-arm64-simulator`,
   `macos-arm64`; 21 `ef_*` per slice); `swift test` **20 / 20** (16 facade + 4 real C ABI);
   simulator slice typecheck + link OK; `run-simulator-probe.sh` → `Probe.app` on iPhone 18 Pro
-  simulator (iOS 27.3) **9 / 9 PASS**, `SIMULATOR PROBE OK`; physical iOS device **unverified**
+  simulator (iOS 27.3) **10 / 10 PASS**, `SIMULATOR PROBE OK`; physical iOS device **unverified**
 - **A04 React Native**: `npm test` **16 / 16** (tsc strict build + `node --test`); RN/Expo
   development build and device runs **unverified**
 - **A05 conformance**: `MobileConformanceContractTest` → 16 cases present in Kotlin, Swift and
@@ -66,7 +66,7 @@ and platform lifetimes. Host/emulator evidence never counts as physical-device v
 - [x] Native packages build for selected architectures / versions pinned per platform
 - [x] Emulator/simulator and physical-device evidence kept in separate columns; shared contract
       cases C01–C16 green in Kotlin, Swift and TypeScript suites; iOS simulator runtime probe PASS;
-      Android instrumentation 2/2 on API 37 and API 34 AVDs
+      Android instrumentation 3/3 on API 37 and API 34 AVDs
 - [ ] Device smoke on selected Android and iOS hardware before any device claim — **unverified**
       (no hardware attached; listed in `docs/mobile/w7-w8-handoff.md` for W8)
 - [x] Remaining unsupported/unverified combinations listed and handed to W8

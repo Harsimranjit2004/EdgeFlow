@@ -1,0 +1,16 @@
+== building Probe.app for arm64-apple-ios16.0-simulator
+clang: warning: using sysroot for 'macOS 27.3' but targeting 'arm64-apple-ios16.0.0-simulator' [-Wincompatible-sysroot]
+== booting simulator: iPhone 18 Pro
+== installing and launching probe
+PASS native library embedded and linked
+PASS ef_abi_version positive
+PASS ef_version non-empty
+PASS invalid config maps to INVALID_ARGUMENT
+PASS error message copied
+PASS engine create succeeds
+PASS unknown model maps to NOT_FOUND
+PASS close is idempotent
+PASS closed engine rejects locally
+PASS 25 repeated lifecycle cycles clean
+SIMULATOR PROBE OK
+ios simulator probe passed on iPhone 18 Pro

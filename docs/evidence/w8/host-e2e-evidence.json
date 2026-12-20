@@ -1,0 +1,83 @@
+{
+  "schema": "edgeflow-m0-host-e2e-v1",
+  "generated_at_utc": "2026-12-20T12:16:17Z",
+  "revision": {
+    "commit": "fc4593d5806f666514726b943b37e7f422d81df3",
+    "dirty_paths": [
+      " M CMakeLists.txt",
+      " M docs/ci/required-tests.txt",
+      " M third_party/executorch",
+      "?? scripts/run_m0_host_e2e.py",
+      "?? tests/conformance/test_m0_e2e_client.c",
+      "?? tests/unit/test_m0_lifecycle_counters.cpp"
+    ]
+  },
+  "api": {
+    "abi": "v1",
+    "exported_functions": 21,
+    "inventory": "docs/mobile/abi-inventory.txt"
+  },
+  "runtime": {
+    "adapter": "core/src/adapter/executorch (W3, ADR-0005)",
+    "executorch_commit": "985c1ceccc8bb8b6a32294f71aeb5d2f299562f7",
+    "eval_mode": "portable kernels, host arm64 (no accelerator)",
+    "backend_reported": "unknown"
+  },
+  "model": {
+    "path": "models/tinycnn.pte",
+    "sha256": "b1b35f7744705562f63964390c928152340fdc41e7d79bbe558fafaf209168c3",
+    "input_sha256": "a675181e7776393a1b050183b83348d3657adea91e49a171578bdd97c874e09b",
+    "expected_sha256": "f1ca64bb53ae6f12e35032976b765332b7a7486c0a9013bda80601650d4f50f5",
+    "fixture_json_sha256": "7960f3082332e034a21b0a7d923e2a790d4c7d4be129aa8b5a183b11c6f98884"
+  },
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.9.6",
+    "xcode_swift": "Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)",
+    "cmake": "cmake version 4.3.2",
+    "host_identity": "docs/ci/host-ci.md (scripts/host_identity.sh)"
+  },
+  "host_e2e": {
+    "command": "build/edgeflow_m0_e2e_client_test models/tinycnn.pte models/input.f32 models/expected.f32 <build>/edgeflow_w8_corrupt_model.pte 100",
+    "result": "M0 HOST E2E OK",
+    "metrics": {
+      "model_bytes": 26024,
+      "tolerance_atol": 1e-05,
+      "tolerance_rtol": 0.0001,
+      "max_abs_error": 2.23517418e-08,
+      "output_matches": 1,
+      "engine_create_ms": 0.011,
+      "cold_model_load_ms": 11.582,
+      "cold_inference_ms": 107.986,
+      "warm_inference_ms_mean": 106.568,
+      "warm_runs": 5,
+      "lifecycle_cycles": 100,
+      "lifecycle_cycles_completed": 100,
+      "lifecycle_total_ms": 13002,
+      "backend": "unknown"
+    },
+    "checks": [
+      "engine create through public C ABI",
+      "predictor create for real model path",
+      "input spec [1,3,32,32] float32 and output spec [1,10] float32",
+      "cold predict matches golden within atol=1e-5 rtol=1e-4",
+      "warm predicts match golden",
+      "asynchronous submit/wait/result matches golden",
+      "malformed input (wrong data_size, wrong rank) -> EF_INVALID_ARGUMENT, no output published",
+      "missing model -> EF_NOT_FOUND, no predictor published",
+      "corrupt model -> non-OK status with message, no predictor published",
+      "100 repeated create/load/invoke/release/close cycles, all outputs within tolerance"
+    ]
+  },
+  "lifecycle_counters": {
+    "command": "build/edgeflow_m0_lifecycle_counters_test models/tinycnn.pte models/expected.f32 models/input.f32",
+    "result": "M0 lifecycle counters OK: 100 cycles, active handles returned to baseline each cycle, worst error 2.23517e-08, elapsed_ms=12805, retired_token_bytes_delta(engine)=101 (predictor)=100 (buffer)=100 (run)=0",
+    "active_handles_after_each_cycle": "engine/predictor/buffer/run equal to baseline"
+  },
+  "limitations": [
+    "metrics are single-process wall-clock numbers on this host; warm mean includes allocator/runtime variance",
+    "runtime backend is unknown: the adapter does not expose observed accelerator usage",
+    "physical Android/iOS device evidence and mobile real-model execution are not covered by this packet"
+  ]
+}

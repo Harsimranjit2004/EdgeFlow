@@ -58,7 +58,7 @@ only) and is recorded as unverified for mobile; the W3 host adapter remains the 
 | Native ELF x86_64 (`llvm-nm`) | same 21 + 17 exports; ELF x86-64 |
 | JVM unit tests (`:edgeflow:testDebugUnitTest`) | **16 / 16** passed (scripted bridge: close idempotence, closed-owner local rejection, status/message mapping, spec parsing, predict copy, submit/wait/result/release, timeout/cancel/poll states, executor dispatch, load-error precheck) |
 | AAR contents (`assembleDebug`) | `classes.jar`, `AndroidManifest.xml`, `jni/{arm64-v8a,x86_64}/{libedgeflow.so,libedgeflow_jni.so,libc++_shared.so}` |
-| Emulator instrumentation (`Pixel_7` AVD, API 37, arm64-v8a, `connectedDebugAndroidTest`) | **2 / 2** passed: library loads, ABI/version readable, invalid config → `INVALID_ARGUMENT` with message, valid create/close twice, unknown model → `NOT_FOUND`, closed engine → local `INVALID_HANDLE` |
+| Emulator instrumentation (`Pixel_7` AVD, API 37, arm64-v8a, `connectedDebugAndroidTest`) | **3 / 3** passed: library loads, ABI/version readable, invalid config → `INVALID_ARGUMENT` with message, valid create/close twice, unknown model → `NOT_FOUND`, closed engine → local `INVALID_HANDLE` |
 | Physical Android device | **unverified** — none attached |
 | ExecuTorch runtime on Android | **unverified** — standalone core only (W3 host adapter is the runtime evidence) |
 

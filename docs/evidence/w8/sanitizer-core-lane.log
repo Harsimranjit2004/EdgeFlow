@@ -1,0 +1,72 @@
+Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build-sanitize
+      Start 15: EdgeFlowCoreTest
+ 1/31 Test #15: EdgeFlowCoreTest ....................   Passed    0.12 sec
+      Start 16: EdgeFlowEngineUnitTest
+ 2/31 Test #16: EdgeFlowEngineUnitTest ..............   Passed    0.02 sec
+      Start 17: EdgeFlowHandleRegistryUnitTest
+ 3/31 Test #17: EdgeFlowHandleRegistryUnitTest ......   Passed    0.04 sec
+      Start 18: EdgeFlowBufferUnitTest
+ 4/31 Test #18: EdgeFlowBufferUnitTest ..............   Passed    0.02 sec
+      Start 19: EdgeFlowPublicHeaderTest
+ 5/31 Test #19: EdgeFlowPublicHeaderTest ............   Passed    0.01 sec
+      Start 20: EdgeFlowTensorLayoutTest
+ 6/31 Test #20: EdgeFlowTensorLayoutTest ............   Passed    0.01 sec
+      Start 21: EdgeFlowDtypeTest
+ 7/31 Test #21: EdgeFlowDtypeTest ...................   Passed    0.01 sec
+      Start 22: EdgeFlowTensorSpecTest
+ 8/31 Test #22: EdgeFlowTensorSpecTest ..............   Passed    0.02 sec
+      Start 23: EdgeFlowTensorValidationTest
+ 9/31 Test #23: EdgeFlowTensorValidationTest ........   Passed    0.01 sec
+      Start 24: EdgeFlowErrorUnitTest
+10/31 Test #24: EdgeFlowErrorUnitTest ...............   Passed    0.01 sec
+      Start 25: EdgeFlowHandleTableTest
+11/31 Test #25: EdgeFlowHandleTableTest .............   Passed    0.03 sec
+      Start 26: EdgeFlowEngineConfigTest
+12/31 Test #26: EdgeFlowEngineConfigTest ............   Passed    0.01 sec
+      Start 27: EdgeFlowEngineLifecycleTest
+13/31 Test #27: EdgeFlowEngineLifecycleTest .........   Passed    0.02 sec
+      Start 28: EdgeFlowBufferAbiTest
+14/31 Test #28: EdgeFlowBufferAbiTest ...............   Passed    0.01 sec
+      Start 29: EdgeFlowPredictorUnitTest
+15/31 Test #29: EdgeFlowPredictorUnitTest ...........   Passed    0.02 sec
+      Start 30: EdgeFlowPredictorAbiTest
+16/31 Test #30: EdgeFlowPredictorAbiTest ............   Passed    0.02 sec
+      Start 31: EdgeFlowRunUnitTest
+17/31 Test #31: EdgeFlowRunUnitTest .................   Passed    0.03 sec
+      Start 32: EdgeFlowRunAbiTest
+18/31 Test #32: EdgeFlowRunAbiTest ..................   Passed    0.02 sec
+      Start 33: EdgeFlowAbiLayoutTest
+19/31 Test #33: EdgeFlowAbiLayoutTest ...............   Passed    0.01 sec
+      Start 34: EdgeFlowAbiFrozenTest
+20/31 Test #34: EdgeFlowAbiFrozenTest ...............   Passed    0.01 sec
+      Start 35: EdgeFlowNegativeMatrixTest
+21/31 Test #35: EdgeFlowNegativeMatrixTest ..........   Passed    0.02 sec
+      Start 36: EdgeFlowAdapterContractTest
+22/31 Test #36: EdgeFlowAdapterContractTest .........   Passed    0.02 sec
+      Start 37: EdgeFlowCompatibilityResolverTest
+23/31 Test #37: EdgeFlowCompatibilityResolverTest ...   Passed    0.02 sec
+      Start 38: EdgeFlowModelRequirementsTest
+24/31 Test #38: EdgeFlowModelRequirementsTest .......   Passed    0.02 sec
+      Start 39: EdgeFlowCompatibilityRulesTest
+25/31 Test #39: EdgeFlowCompatibilityRulesTest ......   Passed    0.01 sec
+      Start 40: EdgeFlowCandidateResolutionTest
+26/31 Test #40: EdgeFlowCandidateResolutionTest .....   Passed    0.02 sec
+      Start 41: EdgeFlowResourceAccountingTest
+27/31 Test #41: EdgeFlowResourceAccountingTest ......   Passed    0.02 sec
+      Start 42: EdgeFlowResourceBudgetTest
+28/31 Test #42: EdgeFlowResourceBudgetTest ..........   Passed    0.01 sec
+      Start 43: EdgeFlowResourceGovernorTest
+29/31 Test #43: EdgeFlowResourceGovernorTest ........   Passed    0.02 sec
+      Start 44: EdgeFlowResourceConcurrencyTest
+30/31 Test #44: EdgeFlowResourceConcurrencyTest .....   Passed    0.03 sec
+      Start 45: EdgeFlowMobileBoundaryTest
+31/31 Test #45: EdgeFlowMobileBoundaryTest ..........   Passed    0.61 sec
+
+100% tests passed, 0 tests failed out of 31
+
+Label Time Summary:
+conformance    =   0.13 sec*proc (9 tests)
+core           =   1.25 sec*proc (31 tests)
+unit           =   1.12 sec*proc (22 tests)
+
+Total Test time (real) =   1.26 sec

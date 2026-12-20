@@ -52,7 +52,7 @@ Swift facade. Contract: ADR-0011; decisions and pins: ADR-0013.
   unknown model → `NOT_FOUND`, success clears the last error, closed engine local rejection)
 - `swiftc -target arm64-apple-ios16.0-simulator` typecheck + link against the simulator slice → OK
 - `bash bindings/ios/run-simulator-probe.sh` → `Probe.app` on iPhone 18 Pro simulator (iOS 27.3):
-  9 checks PASS (library linked, abi/version, invalid config `INVALID_ARGUMENT` + message, engine
+  10 checks PASS (library linked, abi/version, invalid config `INVALID_ARGUMENT` + message, engine
   create, unknown model `NOT_FOUND`, idempotent close, closed engine local rejection) —
   `SIMULATOR PROBE OK`
 - Physical iOS device: **unverified**; ExecuTorch on iOS: **unverified**

@@ -11,11 +11,11 @@ W8 owns full end-to-end M0 acceptance.
 | Host C ABI lifecycle contract | `EdgeFlowMobileBoundaryTest` green (handle close, stale handle, NULL destroy clears error, copies valid after teardown); core `ctest` **42 / 42** before A05 guard (now 43) |
 | Android JVM facade suite | **16 / 16** (`dev.edgeflow.android.EdgeFlowFacadeTest`, cases C01–C16) |
 | Android native build | NDK build for `arm64-v8a` + `x86_64`; `libedgeflow.so` 21 `ef_*`, `libedgeflow_jni.so` 17 JNI symbols; AAR packages `jni/<abi>/*.so` |
-| Android emulator instrumentation | **2 / 2** on Pixel_7 AVD (API 37, arm64-v8a) and **2 / 2** on Pixel_7_2 AVD (API 34, Android 14, arm64-v8a): library load, version/abi, invalid config `INVALID_ARGUMENT` + message, create/close twice, unknown model `NOT_FOUND`, closed engine local `INVALID_HANDLE` |
+| Android emulator instrumentation | **3 / 3** on Pixel_7 AVD (API 37, arm64-v8a) and **3 / 3** on Pixel_7_2 AVD (API 34, Android 14, arm64-v8a): library load, version/abi, invalid config `INVALID_ARGUMENT` + message, create/close twice, unknown model `NOT_FOUND`, closed engine local `INVALID_HANDLE`, 25 repeated lifecycle cycles |
 | iOS framework build | `CEdgeFlow.xcframework` slices `ios-arm64`, `ios-arm64-simulator`, `macos-arm64`; 21 `ef_*` per slice (lipo + nm) |
 | iOS Swift facade suite | **20 / 20** (`swift test` on macOS slice: 16 facade cases C01–C16 + 4 real C ABI tests) |
 | iOS simulator compile + link | `swiftc -target arm64-apple-ios16.0-simulator` typecheck + link against simulator slice OK |
-| iOS simulator runtime | **Probe.app on iPhone 18 Pro simulator (iOS 27.3)**: 9 checks PASS (library linked, abi/version, invalid config `INVALID_ARGUMENT` + message, engine create, unknown model `NOT_FOUND`, idempotent close, closed engine local rejection) — `SIMULATOR PROBE OK` via `bindings/ios/run-simulator-probe.sh` |
+| iOS simulator runtime | **Probe.app on iPhone 18 Pro simulator (iOS 27.3)**: 10 checks PASS (library linked, abi/version, invalid config `INVALID_ARGUMENT` + message, engine create, unknown model `NOT_FOUND`, idempotent close, closed engine local rejection) — `SIMULATOR PROBE OK` via `bindings/ios/run-simulator-probe.sh` |
 | React Native / TypeScript facade suite | **16 / 16** (`npm test`: tsc strict build + `node --test`, cases C01–C16) |
 | Shared contract coverage | `MobileConformanceContractTest` (`scripts/check_mobile_conformance.py`): all 16 cases present in Kotlin, Swift and TypeScript suites |
 | Public ABI stability | No public header change in W7; 21 `ef_*` exports; no new `ef_status_t` |

@@ -43,7 +43,7 @@ blocking calls, typed errors). This ADR records the iOS toolchain pins and the S
 | `build-frameworks.sh` | xcframework with `ios-arm64`, `ios-arm64-simulator`, `macos-arm64`; each slice `lipo` arm64 and 21 `ef_*` global symbols (`nm`) |
 | `swift test` (macOS arm64 host) | **20 / 20** (4 C ABI + 16 facade), 0 failures |
 | iOS simulator compile + link | `swiftc -typecheck` / `-emit-executable` for `arm64-apple-ios16.0-simulator` against the simulator slice OK; binary references `ef_abi_version`/`ef_engine_create` |
-| iOS simulator runtime | `bindings/ios/run-simulator-probe.sh` → `Probe.app` on iPhone 18 Pro simulator (iOS 27.3): 9 checks PASS, `SIMULATOR PROBE OK` |
+| iOS simulator runtime | `bindings/ios/run-simulator-probe.sh` → `Probe.app` on iPhone 18 Pro simulator (iOS 27.3): 10 checks PASS, `SIMULATOR PROBE OK` |
 | Physical iOS device | **unverified** (none attached) |
 | ExecuTorch on iOS | **unverified** (standalone core only) |
 

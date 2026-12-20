@@ -30,4 +30,4 @@ silently.
 |---|---|---|
 | Host C++ (`EdgeFlowMobileBoundaryTest`) | 21-function ABI driven with the mock executor: handle close, stale handle, NULL destroy clears error, copies valid after teardown | 42/42 ctest suite green |
 | Swift (`EdgeFlowCAbiTests`, macOS slice) | version/status strings, invalid config → `INVALID_ARGUMENT`, engine lifecycle, unknown model → `NOT_FOUND`, success clears last error, closed engine local rejection | 4/4 |
-| Kotlin instrumented (`EdgeFlowInstrumentedTest`, Pixel_7 AVD API 37 arm64) | library load, version/abi, invalid config → `INVALID_ARGUMENT` + message, create/close twice, unknown model → `NOT_FOUND`, closed engine local `INVALID_HANDLE` | 2/2 (emulator only) |
+| Kotlin instrumented (`EdgeFlowInstrumentedTest`, Pixel_7 AVD API 37 arm64) | library load, version/abi, invalid config → `INVALID_ARGUMENT` + message, create/close twice, unknown model → `NOT_FOUND`, closed engine local `INVALID_HANDLE` | 3/3 (emulator only; W8 adds repeated lifecycle) |

@@ -16,6 +16,7 @@ Prove that one real model can load, execute and return results through EdgeFlow.
 | [W5](../m0/w5/README.md) | Resource Admission Policy | A01–A06 | `done` |
 | [W6](../m0/w6/README.md) | Reproducible Host CI | A01–A05 | `done` |
 | [W7](../m0/w7/README.md) | Mobile Device Integration | A01–A05 | `done` (physical-device smoke unverified) |
+| [W8](../m0/w8/README.md) | M0 Integration Gate | A01–A05 | `done` — gate executed; **No-Go** pending physical devices |
 
 W0, W1, W3, W4, W5 and W6 are this repository's teaching split of the native/real-runtime half; W2's
 catalogue is the one supplied by the handoff. All seven are catalogued with per-assignment pages and
@@ -55,6 +56,12 @@ and gated across Debug/Release/ASan+UBSan/TSan lanes.
       ctest 43/43) with support matrix and W7→W8 handoff; physical-device smoke **unverified** (no
       hardware attached) and listed for W8
 - [x] The native lane is gated too: parity, negative input binding and lifecycle smoke all run in `ctest`
+- [x] W8: M0 integration gate executed — evidence frozen (ADR-0015), public-ABI real-model E2E green
+      (golden within `atol=1e-5 rtol=1e-4`, max abs error 2.235e-08; `ctest` 45/45; conformance
+      11/11 × 4 lanes; sanitizer core 31/31), 100-cycle handle counters at baseline, Android emulator
+      3/3 × (API 37, API 34), iOS simulator probe 10/10; **final recommendation No-Go** because
+      physical Android/iOS device rows and mobile ExecuTorch runtime E2E are Unverified
+      (`docs/m0/final-report.md`)
 
 ## Pointers
 
@@ -62,6 +69,7 @@ and gated across Debug/Release/ASan+UBSan/TSan lanes.
 - [W0 — Runtime Fundamentals](../m0/w0/README.md) · [W1 — First Inference Pipeline](../m0/w1/README.md) ·
   [W2 — Public C ABI](../m0/w2/README.md) · [W3 — Real ExecuTorch Adapter](../m0/w3/README.md) ·
   [W4 — Compatibility Resolver](../m0/w4/README.md) · [W5 — Resource Admission Policy](../m0/w5/README.md) ·
-  [W6 — Reproducible Host CI](../m0/w6/README.md) · [W7 — Mobile Device Integration](../m0/w7/README.md)
+  [W6 — Reproducible Host CI](../m0/w6/README.md) · [W7 — Mobile Device Integration](../m0/w7/README.md) ·
+  [W8 — M0 Integration Gate](../m0/w8/README.md)
 - `docs/reference/architecture/api-design.md` — the target `ef_*` surface
 - `docs/reference/architecture/lifecycle-model.md` — handle and lifecycle states
