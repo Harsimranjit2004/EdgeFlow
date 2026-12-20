@@ -1,15 +1,10 @@
 {
   "schema": "edgeflow-m0-host-e2e-v1",
-  "generated_at_utc": "2026-12-20T12:16:17Z",
+  "generated_at_utc": "2026-12-20T12:45:42Z",
   "revision": {
-    "commit": "fc4593d5806f666514726b943b37e7f422d81df3",
+    "commit": "0eb3541c5830db92dc4eaf3b43fe6be59a24a489",
     "dirty_paths": [
-      " M CMakeLists.txt",
-      " M docs/ci/required-tests.txt",
-      " M third_party/executorch",
-      "?? scripts/run_m0_host_e2e.py",
-      "?? tests/conformance/test_m0_e2e_client.c",
-      "?? tests/unit/test_m0_lifecycle_counters.cpp"
+      " M third_party/executorch"
     ]
   },
   "api": {
@@ -47,14 +42,14 @@
       "tolerance_rtol": 0.0001,
       "max_abs_error": 2.23517418e-08,
       "output_matches": 1,
-      "engine_create_ms": 0.011,
-      "cold_model_load_ms": 11.582,
-      "cold_inference_ms": 107.986,
-      "warm_inference_ms_mean": 106.568,
+      "engine_create_ms": 0.058,
+      "cold_model_load_ms": 12.286,
+      "cold_inference_ms": 166.447,
+      "warm_inference_ms_mean": 118.868,
       "warm_runs": 5,
       "lifecycle_cycles": 100,
       "lifecycle_cycles_completed": 100,
-      "lifecycle_total_ms": 13002,
+      "lifecycle_total_ms": 12570,
       "backend": "unknown"
     },
     "checks": [
@@ -72,7 +67,7 @@
   },
   "lifecycle_counters": {
     "command": "build/edgeflow_m0_lifecycle_counters_test models/tinycnn.pte models/expected.f32 models/input.f32",
-    "result": "M0 lifecycle counters OK: 100 cycles, active handles returned to baseline each cycle, worst error 2.23517e-08, elapsed_ms=12805, retired_token_bytes_delta(engine)=101 (predictor)=100 (buffer)=100 (run)=0",
+    "result": "M0 lifecycle counters OK: 100 cycles, active handles returned to baseline each cycle, worst error 2.23517e-08, elapsed_ms=12249, retired_token_bytes_delta(engine)=101 (predictor)=100 (buffer)=100 (run)=0",
     "active_handles_after_each_cycle": "engine/predictor/buffer/run equal to baseline"
   },
   "limitations": [
