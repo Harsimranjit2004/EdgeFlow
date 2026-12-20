@@ -1,4 +1,7 @@
-add_library(edgeflow SHARED
+set(EDGEFLOW_CORE_LIBRARY_TYPE SHARED CACHE STRING "EdgeFlow core library type (SHARED for host tests, STATIC for embedding in mobile packages)")
+set_property(CACHE EDGEFLOW_CORE_LIBRARY_TYPE PROPERTY STRINGS SHARED STATIC)
+
+add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/api/c_api.cpp
     src/api/c_api_buf.cpp
     src/api/c_api_predictor.cpp
@@ -40,10 +43,12 @@ target_include_directories(edgeflow
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-target_compile_definitions(edgeflow
-    PRIVATE EF_BUILD_SHARED
-    INTERFACE EF_USE_SHARED
-)
+if(EDGEFLOW_CORE_LIBRARY_TYPE STREQUAL "SHARED")
+    target_compile_definitions(edgeflow
+        PRIVATE EF_BUILD_SHARED
+        INTERFACE EF_USE_SHARED
+    )
+endif()
 
 set_target_properties(edgeflow PROPERTIES
     CXX_VISIBILITY_PRESET hidden
