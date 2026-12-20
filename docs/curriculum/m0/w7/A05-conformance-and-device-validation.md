@@ -22,8 +22,9 @@ ADR-0011; handoff: `docs/mobile/w7-w8-handoff.md`.
 |---|---|---|
 | Host C++ boundary (`EdgeFlowMobileBoundaryTest`) | `ctest -R EdgeFlowMobileBoundaryTest` | green |
 | Kotlin JVM facade (`EdgeFlowFacadeTest`) | `gradle :edgeflow:testDebugUnitTest` | **16 / 16** |
-| Kotlin emulator instrumentation (`EdgeFlowInstrumentedTest`) | `gradle :edgeflow:connectedDebugAndroidTest` on Pixel_7 AVD API 37 arm64 | **2 / 2** (emulator) |
+| Kotlin emulator instrumentation (`EdgeFlowInstrumentedTest`) | `gradle :edgeflow:connectedDebugAndroidTest` on Pixel_7 AVD API 37 arm64 **and** Pixel_7_2 AVD API 34 arm64 | **2 / 2** each (emulator) |
 | Swift facade (`EdgeFlowFacadeTests`) + real C ABI (`EdgeFlowCAbiTests`) | `swift test` (macOS arm64 slice) | **20 / 20** (16 + 4) |
+| iOS simulator runtime probe (`Probe.app`) | `bash bindings/ios/run-simulator-probe.sh` on iPhone 18 Pro simulator (iOS 27.3) | 9 checks PASS — `SIMULATOR PROBE OK` |
 | TypeScript facade (`edgeflow.test.ts`) | `npm test` | **16 / 16** |
 | Shared contract presence | `python3 scripts/check_mobile_conformance.py` | `16 cases present in Kotlin, Swift and TypeScript suites` |
 | CTest inventory | `ctest --test-dir build` | **43 / 43**; gate `full` passed |
@@ -40,8 +41,10 @@ ADR-0011; handoff: `docs/mobile/w7-w8-handoff.md`.
 
 ## Evidence summary
 
-- Kotlin JVM 16/16 · Android emulator instrumentation 2/2 (Pixel_7, API 37, arm64-v8a)
-- Swift `swift test` 20/20 (macOS arm64 slice) · iOS simulator slice compile+link OK
+- Kotlin JVM 16/16 · Android emulator instrumentation 2/2 on Pixel_7 (API 37) and 2/2 on Pixel_7_2
+  (API 34), both arm64-v8a
+- Swift `swift test` 20/20 (macOS arm64 slice) · iOS simulator runtime probe 9/9 PASS on iPhone 18 Pro
+  simulator (iOS 27.3)
 - TypeScript `npm test` 16/16 · tsc strict build clean
 - Core `ctest` **43 / 43** (includes `MobileAbiInventoryTest` and `MobileConformanceContractTest`)
 - Public headers unchanged; 21 `ef_*` exports; no new `ef_status_t`

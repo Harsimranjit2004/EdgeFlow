@@ -99,5 +99,6 @@ parity 5/5 pairs, negative binding clean, lifecycle 3/3 in CTest and 50/50 on de
 fresh host matrix lanes (Debug, Release, ASan+UBSan combined, TSan) each report 40/40 at W6 close, the
 standalone core build reports 31/31, and `scripts/run_conformance.sh` reports 10/10 per lane including
 the real-ExecuTorch `EdgeFlowPredictorExecutorchAbiTest`. Mobile evidence: Kotlin JVM 16/16, Android
-emulator instrumentation 2/2 (Pixel_7 AVD API 37 arm64-v8a), Swift `swift test` 20/20 (macOS slice),
-iOS simulator slice compile+link, TypeScript `npm test` 16/16.
+emulator instrumentation 2/2 (Pixel_7 AVD API 37 arm64-v8a, Pixel_7_2 AVD API 34 arm64-v8a), Swift
+`swift test` 20/20 (macOS slice) + simulator runtime probe 9/9 PASS (iPhone 18 Pro, iOS 27.3), iOS
+simulator slice compile+link, TypeScript `npm test` 16/16.

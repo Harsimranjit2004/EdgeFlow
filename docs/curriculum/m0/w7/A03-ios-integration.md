@@ -1,6 +1,6 @@
 # W7 A03 — iOS Native Integration
 
-**State:** `done` (physical device and simulator runtime unverified)
+**State:** `done` (simulator runtime verified; physical device unverified)
 
 Swift package exposing the approved EdgeFlow C ABI through a static `CEdgeFlow.xcframework` and a thin
 Swift facade. Contract: ADR-0011; decisions and pins: ADR-0013.
@@ -38,7 +38,7 @@ Swift facade. Contract: ADR-0011; decisions and pins: ADR-0013.
 - [x] Status/message mapping via `ef_status_string` + `ef_last_error_message` read immediately
 - [x] Framework builds for iOS simulator (arm64), iOS device (arm64) and macOS host (arm64)
 - [x] Package integration sample / host tests use public headers only (`import CEdgeFlow`)
-- [x] Matrix recorded; simulator runtime + physical device marked **unverified**
+- [x] Matrix recorded; simulator runtime verified; physical device marked **unverified**
 - [ ] Physical-device smoke — pending W7-A05 (no device attached)
 
 ## Evidence
@@ -51,7 +51,10 @@ Swift facade. Contract: ADR-0011; decisions and pins: ADR-0013.
   C ABI: version/status strings, invalid config → `INVALID_ARGUMENT` + message, engine lifecycle,
   unknown model → `NOT_FOUND`, success clears the last error, closed engine local rejection)
 - `swiftc -target arm64-apple-ios16.0-simulator` typecheck + link against the simulator slice → OK
-- Physical iOS device: **unverified**; simulator runtime execution: **unverified**; ExecuTorch on iOS:
-  **unverified**
+- `bash bindings/ios/run-simulator-probe.sh` → `Probe.app` on iPhone 18 Pro simulator (iOS 27.3):
+  9 checks PASS (library linked, abi/version, invalid config `INVALID_ARGUMENT` + message, engine
+  create, unknown model `NOT_FOUND`, idempotent close, closed engine local rejection) —
+  `SIMULATOR PROBE OK`
+- Physical iOS device: **unverified**; ExecuTorch on iOS: **unverified**
 
 **Next:** W7-A04 — React Native and Expo Facade

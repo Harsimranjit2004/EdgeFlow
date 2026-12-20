@@ -8,9 +8,9 @@ runs never substitute for physical-device memory, thermal or backend behaviour.
 
 | Platform | App architecture | OS / SDK | CPU arch | Native runtime package | Host contract | Simulator / emulator | Physical device |
 |---|---|---|---|---|---|---|---|
-| Android — Kotlin/JNI (`bindings/android`) | `dev.edgeflow.android` AAR (library 0.1.0) | minSdk 26 · compileSdk 36 · API 37 emulator | arm64-v8a | `libedgeflow.so` + `libedgeflow_jni.so` + `libc++_shared.so`; EdgeFlow core standalone (no ExecuTorch) | **16 / 16** JVM unit tests (`EdgeFlowFacadeTest`, cases C01–C16) | **2 / 2** instrumentation (`EdgeFlowInstrumentedTest`, Pixel_7 AVD API 37 arm64) | **unverified** |
-| Android — x86_64 emulator ABI | same AAR | minSdk 26 | x86_64 | packaged in AAR (ELF verified: 21 `ef_*`, 17 JNI) | same JVM suite | **unverified** run (ELF only) | n/a |
-| iOS — Swift (`bindings/ios`) | SwiftPM package `EdgeFlow` + static `CEdgeFlow.xcframework` | iOS 16.0 deployment · iOS SDK 27.3 · Xcode 27.3 | arm64 (device), arm64 (simulator), arm64 (macOS host) | EdgeFlow core standalone static slice (no ExecuTorch) | **20 / 20** (`swift test`: 16 facade + 4 real C ABI) | **compile + link verified** for `arm64-apple-ios16.0-simulator`; simulator runtime **unverified** | **unverified** |
+| Android — Kotlin/JNI (`bindings/android`) | `dev.edgeflow.android` AAR (library 0.1.0) | minSdk 26 · compileSdk 36 · AVDs API 37 and API 34 | arm64-v8a | `libedgeflow.so` + `libedgeflow_jni.so` + `libc++_shared.so`; EdgeFlow core standalone (no ExecuTorch) | **16 / 16** JVM unit tests (`EdgeFlowFacadeTest`, cases C01–C16) | **2 / 2** instrumentation on Pixel_7 AVD (API 37) **and 2 / 2** on Pixel_7_2 AVD (API 34); both arm64-v8a | **unverified** |
+| Android — x86_64 emulator ABI | same AAR | minSdk 26 | x86_64 | packaged in AAR (ELF verified: 21 `ef_*`, 17 JNI) | same JVM suite | **unverified** run (ELF only; no x86_64 system image on this arm64 host) | n/a |
+| iOS — Swift (`bindings/ios`) | SwiftPM package `EdgeFlow` + static `CEdgeFlow.xcframework` | iOS 16.0 deployment · iOS SDK 27.3 · Xcode 27.3 · simulator runtime iOS 27.3 | arm64 (device), arm64 (simulator), arm64 (macOS host) | EdgeFlow core standalone static slice (no ExecuTorch) | **20 / 20** (`swift test`: 16 facade + 4 real C ABI) | **runtime verified**: `Probe.app` on iPhone 18 Pro simulator (iOS 27.3) — 9 checks PASS, `SIMULATOR PROBE OK` (`bindings/ios/run-simulator-probe.sh`) | **unverified** |
 | React Native / Expo (`bindings/react-native`) | TypeScript facade `@edgeflow/react-native` 0.1.0; native module contract async-only | Node 25.8.2 host · TypeScript 6.0.3 · peer `react-native >= 0.76` | n/a (JS) | none yet (native module target proposed) | **16 / 16** host tests (`edgeflow.test.ts`, cases C01–C16) | dev build / emulator **unverified** | **unverified** |
 
 ## Version pins (proposed until a device build pins them further)
@@ -32,7 +32,7 @@ runs never substitute for physical-device memory, thermal or backend behaviour.
   W3 host adapter remains the runtime evidence.
 * **Expo Go** — cannot load arbitrary custom native modules; development build required.
 * **32-bit Android ABIs** (`armeabi-v7a`, `x86`) — not packaged, unverified.
-* **Simulator runtime execution on iOS** — slice compiles and links; no simulator run.
+* **Android x86_64 emulator run** — ELF verified; only arm64-v8a AVDs exist/runnable on this host.
 * **React Native / Expo development build** — host tests pass; no dev build produced.
 * **Maven / CocoaPods / npm publication** — artifacts are local (AAR, generated
   xcframework, private TS package).

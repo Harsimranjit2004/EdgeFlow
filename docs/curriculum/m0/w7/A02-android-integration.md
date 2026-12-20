@@ -52,7 +52,8 @@ libraries. Contract: ADR-0011; decisions and pins: ADR-0012.
   `Java_dev_edgeflow_android_NativeBinding_*` in `libedgeflow_jni.so`; ELF aarch64 / x86-64
 - `:edgeflow:testDebugUnitTest` → **16 / 16** (`dev.edgeflow.android.EdgeFlowFacadeTest`)
 - `:edgeflow:assembleDebug` → `edgeflow-debug.aar` with `classes.jar`, manifest and both ABIs' `.so`
-- `:edgeflow:connectedDebugAndroidTest` on Pixel_7 AVD (API 37, arm64-v8a) → **2 / 2**
+- `:edgeflow:connectedDebugAndroidTest` on Pixel_7 AVD (API 37, arm64-v8a) → **2 / 2**; re-run on
+  Pixel_7_2 AVD (API 34, Android 14, arm64-v8a) → **2 / 2**
 - Physical Android device: **unverified** (none attached); ExecuTorch on Android: **unverified**
   (standalone core only in this package)
 

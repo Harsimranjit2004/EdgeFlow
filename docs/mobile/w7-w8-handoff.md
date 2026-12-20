@@ -11,10 +11,11 @@ W8 owns full end-to-end M0 acceptance.
 | Host C ABI lifecycle contract | `EdgeFlowMobileBoundaryTest` green (handle close, stale handle, NULL destroy clears error, copies valid after teardown); core `ctest` **42 / 42** before A05 guard (now 43) |
 | Android JVM facade suite | **16 / 16** (`dev.edgeflow.android.EdgeFlowFacadeTest`, cases C01–C16) |
 | Android native build | NDK build for `arm64-v8a` + `x86_64`; `libedgeflow.so` 21 `ef_*`, `libedgeflow_jni.so` 17 JNI symbols; AAR packages `jni/<abi>/*.so` |
-| Android emulator instrumentation | **2 / 2** on Pixel_7 AVD (API 37, arm64-v8a): library load, version/abi, invalid config `INVALID_ARGUMENT` + message, create/close twice, unknown model `NOT_FOUND`, closed engine local `INVALID_HANDLE` |
+| Android emulator instrumentation | **2 / 2** on Pixel_7 AVD (API 37, arm64-v8a) and **2 / 2** on Pixel_7_2 AVD (API 34, Android 14, arm64-v8a): library load, version/abi, invalid config `INVALID_ARGUMENT` + message, create/close twice, unknown model `NOT_FOUND`, closed engine local `INVALID_HANDLE` |
 | iOS framework build | `CEdgeFlow.xcframework` slices `ios-arm64`, `ios-arm64-simulator`, `macos-arm64`; 21 `ef_*` per slice (lipo + nm) |
 | iOS Swift facade suite | **20 / 20** (`swift test` on macOS slice: 16 facade cases C01–C16 + 4 real C ABI tests) |
 | iOS simulator compile + link | `swiftc -target arm64-apple-ios16.0-simulator` typecheck + link against simulator slice OK |
+| iOS simulator runtime | **Probe.app on iPhone 18 Pro simulator (iOS 27.3)**: 9 checks PASS (library linked, abi/version, invalid config `INVALID_ARGUMENT` + message, engine create, unknown model `NOT_FOUND`, idempotent close, closed engine local rejection) — `SIMULATOR PROBE OK` via `bindings/ios/run-simulator-probe.sh` |
 | React Native / TypeScript facade suite | **16 / 16** (`npm test`: tsc strict build + `node --test`, cases C01–C16) |
 | Shared contract coverage | `MobileConformanceContractTest` (`scripts/check_mobile_conformance.py`): all 16 cases present in Kotlin, Swift and TypeScript suites |
 | Public ABI stability | No public header change in W7; 21 `ef_*` exports; no new `ef_status_t` |
@@ -25,7 +26,6 @@ W8 owns full end-to-end M0 acceptance.
 |---|---|---|
 | Physical Android device smoke | No device attached | One supported Android device: install AAR sample, engine create/destroy, package/ABI/OS log |
 | Physical iOS device smoke | No device attached; no Apple signing identity used | One supported iOS device: build + run sample, engine create/destroy, OS/device log |
-| iOS simulator runtime execution | Host XCTest runs the macOS slice only | Run a simulator-hosted XCTest target (or sample app) on an iOS simulator |
 | React Native / Expo development build (Android + iOS) | No RN toolchain/dev build produced; native module target is proposed | Generate TurboModule/legacy native module over the Kotlin/Swift facades, `expo prebuild`, run on emulator/simulator, then device |
 | ExecuTorch runtime on mobile | Mobile packages embed standalone core only (`NOT_FOUND` on create) | Integrate the W3 adapter + ExecuTorch Android/iOS runtime archives into the mobile packages; verify model load and backend on device |
 | Android x86_64 emulator run | Only ELF verification; run was on arm64 AVD | Boot x86_64 AVD and execute `EdgeFlowInstrumentedTest` |
