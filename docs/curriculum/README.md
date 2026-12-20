@@ -68,3 +68,4 @@ allowed to change as long as the milestone outcome does not.
 * [m0/w4/README.md](m0/w4/README.md) — W4 Compatibility Resolver, A01–A06.
 * [m0/w5/README.md](m0/w5/README.md) — W5 Resource Admission Policy, A01–A06.
 * [m0/w6/README.md](m0/w6/README.md) — W6 Reproducible Host CI, A01–A05.
+* [m0/w7/README.md](m0/w7/README.md) — W7 Mobile Device Integration, A01–A05.

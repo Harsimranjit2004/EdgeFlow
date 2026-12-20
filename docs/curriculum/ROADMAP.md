@@ -71,16 +71,22 @@ headroom, atomic reservations, admission with reasons, and eviction recommendati
 pinned/in-flight resources. [W6 — Reproducible Host CI](m0/w6/README.md) (A01–A05) makes the host build
 reproducible: fresh clean Debug/Release/ASan+UBSan/TSan lanes, recorded toolchain/dependency identity,
 fail-closed fixture verification, labelled gates with required-inventory checks, and a GitHub Actions
-workflow with logs/artifacts. Contracts live in ADRs 0001 (buffers), 0002 (predictor), 0003 (runs),
+workflow with logs/artifacts. [W7 — Mobile Device
+Integration](m0/w7/README.md) is in progress: A01 fixes the cross-platform boundary contract (the 21
+approved `ef_*` functions, handle/output ownership, threads, error mapping, shutdown) with an ABI
+inventory drift guard and a host lifecycle contract test; A02–A05 (Android, iOS, React Native,
+device validation) are pending. Contracts live in ADRs 0001 (buffers), 0002 (predictor), 0003 (runs),
 0004 (ABI versioning), 0005 (ExecuTorch adapter), 0006 (compatibility data model), 0007 (capability
-report), 0008 (rules, resolution, conformance), 0009 (resource governor) and 0010 (reproducible host CI).
+report), 0008 (rules, resolution, conformance), 0009 (resource governor), 0010 (reproducible host CI)
+and 0011 (mobile boundary contract).
 
 The next milestone is [M1 — Model Lifecycle](milestones/M01-model-lifecycle.md): manifests, a registry,
 artifacts, installation and rollback, behind the same `model_name` selector that `ef_predictor_create`
 already exposes.
 
-Verified on 2026-12-20: `ctest` reports 40/40 (the four native parity/lifecycle gates included — native
+Verified on 2026-12-20: `ctest` reports 42/42 (the four native parity/lifecycle gates included — native
 parity 5/5 pairs, negative binding clean, lifecycle 3/3 in CTest and 50/50 on demand), `ctest -R EdgeFlow`
-reports 35/35, the fresh host matrix lanes (Debug, Release, ASan+UBSan combined, TSan) each report 40/40,
-the standalone core build reports 30/30, and `scripts/run_conformance.sh` reports 10/10 per lane
-including the real-ExecuTorch `EdgeFlowPredictorExecutorchAbiTest`.
+reports 36/36, the fresh host matrix lanes (Debug, Release, ASan+UBSan combined, TSan) each report 40/40
+at W6 close (now 42 with the two W7-A01 tests), the standalone core build reports 31/31, and
+`scripts/run_conformance.sh` reports 10/10 per lane including the real-ExecuTorch
+`EdgeFlowPredictorExecutorchAbiTest`.
