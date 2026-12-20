@@ -2,8 +2,8 @@
 
 **Outcome:** one real model loads, executes and returns results through EdgeFlow.
 
-M0 is delivered in five workshops. Only W2's assignment list is canonical; W0, W1, W3 and W4 are the
-repository's proposed teaching split of the same outcome.
+M0 is delivered in six workshops. Only W2's assignment list is canonical; W0, W1, W3, W4 and W5 are
+the repository's proposed teaching split of the same outcome.
 
 | Workshop | Subject | Assignments | State |
 |---|---|---|---|
@@ -12,6 +12,7 @@ repository's proposed teaching split of the same outcome.
 | W2 | [Public C ABI](w2/README.md) — the stable surface this SDK is sold on | A01–A12 | `done` (canonical) |
 | W3 | [Real ExecuTorch Adapter](w3/README.md) — the real runtime behind `ExecutionInterface` and the C ABI | A01–A09 | `done` |
 | W4 | [Compatibility Resolver](w4/README.md) — requirements vs capability evidence, ranked with reasons | A01–A06 | `done` |
+| W5 | [Resource Admission Policy](w5/README.md) — accounting envelope, reservations, admission, eviction recommendations | A01–A06 | `done` |
 
 ## Two halves, one milestone
 

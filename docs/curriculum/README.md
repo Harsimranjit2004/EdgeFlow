@@ -66,3 +66,4 @@ allowed to change as long as the milestone outcome does not.
 * [m0/w2/README.md](m0/w2/README.md) — W2 Public C ABI, A01–A12.
 * [m0/w3/README.md](m0/w3/README.md) — W3 Real ExecuTorch Adapter, A01–A09.
 * [m0/w4/README.md](m0/w4/README.md) — W4 Compatibility Resolver, A01–A06.
+* [m0/w5/README.md](m0/w5/README.md) — W5 Resource Admission Policy, A01–A06.

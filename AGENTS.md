@@ -15,10 +15,10 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **M0 / W4 complete — compatibility resolver over the real adapter's capability
-evidence (W0–W4 closed).** Contracts live in `docs/decisions/ADR-0001-buffer-ownership-contract.md` ..
-`ADR-0008-compat-rules-and-resolution.md`. Next: W5 Resource Admission Policy. Do not start a later
-assignment before the earlier one's conformance test is green.
+Current position: **M0 / W5 complete — resource admission governor (W0–W5 closed).** Contracts live in
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0009-resource-governor.md`. Next: W6
+Reproducible Host CI. Do not start a later assignment before the earlier one's conformance test is
+green.
 
 ## Build and test
 
