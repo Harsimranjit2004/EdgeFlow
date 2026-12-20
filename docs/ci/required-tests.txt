@@ -2,6 +2,7 @@
 # A gate fails when any of these is not discovered. One name per line.
 NumericalParityUnitTests
 FixtureVerificationUnitTests
+MobileAbiInventoryTest
 TinyCNNNumericalParity
 InputBindingNegativeTests
 NativeLifecycleSmoke

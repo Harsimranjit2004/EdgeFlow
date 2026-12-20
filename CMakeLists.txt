@@ -195,6 +195,11 @@ add_test(
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_fixture_verification.py"
 )
 add_test(
+    NAME MobileAbiInventoryTest
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_public_abi.py"
+)
+add_test(
     NAME TinyCNNNumericalParity
     COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_native_parity_suite.py"
@@ -917,6 +922,30 @@ target_compile_features(edgeflow_resource_concurrency_test PRIVATE cxx_std_17)
 target_link_libraries(edgeflow_resource_concurrency_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowResourceConcurrencyTest COMMAND edgeflow_resource_concurrency_test)
 
+# W7-A01 — mobile boundary contract (ADR-0011). Host test: drives the public C
+# ABI the way a facade will, using the fixture mock executor (no mobile SDK, no
+# ExecuTorch). Proves handle close, output copy, error mapping and stale-handle
+# rejection before any platform binding exists.
+add_executable(edgeflow_mobile_boundary_test
+    tests/unit/test_mobile_boundary.cpp
+    tests/fixtures/predictor_test_support.cpp
+    core/src/api/c_api.cpp
+    core/src/api/c_api_buf.cpp
+    core/src/api/c_api_predictor.cpp
+    core/src/api/c_api_run.cpp
+    core/src/buffer/output_owner.cpp
+    core/src/engine/version.cpp
+    ${EDGEFLOW_TEST_CORE_SOURCES}
+)
+target_include_directories(edgeflow_mobile_boundary_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_compile_features(edgeflow_mobile_boundary_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_mobile_boundary_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowMobileBoundaryTest COMMAND edgeflow_mobile_boundary_test)
+
 # ---------------------------------------------------------------------------
 # W6-A03 — CTest labels (names and behaviour unchanged).
 #
@@ -946,6 +975,7 @@ set(EDGEFLOW_CORE_UNIT_TESTS
     EdgeFlowResourceBudgetTest
     EdgeFlowResourceGovernorTest
     EdgeFlowResourceConcurrencyTest
+    EdgeFlowMobileBoundaryTest
 )
 set(EDGEFLOW_CORE_CONFORMANCE_TESTS
     EdgeFlowPublicHeaderTest
@@ -962,7 +992,7 @@ set_tests_properties(${EDGEFLOW_CORE_UNIT_TESTS} PROPERTIES LABELS "unit;core")
 set_tests_properties(${EDGEFLOW_CORE_CONFORMANCE_TESTS} PROPERTIES LABELS "conformance;core")
 
 if(NOT EDGEFLOW_STANDALONE_CORE)
-    set_tests_properties(NumericalParityUnitTests FixtureVerificationUnitTests
+    set_tests_properties(NumericalParityUnitTests FixtureVerificationUnitTests MobileAbiInventoryTest
         PROPERTIES LABELS "unit;python;requires-python")
     set_tests_properties(TinyCNNNumericalParity InputBindingNegativeTests NativeLifecycleSmoke
         PROPERTIES LABELS "integration;python;requires-model;requires-et;requires-python")

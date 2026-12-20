@@ -21,6 +21,7 @@ EdgeFlowResourceAccountingTest
 EdgeFlowResourceBudgetTest
 EdgeFlowResourceGovernorTest
 EdgeFlowResourceConcurrencyTest
+EdgeFlowMobileBoundaryTest
 EdgeFlowPublicHeaderTest
 EdgeFlowTensorLayoutTest
 EdgeFlowEngineLifecycleTest

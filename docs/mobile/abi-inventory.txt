@@ -1,0 +1,24 @@
+# W7-A01 — approved public C ABI inventory (ADR-0011). Mobile facades may call
+# only these 21 functions. scripts/check_public_abi.py fails when this list and
+# the EF_API declarations in core/include/edgeflow/*.h diverge.
+ef_abi_version
+ef_version
+ef_engine_create
+ef_engine_destroy
+ef_predictor_create
+ef_predictor_warm
+ef_predictor_input_spec
+ef_predictor_output_spec
+ef_predictor_predict
+ef_predictor_destroy
+ef_predictor_submit
+ef_run_poll
+ef_run_wait
+ef_run_cancel
+ef_run_result
+ef_run_release
+ef_buf_create
+ef_buf_data
+ef_buf_release
+ef_status_string
+ef_last_error_message
