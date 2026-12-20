@@ -15,11 +15,11 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **M0 / W7 complete (A01–A05 done; physical-device smoke unverified and listed in
-`docs/mobile/w7-w8-handoff.md`); W8 M0 Integration Gate next.** Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0014-react-native-facade.md`; W7 scope
-in `docs/curriculum/m0/w7/README.md`. Do not start a later assignment before the earlier one's
-conformance test is green.
+Current position: **M0 / W8 complete — integration gate executed; recommendation No-Go for full M0
+pending physical Android/iOS device evidence (see `docs/m0/final-report.md`).** Contracts live in
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0015-m0-integration-gate.md`; W8 report
+and matrices in `docs/m0/`; evidence in `docs/evidence/w8/`. Do not start M1 before the M0 gate is
+accepted (device evidence or an owner-approved scope exception).
 
 ## Build and test
 
