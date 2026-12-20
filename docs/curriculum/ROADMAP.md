@@ -74,11 +74,13 @@ fail-closed fixture verification, labelled gates with required-inventory checks,
 workflow with logs/artifacts. [W7 — Mobile Device
 Integration](m0/w7/README.md) is in progress: A01 fixes the cross-platform boundary contract (the 21
 approved `ef_*` functions, handle/output ownership, threads, error mapping, shutdown) with an ABI
-inventory drift guard and a host lifecycle contract test; A02–A05 (Android, iOS, React Native,
-device validation) are pending. Contracts live in ADRs 0001 (buffers), 0002 (predictor), 0003 (runs),
+inventory drift guard and a host lifecycle contract test; A02 adds the Android Kotlin/JNI facade
+(`bindings/android/`, NDK-built arm64-v8a + x86_64 AAR, 16/16 JVM unit tests, 2/2 emulator
+instrumentation tests; physical device unverified); A03–A05 (iOS, React Native, device validation)
+are pending. Contracts live in ADRs 0001 (buffers), 0002 (predictor), 0003 (runs),
 0004 (ABI versioning), 0005 (ExecuTorch adapter), 0006 (compatibility data model), 0007 (capability
-report), 0008 (rules, resolution, conformance), 0009 (resource governor), 0010 (reproducible host CI)
-and 0011 (mobile boundary contract).
+report), 0008 (rules, resolution, conformance), 0009 (resource governor), 0010 (reproducible host CI),
+0011 (mobile boundary contract) and 0012 (Android integration).
 
 The next milestone is [M1 — Model Lifecycle](milestones/M01-model-lifecycle.md): manifests, a registry,
 artifacts, installation and rollback, behind the same `model_name` selector that `ef_predictor_create`

@@ -14,7 +14,7 @@ W7 are the repository's proposed teaching split of the same outcome.
 | W4 | [Compatibility Resolver](w4/README.md) — requirements vs capability evidence, ranked with reasons | A01–A06 | `done` |
 | W5 | [Resource Admission Policy](w5/README.md) — accounting envelope, reservations, admission, eviction recommendations | A01–A06 | `done` |
 | W6 | [Reproducible Host CI](w6/README.md) — fresh configure, fixture verification, gates, sanitizer matrix, pipeline | A01–A05 | `done` |
-| W7 | [Mobile Device Integration](w7/README.md) — Android/iOS/React Native facades over the 21-function C ABI | A01–A05 | `in progress` (A01 done) |
+| W7 | [Mobile Device Integration](w7/README.md) — Android/iOS/React Native facades over the 21-function C ABI | A01–A05 | `in progress` (A01–A02 done) |
 
 ## Two halves, one milestone
 
