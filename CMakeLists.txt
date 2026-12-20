@@ -200,6 +200,11 @@ add_test(
             "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_public_abi.py"
 )
 add_test(
+    NAME MobileConformanceContractTest
+    COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_mobile_conformance.py"
+)
+add_test(
     NAME TinyCNNNumericalParity
     COMMAND "${EDGEFLOW_PYTHON_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/scripts/run_native_parity_suite.py"
@@ -992,7 +997,7 @@ set_tests_properties(${EDGEFLOW_CORE_UNIT_TESTS} PROPERTIES LABELS "unit;core")
 set_tests_properties(${EDGEFLOW_CORE_CONFORMANCE_TESTS} PROPERTIES LABELS "conformance;core")
 
 if(NOT EDGEFLOW_STANDALONE_CORE)
-    set_tests_properties(NumericalParityUnitTests FixtureVerificationUnitTests MobileAbiInventoryTest
+    set_tests_properties(NumericalParityUnitTests FixtureVerificationUnitTests MobileAbiInventoryTest MobileConformanceContractTest
         PROPERTIES LABELS "unit;python;requires-python")
     set_tests_properties(TinyCNNNumericalParity InputBindingNegativeTests NativeLifecycleSmoke
         PROPERTIES LABELS "integration;python;requires-model;requires-et;requires-python")

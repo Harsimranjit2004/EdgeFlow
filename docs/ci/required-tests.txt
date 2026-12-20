@@ -3,6 +3,7 @@
 NumericalParityUnitTests
 FixtureVerificationUnitTests
 MobileAbiInventoryTest
+MobileConformanceContractTest
 TinyCNNNumericalParity
 InputBindingNegativeTests
 NativeLifecycleSmoke
