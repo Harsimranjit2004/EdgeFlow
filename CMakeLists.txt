@@ -405,6 +405,75 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER)
     )
     add_test(NAME EdgeFlowExecuTorchCapabilitiesTest
         COMMAND edgeflow_executorch_capabilities_test)
+
+    # W4-A06 — compatibility matrix including the TinyCNN metadata case against
+    # the real A02 report. Pure compat code plus the ET-free capability provider;
+    # no ExecuTorch include dirs.
+    add_executable(edgeflow_compat_matrix_test
+        tests/unit/test_compatibility_matrix.cpp
+        core/src/compat/compatibility.cpp
+        core/src/compat/requirements.cpp
+        core/src/compat/rules.cpp
+        core/src/compat/resolver.cpp
+        core/src/adapter/executorch/executorch_capabilities.cpp
+        core/src/tensor/dtype.cpp
+    )
+    target_include_directories(edgeflow_compat_matrix_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    )
+    target_compile_features(edgeflow_compat_matrix_test PRIVATE cxx_std_17)
+    target_compile_definitions(edgeflow_compat_matrix_test PRIVATE
+        EDGEFLOW_EXECUTORCH_VERSION="${EDGEFLOW_EXECUTORCH_VERSION}"
+        EDGEFLOW_EXECUTORCH_COMMIT="${EDGEFLOW_EXECUTORCH_COMMIT}"
+    )
+    add_test(NAME EdgeFlowCompatibilityMatrixTest COMMAND edgeflow_compat_matrix_test)
+
+    # W4-A06 — real adapter metadata -> requirements -> resolution. The only
+    # W4 test that reads a model file (to obtain W3 metadata); it never executes.
+    add_executable(edgeflow_executorch_compat_integration_test
+        tests/unit/test_executorch_compat_integration.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/executorch_capabilities.cpp
+        core/src/compat/compatibility.cpp
+        core/src/compat/requirements.cpp
+        core/src/compat/rules.cpp
+        core/src/compat/resolver.cpp
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_executorch_compat_integration_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_compile_features(edgeflow_executorch_compat_integration_test PRIVATE cxx_std_17)
+    target_compile_definitions(edgeflow_executorch_compat_integration_test PRIVATE
+        EDGEFLOW_EXECUTORCH_VERSION="${EDGEFLOW_EXECUTORCH_VERSION}"
+        EDGEFLOW_EXECUTORCH_COMMIT="${EDGEFLOW_EXECUTORCH_COMMIT}"
+    )
+    target_link_libraries(edgeflow_executorch_compat_integration_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_executorch_compat_integration_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_executorch_compat_integration_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    add_test(NAME EdgeFlowExecuTorchCompatibilityIntegrationTest
+        COMMAND edgeflow_executorch_compat_integration_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+    )
+    set_tests_properties(EdgeFlowExecuTorchCompatibilityIntegrationTest PROPERTIES TIMEOUT 120)
 endif()
 
 add_executable(edgeflow_tests tests/test_edgeflow.cpp)
@@ -733,3 +802,47 @@ target_include_directories(edgeflow_compatibility_test PRIVATE
 )
 target_compile_features(edgeflow_compatibility_test PRIVATE cxx_std_17)
 add_test(NAME EdgeFlowCompatibilityResolverTest COMMAND edgeflow_compatibility_test)
+
+# W4-A03…A05 — requirement extraction, compatibility rules and candidate
+# resolution. Synthetic records only; compat sources are compiled directly so
+# no internal symbol is exported from the shared library.
+set(EDGEFLOW_COMPAT_TEST_SOURCES
+    core/src/compat/compatibility.cpp
+    core/src/compat/requirements.cpp
+    core/src/compat/rules.cpp
+    core/src/compat/resolver.cpp
+    core/src/tensor/dtype.cpp
+)
+
+add_executable(edgeflow_model_requirements_test
+    tests/unit/test_requirements.cpp
+    ${EDGEFLOW_COMPAT_TEST_SOURCES}
+)
+target_include_directories(edgeflow_model_requirements_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_model_requirements_test PRIVATE cxx_std_17)
+add_test(NAME EdgeFlowModelRequirementsTest COMMAND edgeflow_model_requirements_test)
+
+add_executable(edgeflow_compat_rules_test
+    tests/unit/test_compat_rules.cpp
+    ${EDGEFLOW_COMPAT_TEST_SOURCES}
+)
+target_include_directories(edgeflow_compat_rules_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_compat_rules_test PRIVATE cxx_std_17)
+add_test(NAME EdgeFlowCompatibilityRulesTest COMMAND edgeflow_compat_rules_test)
+
+add_executable(edgeflow_candidate_resolution_test
+    tests/unit/test_compat_resolver.cpp
+    ${EDGEFLOW_COMPAT_TEST_SOURCES}
+)
+target_include_directories(edgeflow_candidate_resolution_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_candidate_resolution_test PRIVATE cxx_std_17)
+add_test(NAME EdgeFlowCandidateResolutionTest COMMAND edgeflow_candidate_resolution_test)
