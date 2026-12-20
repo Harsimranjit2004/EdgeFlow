@@ -409,6 +409,110 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
     )
     set_tests_properties(EdgeFlowPredictorExecutorchAbiTest PROPERTIES TIMEOUT 120)
 
+    # W8-A02 — M0 host end-to-end gate client: real TinyCNN through the public C
+    # ABI (C11, public headers only), golden comparison, structured errors and
+    # repeated lifecycle. Prints METRIC lines consumed by run_m0_host_e2e.py.
+    add_executable(edgeflow_m0_e2e_client_test
+        tests/conformance/test_m0_e2e_client.c
+        tests/fixtures/executorch_test_support.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/register_builtin.cpp
+        core/src/api/c_api.cpp
+        core/src/api/c_api_buf.cpp
+        core/src/api/c_api_predictor.cpp
+        core/src/api/c_api_run.cpp
+        core/src/buffer/output_owner.cpp
+        core/src/engine/version.cpp
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_m0_e2e_client_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_link_libraries(edgeflow_m0_e2e_client_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_m0_e2e_client_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_m0_e2e_client_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    set_target_properties(edgeflow_m0_e2e_client_test PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+    )
+    add_test(NAME EdgeFlowM0HostE2eTest
+        COMMAND edgeflow_m0_e2e_client_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
+            ${CMAKE_CURRENT_BINARY_DIR}/edgeflow_m0_corrupt_model.pte
+            100
+    )
+    set_tests_properties(EdgeFlowM0HostE2eTest PROPERTIES TIMEOUT 240)
+
+    # W8-A02 — private handle-registry counters over the same real-model lifecycle.
+    add_executable(edgeflow_m0_lifecycle_counters_test
+        tests/unit/test_m0_lifecycle_counters.cpp
+        tests/fixtures/executorch_test_support.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/register_builtin.cpp
+        core/src/api/c_api.cpp
+        core/src/api/c_api_buf.cpp
+        core/src/api/c_api_predictor.cpp
+        core/src/api/c_api_run.cpp
+        core/src/buffer/output_owner.cpp
+        core/src/engine/version.cpp
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_m0_lifecycle_counters_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_link_libraries(edgeflow_m0_lifecycle_counters_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_m0_lifecycle_counters_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_m0_lifecycle_counters_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    set_target_properties(edgeflow_m0_lifecycle_counters_test PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+    )
+    add_test(NAME EdgeFlowM0LifecycleCountersTest
+        COMMAND edgeflow_m0_lifecycle_counters_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32
+    )
+    set_tests_properties(EdgeFlowM0LifecycleCountersTest PROPERTIES TIMEOUT 240)
+
     # W4-A02 — capability report test (ADR-0007). Deliberately compiles the
     # provider and the compatibility model WITHOUT ExecuTorch include dirs: if
     # the report ever needed an ET header this target would fail to compile.
@@ -1003,8 +1107,10 @@ if(NOT EDGEFLOW_STANDALONE_CORE)
         PROPERTIES LABELS "integration;python;requires-model;requires-et;requires-python")
     set_tests_properties(EdgeFlowExecuTorchAdapterTest EdgeFlowExecuTorchCompatibilityIntegrationTest
         PROPERTIES LABELS "integration;requires-model;requires-et")
-    set_tests_properties(EdgeFlowPredictorExecutorchAbiTest
+    set_tests_properties(EdgeFlowPredictorExecutorchAbiTest EdgeFlowM0HostE2eTest
         PROPERTIES LABELS "conformance;requires-model;requires-et")
+    set_tests_properties(EdgeFlowM0LifecycleCountersTest
+        PROPERTIES LABELS "integration;requires-model;requires-et")
     set_tests_properties(EdgeFlowExecuTorchCapabilitiesTest EdgeFlowCompatibilityMatrixTest
         PROPERTIES LABELS "unit;requires-et")
 endif()

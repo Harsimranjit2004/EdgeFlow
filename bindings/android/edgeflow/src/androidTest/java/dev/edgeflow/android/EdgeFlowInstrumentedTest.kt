@@ -51,4 +51,33 @@ class EdgeFlowInstrumentedTest {
         assertEquals(EdgeFlowStatus.INVALID_HANDLE, closedError.status)
         assertEquals("engine is closed", closedError.message)
     }
+
+    /** W8-A03: repeated create/error/close cycles stay clean on the emulator. */
+    @Test
+    fun repeatedEngineLifecycleStaysClean() {
+        repeat(25) { cycle ->
+            val created = EdgeFlow.engine(maxSessions = 2, storageRoot = "instrumented")
+            assertTrue("cycle $cycle engine create: $created", created is EdgeFlowResult.Success)
+            val engine = (created as EdgeFlowResult.Success).value
+
+            val missing = engine.createPredictor("model-not-registered")
+            assertTrue("cycle $cycle predictor failure", missing is EdgeFlowResult.Failure)
+            assertEquals(
+                "cycle $cycle not_found",
+                EdgeFlowStatus.NOT_FOUND,
+                (missing as EdgeFlowResult.Failure).error.status,
+            )
+
+            engine.close()
+            engine.close()
+            assertTrue("cycle $cycle engine closed", engine.isClosed)
+            val afterClose = engine.createPredictor("model-not-registered")
+            assertTrue("cycle $cycle closed reject", afterClose is EdgeFlowResult.Failure)
+            assertEquals(
+                "cycle $cycle closed status",
+                EdgeFlowStatus.INVALID_HANDLE,
+                (afterClose as EdgeFlowResult.Failure).error.status,
+            )
+        }
+    }
 }

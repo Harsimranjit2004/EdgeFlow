@@ -76,6 +76,32 @@ final class ProbeAppDelegate: UIResponder, UIApplicationDelegate {
             check(false, "closed engine rejects locally")
         }
 
+        // W8-A03: 25 repeated create/error/close cycles on the simulator runtime.
+        var cleanCycles = true
+        for _ in 0..<25 {
+            guard case let .success(cycleEngine) = EdgeFlow.engine(maxSessions: 2, storageRoot: "sim-probe") else {
+                cleanCycles = false
+                break
+            }
+            if case let .failure(cycleError) = cycleEngine.createPredictor(modelName: "model-not-registered"),
+               cycleError.status == EdgeFlowStatus.notFound {
+                // expected structured rejection on every cycle
+            } else {
+                cleanCycles = false
+                break
+            }
+            cycleEngine.close()
+            cycleEngine.close()
+            if !cycleEngine.isClosed { cleanCycles = false; break }
+            if case .failure = cycleEngine.createPredictor(modelName: "model-not-registered") {
+                // expected local rejection after close
+            } else {
+                cleanCycles = false
+                break
+            }
+        }
+        check(cleanCycles, "25 repeated lifecycle cycles clean")
+
         lines.append(failures == 0 ? "SIMULATOR PROBE OK" : "SIMULATOR PROBE FAILED")
         Self.write(lines)
         return failures == 0 ? 0 : 1

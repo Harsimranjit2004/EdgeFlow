@@ -1,4 +1,4 @@
-# W6-A03 — required CTest tests for a full host build (EDGEFLOW_STANDALONE_CORE=OFF).
+# W6-A03 / W7 / W8 — required CTest tests for a full host build (EDGEFLOW_STANDALONE_CORE=OFF).
 # A gate fails when any of these is not discovered. One name per line.
 NumericalParityUnitTests
 FixtureVerificationUnitTests
@@ -9,6 +9,9 @@ InputBindingNegativeTests
 NativeLifecycleSmoke
 EdgeFlowExecuTorchAdapterTest
 EdgeFlowPredictorExecutorchAbiTest
+EdgeFlowM0HostE2eTest
+EdgeFlowM0LifecycleCountersTest
+EdgeFlowMobileBoundaryTest
 EdgeFlowExecuTorchCapabilitiesTest
 EdgeFlowCompatibilityMatrixTest
 EdgeFlowExecuTorchCompatibilityIntegrationTest

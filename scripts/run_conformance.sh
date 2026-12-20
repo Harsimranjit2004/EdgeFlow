@@ -12,7 +12,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-filter='EdgeFlow(PublicHeader|TensorLayout|EngineLifecycle|BufferAbi|PredictorAbi|RunAbi|AbiLayout|AbiFrozen|NegativeMatrix|PredictorExecutorchAbi)Test'
+filter='EdgeFlow(PublicHeader|TensorLayout|EngineLifecycle|BufferAbi|PredictorAbi|RunAbi|AbiLayout|AbiFrozen|NegativeMatrix|PredictorExecutorchAbi|M0HostE2e)Test'
 
 lanes=("$@")
 if [ ${#lanes[@]} -eq 0 ]; then
