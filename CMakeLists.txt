@@ -513,6 +513,57 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
     )
     set_tests_properties(EdgeFlowM0LifecycleCountersTest PROPERTIES TIMEOUT 240)
 
+    # Face mesh example — real pretrained MediaPipe Face Mesh (468 landmarks).
+    add_executable(edgeflow_facemesh_e2e_test
+        tests/conformance/test_facemesh_e2e.c
+        tests/fixtures/executorch_test_support.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/register_builtin.cpp
+        core/src/api/c_api.cpp
+        core/src/api/c_api_buf.cpp
+        core/src/api/c_api_predictor.cpp
+        core/src/api/c_api_run.cpp
+        core/src/buffer/output_owner.cpp
+        core/src/engine/version.cpp
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_facemesh_e2e_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_link_libraries(edgeflow_facemesh_e2e_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_facemesh_e2e_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_facemesh_e2e_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    set_target_properties(edgeflow_facemesh_e2e_test PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+    )
+    add_test(NAME EdgeFlowFaceMeshE2eTest
+        COMMAND edgeflow_facemesh_e2e_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/facemesh.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/facemesh_input.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/facemesh_expected.f32
+    )
+    set_tests_properties(EdgeFlowFaceMeshE2eTest PROPERTIES TIMEOUT 300)
+
     # W4-A02 — capability report test (ADR-0007). Deliberately compiles the
     # provider and the compatibility model WITHOUT ExecuTorch include dirs: if
     # the report ever needed an ET header this target would fail to compile.
@@ -1107,7 +1158,7 @@ if(NOT EDGEFLOW_STANDALONE_CORE)
         PROPERTIES LABELS "integration;python;requires-model;requires-et;requires-python")
     set_tests_properties(EdgeFlowExecuTorchAdapterTest EdgeFlowExecuTorchCompatibilityIntegrationTest
         PROPERTIES LABELS "integration;requires-model;requires-et")
-    set_tests_properties(EdgeFlowPredictorExecutorchAbiTest EdgeFlowM0HostE2eTest
+    set_tests_properties(EdgeFlowPredictorExecutorchAbiTest EdgeFlowM0HostE2eTest EdgeFlowFaceMeshE2eTest
         PROPERTIES LABELS "conformance;requires-model;requires-et")
     set_tests_properties(EdgeFlowM0LifecycleCountersTest
         PROPERTIES LABELS "integration;requires-model;requires-et")

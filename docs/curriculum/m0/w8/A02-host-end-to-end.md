@@ -20,7 +20,7 @@ CTest: `EdgeFlowM0HostE2eTest` (conformance, required inventory), `EdgeFlowM0Lif
 
 ## Acceptance criteria
 
-- [x] Clean build with recorded compiler/dependency paths, source revision, CTest discovery (45 tests)
+- [x] Clean build with recorded compiler/dependency paths, source revision, CTest discovery (46 tests)
 - [x] Minimal client uses only public headers (no `core/src`, no ExecuTorch headers)
 - [x] Engine/model/predictor created through public operations; typed input validated; real adapter invoked; output read and released in documented order
 - [x] Every output element compared to golden (`atol=1e-5`, `rtol=1e-4`); `max_abs_error = 2.235e-08`

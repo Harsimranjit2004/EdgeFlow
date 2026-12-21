@@ -11,6 +11,7 @@ EdgeFlowExecuTorchAdapterTest
 EdgeFlowPredictorExecutorchAbiTest
 EdgeFlowM0HostE2eTest
 EdgeFlowM0LifecycleCountersTest
+EdgeFlowFaceMeshE2eTest
 EdgeFlowMobileBoundaryTest
 EdgeFlowExecuTorchCapabilitiesTest
 EdgeFlowCompatibilityMatrixTest

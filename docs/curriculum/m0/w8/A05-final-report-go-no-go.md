@@ -23,6 +23,6 @@
 
 ## Recommendation in one line
 
-Host gates Pass (45/45 ctest, conformance 11/11 × 4 lanes, host E2E golden within tolerance, 100-cycle
+Host gates Pass (46/46 ctest, conformance 12/12 × 4 lanes, host E2E golden within tolerance, 100-cycle
 handle counters at baseline, sanitizer core 31/31), emulator/simulator bridge gates Pass; **No-Go for
 full M0 until physical Android and iOS device evidence (and mobile ExecuTorch runtime E2E) exists.**

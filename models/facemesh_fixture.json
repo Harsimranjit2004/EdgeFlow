@@ -1,0 +1,33 @@
+{
+  "name": "facemesh",
+  "source": {
+    "model": "MediaPipe Face Mesh (468 3D landmarks), PyTorch port",
+    "upstream_repo": "https://github.com/yakhyo/mediapipe-face-mesh-onnx",
+    "upstream_weights": "face_mesh_192x192.pt",
+    "upstream_weights_sha256": "58895dacbe3f6a06ed3c5ac766203c9334a53be111f65b4288fdf2afce9cbbe3",
+    "architecture_file": "scripts/third_party/facemesh_model.py",
+    "license": "Apache-2.0 (weights: Google MediaPipe, Apache-2.0; port: Yakhyokhuja Valikhujaev)"
+  },
+  "wrapper": "FaceMeshEdgeFlow: landmarks [1,468,3] flattened + sigmoid(presence logit) -> [1,1405]",
+  "input_shape": [
+    1,
+    3,
+    192,
+    192
+  ],
+  "input_domain": "RGB float32 in [0,1], channels-first; deterministic torch.Generator(seed=0) rand crop",
+  "input_sha256": "7acf4ac7e9ddb95d57db36dbd448aa246081efd04e760705d852a018609138ba",
+  "output_shape": [
+    1,
+    1405
+  ],
+  "output_layout": "output[0..1403] = 468*(x,y,z) landmarks in 192-crop pixels; output[1404] = face-presence probability",
+  "output_sha256": "b6ecd433b3a35bda194cd7653caae3e844fc4fe4122b93182e1a45768acce604",
+  "dtype": "float32",
+  "byte_order": "little",
+  "method": "forward",
+  "torch_version": "2.14.0",
+  "executorch_version": "1.5.0",
+  "pte_sha256": "01a62af25f9038801edf65e5433348b83d0f40359e4c800114d9fa70e3b2ee8a",
+  "pte_bytes": 2470068
+}

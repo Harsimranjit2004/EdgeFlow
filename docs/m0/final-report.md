@@ -23,13 +23,13 @@ attached to this environment. Everything achievable without device hardware is g
 
 | Gate | Requirement | Evidence | Status |
 |---|---|---|---|
-| G1 | Real model loads, invokes, closes through the public API path | `EdgeFlowM0HostE2eTest` (C11, public headers only) + packet | **Pass** |
+| G1 | Real model loads, invokes, closes through the public API path | `EdgeFlowM0HostE2eTest` (C11, public headers only) + `EdgeFlowFaceMeshE2eTest` (real pretrained MediaPipe Face Mesh, 468 landmarks) + packet | **Pass** |
 | G2 | Typed output matches golden within tolerance | 10/10 elements, `max_abs_error = 2.235e-08`; sync + async + 100 cycles | **Pass** |
 | G3 | Structured errors for invalid/unsupported inputs/models | wrong `data_size`/rank → `EF_INVALID_ARGUMENT`; missing model → `EF_NOT_FOUND`; corrupt model → error + message, no output published | **Pass** |
-| G4 | W3 adapter conformance | `EdgeFlowPredictorExecutorchAbiTest`, `EdgeFlowExecuTorchAdapterTest`, conformance lanes 11/11 × 4 (`docs/evidence/w8/conformance-lanes.log`) | **Pass** |
+| G4 | W3 adapter conformance | `EdgeFlowPredictorExecutorchAbiTest`, `EdgeFlowExecuTorchAdapterTest`, conformance lanes 12/12 × 4 (`docs/evidence/w8/conformance-lanes.log`) | **Pass** |
 | G5 | W4 compatibility rejection/selection | `EdgeFlowCompatibilityRulesTest`, `EdgeFlowCandidateResolutionTest`, `EdgeFlowCompatibilityMatrixTest`, `EdgeFlowExecuTorchCompatibilityIntegrationTest` | **Pass** |
 | G6 | W5 accounting/admission/release | 4 resource tests; sanitizer core lane 31/31 | **Pass** |
-| G7 | W6 reproducible host matrix + inventory | `run_host_gates.sh --gate full` → passed; `ctest` **45 / 45**; inventory 45 | **Pass** |
+| G7 | W6 reproducible host matrix + inventory | `run_host_gates.sh --gate full` → passed; `ctest` **46 / 46**; inventory 46 | **Pass** |
 | G8 | Repeated lifecycle, no unbounded handle growth | `EdgeFlowM0LifecycleCountersTest`: 100 cycles, active engine/predictor/buffer/run counters at baseline each cycle | **Pass** |
 | G9 | Cold/warm/load metrics recorded | engine_create 0.011 ms · cold_model_load 11.582 ms · cold_inference 107.986 ms · warm mean 106.568 ms (5 runs) · backend **unknown** | **Pass** |
 | G10 | Android emulator bridge lifecycle | Pixel_7 API 37 3/3 and Pixel_7_2 API 34 3/3 (`connectedDebugAndroidTest`, logs in `docs/evidence/w8/`) | **Pass** |
@@ -76,7 +76,7 @@ and G16 (physical iOS) are **Unverified** because no device hardware is attached
 E2E (G13/G14) is Unverified because the mobile packages ship the standalone core.
 
 **Host and bridge positions:** all host gates (G1–G9, G12) **Pass** with reproducible evidence
-(`ctest` 45/45, conformance 11/11 × 4 lanes, sanitizer core 31/31, evidence packet frozen). Android and
+(`ctest` 46/46, conformance 12/12 × 4 lanes, sanitizer core 31/31, evidence packet frozen). Android and
 iOS emulator/simulator bridge gates (G10, G11) **Pass**.
 
 **Path to Go:** (a) run the AAR sample / Swift package on one supported physical Android and one

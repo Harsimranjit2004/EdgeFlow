@@ -10,7 +10,7 @@ and a final go/no-go report. It adds no public ABI: 21 `ef_*` functions, ABI v1,
 | # | Assignment | Deliverable | State |
 |---|---|---|---|
 | A01 | [Readiness and Evidence Freeze](A01-readiness-and-evidence-freeze.md) | ADR-0015 (frozen ABI/model/tolerance/runtime, status vocabulary, go/no-go rule), gate matrix | `done` |
-| A02 | [Host End-to-End Model Run](A02-host-end-to-end.md) | `test_m0_e2e_client.c` (C11 public headers only, real TinyCNN via real adapter), `test_m0_lifecycle_counters.cpp`, `run_m0_host_e2e.py` → evidence packet | `done` |
+| A02 | [Host End-to-End Model Run](A02-host-end-to-end.md) | `test_m0_e2e_client.c` (C11 public headers only, real TinyCNN via real adapter), `test_m0_lifecycle_counters.cpp`, `run_m0_host_e2e.py` → evidence packet; plus the real pretrained face mesh example (`test_facemesh_e2e.c`) | `done` |
 | A03 | [Mobile End-to-End Matrix](A03-mobile-matrix.md) | Android emulator API 37 + 34 (3/3 each), iOS simulator probe 10/10, matrix with physical rows Unverified | `done` (device rows unverified) |
 | A04 | [Failure, Resource and Lifecycle Gate](A04-failure-resource-gate.md) | Scenario matrix mapped to tests; sanitizer core lane 31/31; handle counters over 100 cycles | `done` |
 | A05 | [Final M0 Report and Go/No-Go](A05-final-report-go-no-go.md) | `docs/m0/final-report.md` — gate rows, metrics, open items, No-Go recommendation | `done` |
@@ -32,7 +32,7 @@ and a final go/no-go report. It adds no public ABI: 21 `ef_*` functions, ABI v1,
 
 ## Evidence summary (verified 2026-12-20)
 
-- `ctest` **45 / 45**; gate `full` passed (inventory 45); conformance **11 / 11 × 4 lanes**
+- `ctest` **46 / 46**; gate `full` passed (inventory 46); conformance **12 / 12 × 4 lanes**
 - Host E2E: `M0 HOST E2E OK` — 10/10 outputs within `atol=1e-5 rtol=1e-4`, `max_abs_error = 2.235e-08`;
   cold load 11.582 ms, cold inference 107.986 ms, warm mean 106.568 ms; backend **unknown**
 - Lifecycle: 100/100 cycles, active engine/predictor/buffer/run handles at baseline each cycle

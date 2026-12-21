@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "EdgeFlow FaceMesh",
+    "slug": "edgeflow-facemesh",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "dev.edgeflow.facemesh"
+    },
+    "android": {
+      "package": "dev.edgeflow.facemesh"
+    },
+    "plugins": []
+  }
+}
