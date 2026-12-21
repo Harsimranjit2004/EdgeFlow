@@ -11,7 +11,7 @@ real-model mobile E2E and physical-device feasibility are Unverified (see reason
 | 4 | Android x86_64 emulator | same AAR (x86_64 `.so` packaged) | not run — no x86_64 system image on this arm64 host | ELF verification only (21 `ef_*`, 17 JNI) | **Unverified** |
 | 5 | iOS simulator, iPhone 18 Pro, iOS 27.3 runtime, arm64 | static `CEdgeFlow.xcframework` simulator slice + Swift facade | `Probe.app` via `bindings/ios/run-simulator-probe.sh`: 10 checks (library linked, abi/version, invalid config `INVALID_ARGUMENT` + message, engine create, unknown model `NOT_FOUND`, idempotent close, closed-engine local rejection, 25 repeated cycles) | `docs/evidence/w8/ios-simulator-probe.log` — `SIMULATOR PROBE OK` | **Pass** (bridge) / **Unverified** (real model) |
 | 6 | Physical Android device | AAR or app sample | not run — no device attached | — | **Unverified** (blocked) |
-| 7 | Physical iOS device (iPhone 18 Pro, iOS 27.0.1) | RN example app `examples/facemesh-rn-app` (`@edgeflow/react-native` + `EdgeFlowModule.mm` + `libedgeflow_runtime.a` with ExecuTorch adapter/resolver + prebuilt ExecuTorch 1.5.0 iOS runtime + `kernels_optimized`) | real MediaPipe Face Mesh `facemesh.pte` (2,470,068 B) invoked via `predict` on (a) deterministic mid-gray crop: Done, landmark #1 x=97.37 y=100.44 z=-25.58, presence 0.0000; (b) live front-camera capture (expo-camera, centre-crop 192×192 RGB via native `preprocessImage`): **Done — face detected**, landmark #1 x=81.48 y=112.90 z=-16.92, **presence 0.9998** | `docs/evidence/w8/ios-device-rn-facemesh.log`, `…png`, `ios-device-camera-facemesh.png` | **Pass** (device + real model + camera; no metrics) |
+| 7 | Physical iOS device (iPhone 18 Pro, iOS 27.0.1) | RN example app `examples/facemesh-rn-app`: (a) JS facade path `@edgeflow/react-native` + `EdgeFlowModule.mm`; (b) native live view `EdgeFlowCameraView.mm` (AVCaptureSession → CoreImage → Vision crop → `ef_predictor_predict` → CAShapeLayer overlay), both on `libedgeflow_runtime.a` + prebuilt ExecuTorch 1.5.0 iOS runtime + `kernels_optimized` | real MediaPipe Face Mesh `facemesh.pte`: (a) mid-gray crop presence 0.0000; camera capture presence 0.9998; JS loop 499 ms/frame; (b) **native live loop 20.7 fps, presence 1.000, mesh aligned on face** | `docs/evidence/w8/ios-device-rn-facemesh.log`, `ios-device-camera-facemesh.png`, `ios-device-mesh-overlay.png`, `ios-device-native-live-filter.png` | **Pass** (device + real model + live camera) |
 | 8 | React Native / Expo development build | `@edgeflow/react-native` + `EdgeFlowModule.mm` (legacy bridge module named "EdgeFlow") | iOS dev build produced via `expo prebuild` + `withSceneLifecycle` / `withEdgeFlowNative` plugins and run on iPhone 18 Pro; host tests 16/16 | `examples/facemesh-rn-app`, W7-A04 records | **Pass** (iOS device) / **Unverified** (Android module not implemented) |
 
 ## Artifact identities observed
@@ -37,7 +37,6 @@ itself is unchanged.
 * Emulator/simulator runs prove package load, JNI/Swift bridge behaviour, lifecycle and structured
   errors. They do not prove device memory/thermal behaviour, backend execution, or OS pressure
   headroom.
-* Physical iOS run: the camera capture produced a real face detection (presence 0.9998) using a
-  centre crop without a face detector, so faces off-centre/small in frame will miss; landmark
-  coordinates are not overlay-checked yet. No device timing/memory metrics were captured (G18 stays
-  Unverified). Physical Android (G15) has no device and stays **Unverified**.
+* Physical iOS run: Vision face crop + native overlay verified (presence 1.000 live at ~21 fps);
+  device backend reported as unknown (CPU portable kernels); memory/thermal not measured. Physical
+  Android (G15) has no device and stays **Unverified**.

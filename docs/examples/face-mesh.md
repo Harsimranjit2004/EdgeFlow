@@ -77,6 +77,20 @@ resolver) → prebuilt ExecuTorch 1.5.0 iOS runtime + `kernels_optimized`:
 Evidence: `docs/evidence/w8/ios-device-rn-facemesh.log`, `ios-device-rn-facemesh.png`,
 `ios-device-camera-facemesh.png`; decisions in `docs/decisions/ADR-0016-ios-native-module.md`.
 
+## Native live filter on iPhone
+
+`EdgeFlowCameraView` (`native/ios/EdgeFlowCameraView.mm`, React Native view) runs the complete loop
+natively — no JPEG, no base64, no JS bridge per frame:
+
+`AVCaptureSession (front, 640×480 BGRA, 30 fps)` → CoreImage upright + mirrored frame → Vision face
+box → 1.5× square crop → 192×192 RGB float32 → `ef_predictor_predict` (EngineFlow C ABI, ExecuTorch 1.5.0,
+`facemesh.pte`) → 468 landmarks → native `CAShapeLayer` contours + dots over the preview, with a HUD
+showing fps, presence, Vision status and crop size.
+
+Measured on the physical iPhone 18 Pro (iOS 27.0.1, 2026-12-21): **20.7 fps**, mesh presence
+**1.000**, overlay aligned on the face (`docs/evidence/w8/ios-device-native-live-filter.png`) — about
+10× the JS-loop path (499 ms/frame ≈ 2 fps, kept as the facade contract path).
+
 ## Limits
 
 * The wrapper flattens the two upstream outputs into one tensor because ABI v1 is

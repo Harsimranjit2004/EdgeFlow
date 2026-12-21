@@ -40,7 +40,7 @@ attached to this environment. Everything achievable without device hardware is g
 | G15 | Physical Android device feasibility (mandatory) | no Android device attached | **Unverified** |
 | G16 | Physical iOS device feasibility (mandatory) | iPhone 18 Pro (iPhone19,2) iOS 27.0.1, 2026-12-21; log + screenshot in `docs/evidence/w8/ios-device-rn-facemesh.*` | **Pass** |
 | G17 | React Native / Expo development build E2E | iOS dev build with `EdgeFlowModule.mm` ran on physical iPhone; Android native module not implemented | **Pass** (iOS) / **Unverified** (Android) |
-| G18 | Mobile metrics / backend observation | no device runs; backend unknown | **Unverified** |
+| G18 | Mobile metrics / backend observation | iPhone 18 Pro native live loop: **20.7 fps** (~48 ms/frame incl. Vision + crop + EdgeFlow predict; JS bridge loop 499 ms/frame); backend still unknown | **Partial** |
 
 ## 3. Metrics summary (host, with limits)
 

@@ -22,3 +22,12 @@ App.js: continuous loop (takePictureAsync quality 0.25 + 80 ms gap) -> preproces
 device run 2026-12-21 09:31 (camera pointed at ceiling, no face): Status "Vision: no face · mesh 0.001 · frame 33 · 499 ms"; detail "No face box (centre fallback) · crop 916 px; 468 landmarks (1405 float32 values); face presence probability = 0.0006"; mesh overlay visible and stable. ~2 fps (JPEG capture + Vision + inference per frame).
 fixed: RNSVGPathParser "UnexpectedData: Z" (closed contours now close with explicit L back to first point); Pods deployment target raised to iOS 17.0 via plugins/withIosDeploymentTarget.js; OTHER_LDFLAGS appended without de-duplication so -framework pairs stay aligned.
 screenshot: docs/evidence/w8/ios-device-mesh-overlay.png
+
+--- native live filter (no JS per frame) ---
+EdgeFlowCameraView.mm (RCTViewManager "EdgeFlowCameraView"): AVCaptureSession front 640x480 BGRA @30fps -> CoreImage rotates+mirrors buffer to upright selfie orientation (kCGImagePropertyOrientationLeftMirrored) -> VNDetectFaceRectanglesRequest on CIImage -> square crop 1.5x face box (25% margin per side; centre fallback) -> CIContext render 192x192 RGBA -> channels-first RGB float32 [0,1] -> ef_predictor_predict (EdgeFlow C ABI, ExecuTorch 1.5.0 facemesh.pte, engine/predictor created once) -> 468 landmarks + presence -> CAShapeLayer contour/dot overlay mapped in upright mirrored image space (aspect-fill) -> HUD label updated natively (fps, presence, Vision face, crop px). App.js only hosts requireNativeComponent("EdgeFlowCameraView") and the camera permission prompt.
+device run 2026-12-21 09:44, iPhone 18 Pro iOS 27.0.1, user facing camera:
+  HUD: "native live · 20.7 fps · mesh 1.000 · Vision face · crop 246px"
+  mesh (green, presence >= 0.5) aligned on the face: face oval, both eyes, brows, lips outer/inner, nose contours + 234 landmark dots.
+  vs JS loop: 499 ms/frame (~2 fps) -> native ~48 ms/frame (~21 fps, 10.5x).
+fixes along the way: preview rotation angles 90/270 rendered front preview sideways (use default portrait preview, CoreImage handles buffer orientation); set automaticallyAdjustsVideoMirroring = NO before videoMirrored; CoreImage needed for upright mirrored CIImage pipeline so Vision bbox, crop and overlay share coordinates.
+screenshot: docs/evidence/w8/ios-device-native-live-filter.png

@@ -68,14 +68,15 @@ How the pieces fit (ADR-0016):
 * **Expo Go cannot run this app** — custom native modules require a development build.
 * `bindings/ios` and `bindings/android` still ship the standalone core; only this example links the
   ExecuTorch runtime.
-* Live filter works on iOS: `expo-camera` front `CameraView` -> sequential `takePictureAsync`
-  loop (~2 fps) -> native `preprocessImage` runs iOS Vision face detection, crops a square 1.5x
-  the face box (centre-crop fallback), resizes to 192x192 RGB -> facade `predictor.predict` ->
-  468 landmarks mapped from the crop rect to the aspect-fill, mirrored preview and drawn with
-  `react-native-svg` (face oval, eyes, brows, lips, nose + landmark dots). Verified on the
-  iPhone 18 Pro: live loop ran 33 frames at ~499 ms/frame, mesh overlay stable; single-capture
-  run on a real face gave `Done — face detected`, presence `0.9998`. Evidence:
-  `docs/evidence/w8/ios-device-mesh-overlay.png`, `ios-device-camera-facemesh.png`.
+* **Native live filter (recommended):** `native/ios/EdgeFlowCameraView.mm` — a React Native view
+  (`EdgeFlowCameraView`) running AVCaptureSession front 640×480 @ 30 fps → CoreImage upright
+  mirrored frame → Vision face box → 1.5× square crop → `CIContext` 192×192 RGB → EdgeFlow
+  `ef_predictor_predict` (ExecuTorch 1.5.0, `facemesh.pte`) → 468 landmarks → native `CAShapeLayer`
+  contours + dots over the preview, with a HUD (fps, presence, Vision status, crop px). No JPEG, no
+  base64, no JS bridge per frame. Measured on the iPhone 18 Pro: **20.7 fps, mesh presence 1.000,
+  aligned on the face** (`docs/evidence/w8/ios-device-native-live-filter.png`).
+* JS facade path (kept as the `@edgeflow/react-native` contract path): `EdgeFlowModule.mm` with
+  `expo-camera` + `takePictureAsync` loop (~499 ms/frame ≈ 2 fps) and SVG overlay.
 
 ## Host proof of the same model
 

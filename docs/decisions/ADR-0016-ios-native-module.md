@@ -54,6 +54,15 @@ ExecuTorch iOS runtime and kernels.
 8. **Pods deployment target** — `plugins/withIosDeploymentTarget.js` pins every Pod target to iOS
    17.0 (react-native-svg declares 12.4, below Xcode 27's 15.0 minimum; ExecuTorch slices are 17.0).
    Linker flags are appended without de-duplication so `-framework X` pairs stay aligned.
+9. **Native live camera view** — `EdgeFlowCameraView.mm` (`RCTViewManager` "EdgeFlowCameraView")
+   runs the whole loop natively: AVCaptureSession front 640×480 BGRA at 30 fps → CoreImage rotates +
+   mirrors each frame to the upright selfie orientation (`LeftMirrored`) → Vision face box → 1.5×
+   square crop → `CIContext` render 192×192 → channels-first RGB float32 → `ef_predictor_predict` on
+   one engine/predictor created at session start → 468 landmarks (light temporal smoothing) → native
+   `CAShapeLayer` contour/dot overlay in upright mirrored image space and a HUD label (fps, presence,
+   Vision status, crop px). No JPEG, no base64, no JS bridge per frame. Verified on a physical
+   iPhone 18 Pro (2026-12-21): **20.7 fps**, presence **1.000**, mesh aligned on the face. The JS
+   facade path (`EdgeFlowModule.mm`) remains the fallback/tested contract path (499 ms/frame).
 
 ## Consequences
 

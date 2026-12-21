@@ -13,7 +13,7 @@ const { withDangerousMod, withXcodeProject } = require("@expo/config-plugins");
 const fs = require("fs");
 const path = require("path");
 
-const MODULE_REL = "native/ios/EdgeFlowModule.mm";
+const MODULE_FILES = ["EdgeFlowModule.mm", "EdgeFlowCameraView.mm"];
 
 const RUNTIME = "$(SRCROOT)/../../../ci-out/ios-runtime/$(PLATFORM_NAME)";
 
@@ -54,10 +54,12 @@ function asList(value) {
 function stageFiles(projectRoot, iosRoot, appName) {
   const destination = path.join(iosRoot, appName);
   fs.mkdirSync(destination, { recursive: true });
-  fs.copyFileSync(
-    path.join(projectRoot, MODULE_REL),
-    path.join(destination, "EdgeFlowModule.mm"),
-  );
+  for (const name of MODULE_FILES) {
+    fs.copyFileSync(
+      path.join(projectRoot, "native/ios", name),
+      path.join(destination, name),
+    );
+  }
   const model = path.join(projectRoot, "assets/models/facemesh.pte");
   if (!fs.existsSync(model)) {
     throw new Error(
@@ -88,7 +90,9 @@ module.exports = function withEdgeFlowNative(config) {
       project.findPBXGroupKey({ name: appName }) ||
       project.getFirstProject().firstProject.mainGroup;
 
-    project.addSourceFile(`${appName}/EdgeFlowModule.mm`, { target: target.uuid }, groupKey);
+    for (const name of MODULE_FILES) {
+      project.addSourceFile(`${appName}/${name}`, { target: target.uuid }, groupKey);
+    }
     project.addResourceFile(`${appName}/facemesh.pte`, { target: target.uuid }, groupKey);
 
     const buildConfigSection = project.pbxXCBuildConfigurationSection();

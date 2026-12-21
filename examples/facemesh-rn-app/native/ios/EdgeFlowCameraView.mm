@@ -1,0 +1,500 @@
+// Native live FaceMesh camera view (iOS, no JS per-frame bridge).
+//
+// AVCaptureSession (front camera, 640x480 @ 30 fps, BGRA) -> per frame on a
+// background queue: Apple Vision face box, square crop (1.5x face, 25% margin),
+// 192x192 RGB float tensor, EdgeFlow ef_predictor_predict on the ExecuTorch
+// runtime -> 468 landmarks mapped onto the preview (aspect-fill, mirrored) and
+// drawn with CAShapeLayer. A HUD label reports live fps / mesh presence.
+#import <AVFoundation/AVFoundation.h>
+#import <CoreImage/CoreImage.h>
+#import <React/RCTViewManager.h>
+#import <UIKit/UIKit.h>
+#import <Vision/Vision.h>
+
+#include <edgeflow/edgeflow.h>
+#include "adapter/executorch/register_builtin.h"
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <vector>
+
+namespace {
+
+constexpr size_t kSide = 192;
+constexpr size_t kLandmarks = 468;
+constexpr size_t kOutputFloats = kLandmarks * 3 + 1;
+
+// MediaPipe canonical face mesh contours.
+struct Contour {
+    const int *indices;
+    size_t count;
+    bool closed;
+};
+const int kFaceOval[] = {10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378,
+                         400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21,
+                         54, 103, 67, 109};
+const int kLeftEye[] = {33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246};
+const int kRightEye[] = {263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466};
+const int kLeftBrow[] = {70, 63, 105, 66, 107, 55, 65, 52, 53, 46};
+const int kRightBrow[] = {300, 293, 334, 296, 336, 285, 295, 282, 283, 276};
+const int kLipsOuter[] = {61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0,
+                          37, 39, 40, 185};
+const int kLipsInner[] = {78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13,
+                          82, 81, 80, 191};
+const int kNoseBridge[] = {168, 6, 197, 195, 5, 4, 1, 19, 94};
+const int kNoseBase[] = {98, 97, 2, 326, 327};
+const Contour kContours[] = {
+    {kFaceOval, sizeof(kFaceOval) / sizeof(int), true},
+    {kLeftEye, sizeof(kLeftEye) / sizeof(int), true},
+    {kRightEye, sizeof(kRightEye) / sizeof(int), true},
+    {kLeftBrow, sizeof(kLeftBrow) / sizeof(int), false},
+    {kRightBrow, sizeof(kRightBrow) / sizeof(int), false},
+    {kLipsOuter, sizeof(kLipsOuter) / sizeof(int), true},
+    {kLipsInner, sizeof(kLipsInner) / sizeof(int), true},
+    {kNoseBridge, sizeof(kNoseBridge) / sizeof(int), false},
+    {kNoseBase, sizeof(kNoseBase) / sizeof(int), false},
+};
+
+void StageModel(NSString *root) {
+    NSFileManager *fm = [NSFileManager defaultManager];
+    [fm createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *bundled = [[NSBundle mainBundle] pathForResource:@"facemesh" ofType:@"pte"];
+    NSString *destination = [root stringByAppendingPathComponent:@"facemesh.pte"];
+    if (bundled != nil && ![fm fileExistsAtPath:destination]) {
+        [fm copyItemAtPath:bundled toPath:destination error:nil];
+    }
+}
+
+std::string DocumentsModelsDir() {
+    NSArray<NSString *> *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+    NSString *docs = paths.firstObject ?: NSTemporaryDirectory();
+    return [docs stringByAppendingPathComponent:@"models"].UTF8String ?: "";
+}
+
+}  // namespace
+
+@interface EdgeFlowCameraView : UIView <AVCaptureVideoDataOutputSampleBufferDelegate>
+@end
+
+@implementation EdgeFlowCameraView {
+    AVCaptureSession *_session;
+    AVCaptureVideoPreviewLayer *_previewLayer;
+    CIContext *_ciContext;
+    CAShapeLayer *_lineLayer;
+    CAShapeLayer *_dotLayer;
+    UILabel *_hudLabel;
+    dispatch_queue_t _sessionQueue;
+    dispatch_queue_t _processQueue;
+    BOOL _configured;
+    std::atomic<bool> _running;
+    std::mutex _predictorMutex;
+    ef_engine_t *_engine;
+    ef_predictor_t *_predictor;
+    std::vector<float> _previousPoints;
+    double _smoothedFps;
+    NSTimeInterval _lastFrameTime;
+    NSUInteger _frameCounter;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    if ((self = [super initWithFrame:frame])) {
+        _session = [[AVCaptureSession alloc] init];
+        _session.sessionPreset = AVCaptureSessionPreset640x480;
+        _sessionQueue = dispatch_queue_create("dev.edgeflow.camera.session", DISPATCH_QUEUE_SERIAL);
+        _processQueue = dispatch_queue_create("dev.edgeflow.camera.process", DISPATCH_QUEUE_SERIAL);
+        _running = false;
+        _configured = NO;
+        _engine = nullptr;
+        _predictor = nullptr;
+        _smoothedFps = 0.0;
+        _lastFrameTime = 0.0;
+        _frameCounter = 0;
+
+        self.backgroundColor = [UIColor blackColor];
+        self.clipsToBounds = YES;
+
+        _ciContext = [CIContext contextWithOptions:nil];
+        _previewLayer = [AVCaptureVideoPreviewLayer layerWithSession:_session];
+        _previewLayer.videoGravity = AVLayerVideoGravityResizeAspectFill;
+        [self.layer addSublayer:_previewLayer];
+
+        _lineLayer = [CAShapeLayer layer];
+        _lineLayer.fillColor = [UIColor clearColor].CGColor;
+        _lineLayer.strokeColor = [UIColor colorWithRed:0.21 green:0.82 blue:0.50 alpha:1.0].CGColor;
+        _lineLayer.lineWidth = 1.5;
+        [self.layer addSublayer:_lineLayer];
+
+        _dotLayer = [CAShapeLayer layer];
+        _dotLayer.fillColor = [UIColor colorWithRed:0.21 green:0.82 blue:0.50 alpha:0.9].CGColor;
+        _dotLayer.strokeColor = [UIColor clearColor].CGColor;
+        [self.layer addSublayer:_dotLayer];
+
+        _hudLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+        _hudLabel.textColor = [UIColor whiteColor];
+        _hudLabel.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.55];
+        _hudLabel.font = [UIFont monospacedSystemFontOfSize:11 weight:UIFontWeightMedium];
+        _hudLabel.text = @"native live pipeline starting...";
+        _hudLabel.numberOfLines = 2;
+        [self addSubview:_hudLabel];
+    }
+    return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    _previewLayer.frame = self.bounds;
+    _lineLayer.frame = self.bounds;
+    _dotLayer.frame = self.bounds;
+    _hudLabel.frame = CGRectMake(8, self.bounds.size.height - 38, self.bounds.size.width - 16, 30);
+}
+
+- (void)didMoveToWindow {
+    [super didMoveToWindow];
+    if (self.window != nil) {
+        [self startCamera];
+    } else {
+        [self stopCamera];
+    }
+}
+
+- (void)dealloc {
+    [self stopCamera];
+    dispatch_sync(_sessionQueue, ^{
+        for (AVCaptureInput *input in self->_session.inputs) [self->_session removeInput:input];
+        for (AVCaptureOutput *output in self->_session.outputs) [self->_session removeOutput:output];
+    });
+}
+
+- (void)configureSession {
+    if (_configured) return;
+    [_session beginConfiguration];
+    AVCaptureDeviceDiscoverySession *discovery = [AVCaptureDeviceDiscoverySession
+        discoverySessionWithDeviceTypes:@[AVCaptureDeviceTypeBuiltInWideAngleCamera]
+                              mediaType:AVMediaTypeVideo
+                               position:AVCaptureDevicePositionFront];
+    AVCaptureDevice *device = discovery.devices.firstObject;
+    if (device == nil) {
+        [_session commitConfiguration];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self->_hudLabel.text = @"no front camera available";
+        });
+        return;
+    }
+    NSError *error = nil;
+    AVCaptureDeviceInput *input = [AVCaptureDeviceInput deviceInputWithDevice:device error:&error];
+    if (input == nil || ![_session canAddInput:input]) {
+        [_session commitConfiguration];
+        return;
+    }
+    [_session addInput:input];
+
+    AVCaptureVideoDataOutput *output = [[AVCaptureVideoDataOutput alloc] init];
+    output.videoSettings = @{(id)kCVPixelBufferPixelFormatTypeKey : @(kCVPixelFormatType_32BGRA)};
+    output.alwaysDiscardsLateVideoFrames = YES;
+    [output setSampleBufferDelegate:self queue:_processQueue];
+    if ([_session canAddOutput:output]) [_session addOutput:output];
+
+    // Data output stays sensor-native landscape; CoreImage rotates + mirrors
+    // each frame to the upright selfie orientation matching the preview.
+    for (AVCaptureConnection *connection in output.connections) {
+        connection.automaticallyAdjustsVideoMirroring = NO;
+        connection.videoMirrored = NO;
+    }
+    _previewLayer.connection.automaticallyAdjustsVideoMirroring = NO;
+    _previewLayer.connection.videoMirrored = YES;
+
+    edgeflow::adapter::executorch::register_builtin_resolver();
+    const std::string root = DocumentsModelsDir();
+    StageModel([NSString stringWithUTF8String:root.c_str()]);
+    ef_engine_config_t config;
+    std::memset(&config, 0, sizeof config);
+    config.struct_size = sizeof config;
+    config.struct_version = EF_ENGINE_CONFIG_VERSION;
+    config.max_sessions = 1;
+    config.storage_root = root.c_str();
+    ef_engine_t *engine = nullptr;
+    if (ef_engine_create(&config, &engine) == EF_OK) {
+        const std::string modelPath = root + "/facemesh.pte";
+        ef_predictor_t *predictor = nullptr;
+        if (ef_predictor_create(engine, modelPath.c_str(), &predictor) == EF_OK) {
+            std::lock_guard<std::mutex> lock(_predictorMutex);
+            _engine = engine;
+            _predictor = predictor;
+        } else {
+            ef_engine_destroy(engine);
+        }
+    }
+    [_session commitConfiguration];
+    _configured = YES;
+}
+
+- (void)startCamera {
+    dispatch_async(_sessionQueue, ^{
+        if (self->_running.load()) return;
+        AVAuthorizationStatus status = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeVideo];
+        if (status == AVAuthorizationStatusDenied || status == AVAuthorizationStatusRestricted) {
+            dispatch_async(dispatch_get_main_queue(), ^{ self->_hudLabel.text = @"camera permission denied"; });
+            return;
+        }
+        [self configureSession];
+        if (self->_predictor == nullptr) {
+            dispatch_async(dispatch_get_main_queue(), ^{ self->_hudLabel.text = @"model load failed"; });
+        }
+        [self->_session startRunning];
+        self->_running.store(true);
+    });
+}
+
+- (void)stopCamera {
+    _running.store(false);
+    dispatch_async(_sessionQueue, ^{
+        if ([self->_session isRunning]) [self->_session stopRunning];
+        std::lock_guard<std::mutex> lock(self->_predictorMutex);
+        if (self->_predictor != nullptr) {
+            ef_predictor_destroy(self->_predictor);
+            self->_predictor = nullptr;
+        }
+        if (self->_engine != nullptr) {
+            ef_engine_destroy(self->_engine);
+            self->_engine = nullptr;
+        }
+    });
+}
+
+- (void)captureOutput:(AVCaptureOutput *)output
+    didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
+           fromConnection:(AVCaptureConnection *)connection {
+    if (!_running.load()) return;
+    @autoreleasepool {
+        CVPixelBufferRef pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer);
+        if (pixelBuffer == NULL) return;
+
+        // 0. Sensor-native buffers are landscape; rotate + mirror into an
+        // upright selfie-oriented CIImage so Vision, the crop and the overlay
+        // share one coordinate space matching the mirrored preview.
+        CIImage *ci = [CIImage imageWithCVPixelBuffer:pixelBuffer options:nil];
+        ci = [ci imageByApplyingOrientation:kCGImagePropertyOrientationLeftMirrored];
+        const CGRect rawExtent = ci.extent;
+        ci = [ci imageByApplyingTransform:CGAffineTransformMakeTranslation(-rawExtent.origin.x, -rawExtent.origin.y)];
+        const CGRect extent = ci.extent;
+        const double imageWidth = extent.size.width;
+        const double imageHeight = extent.size.height;
+        if (imageWidth <= 0 || imageHeight <= 0) return;
+
+        // 1. Apple Vision face box on the upright image.
+        BOOL faceDetected = NO;
+        CGRect face = CGRectZero;
+        @try {
+            VNImageRequestHandler *handler = [[VNImageRequestHandler alloc]
+                initWithCIImage:ci
+                     orientation:kCGImagePropertyOrientationUp
+                         options:@{}];
+            VNDetectFaceRectanglesRequest *request = [[VNDetectFaceRectanglesRequest alloc] init];
+            [handler performRequests:@[request] error:nil];
+            double bestArea = 0.0;
+            for (VNFaceObservation *observation in request.results) {
+                const CGRect box = observation.boundingBox;
+                const double area = box.size.width * box.size.height;
+                if (area > bestArea) {
+                    bestArea = area;
+                    face = CGRectMake(box.origin.x * imageWidth,
+                                      (1.0 - box.origin.y - box.size.height) * imageHeight,
+                                      box.size.width * imageWidth, box.size.height * imageHeight);
+                    faceDetected = YES;
+                }
+            }
+        } @catch (NSException *exception) {
+            (void)exception;
+        }
+
+        // 2. Square face crop (1.5x face box, 25% margin per side; centre fallback).
+        const double minSide = std::min(imageWidth, imageHeight);
+        double side;
+        double cropX;
+        double cropY;
+        if (faceDetected) {
+            side = std::min(minSide, (double)std::max(face.size.width, face.size.height) * 1.5);
+            const double cx = face.origin.x + face.size.width / 2.0;
+            const double cy = face.origin.y + face.size.height / 2.0;
+            cropX = std::min(std::max(cx - side / 2.0, 0.0), imageWidth - side);
+            cropY = std::min(std::max(cy - side / 2.0, 0.0), imageHeight - side);
+        } else {
+            side = minSide;
+            cropX = (imageWidth - side) / 2.0;
+            cropY = (imageHeight - side) / 2.0;
+        }
+
+        // 3. Render the crop to 192x192 RGBA8 via CoreImage, then convert to
+        // [1, 3, 192, 192] channels-first RGB float32 in [0, 1].
+        // CIImage coordinates are bottom-left origin.
+        const CGRect cropRect = CGRectMake(cropX, imageHeight - (cropY + side), side, side);
+        CGImageRef cropped = [_ciContext createCGImage:ci fromRect:cropRect];
+        if (cropped == NULL) return;
+        std::vector<uint8_t> rgba(kSide * kSide * 4, 0);
+        CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
+        CGContextRef bitmap = CGBitmapContextCreate(rgba.data(), kSide, kSide, 8, kSide * 4, colorSpace,
+                                                    kCGImageAlphaNoneSkipLast | kCGBitmapByteOrder32Big);
+        CGColorSpaceRelease(colorSpace);
+        if (bitmap == NULL) {
+            CGImageRelease(cropped);
+            return;
+        }
+        CGContextSetInterpolationQuality(bitmap, kCGInterpolationMedium);
+        CGContextDrawImage(bitmap, CGRectMake(0, 0, kSide, kSide), cropped);
+        CGContextRelease(bitmap);
+        CGImageRelease(cropped);
+
+        std::vector<float> tensor(kSide * kSide * 3);
+        const size_t plane = kSide * kSide;
+        for (size_t index = 0; index < plane; ++index) {
+            tensor[index] = rgba[index * 4] / 255.0f;
+            tensor[plane + index] = rgba[index * 4 + 1] / 255.0f;
+            tensor[2 * plane + index] = rgba[index * 4 + 2] / 255.0f;
+        }
+
+        // 4. EdgeFlow predict on the same queue (no JS bridge).
+        std::vector<float> outputCopy;
+        {
+            std::lock_guard<std::mutex> lock(_predictorMutex);
+            if (_predictor == nullptr) return;
+            ef_tensor_desc_t desc;
+            std::memset(&desc, 0, sizeof desc);
+            desc.struct_size = sizeof desc;
+            desc.struct_version = EF_TENSOR_DESC_VERSION;
+            desc.dtype = EF_DTYPE_FLOAT32;
+            desc.rank = 4;
+            desc.shape[0] = 1;
+            desc.shape[1] = 3;
+            desc.shape[2] = (int64_t)kSide;
+            desc.shape[3] = (int64_t)kSide;
+            desc.data = tensor.data();
+            desc.data_size = tensor.size() * sizeof(float);
+            ef_buf_t *buffer = nullptr;
+            if (ef_predictor_predict(_predictor, &desc, &buffer) != EF_OK || buffer == nullptr) return;
+            const void *view = nullptr;
+            size_t size = 0;
+            if (ef_buf_data(buffer, &view, &size) == EF_OK && size >= kOutputFloats * sizeof(float)) {
+                const float *values = (const float *)view;
+                outputCopy.assign(values, values + kOutputFloats);
+            }
+            ef_buf_release(buffer);
+        }
+        if (outputCopy.empty()) return;
+
+        // 5. Light temporal smoothing of the landmark coordinates.
+        if (_previousPoints.size() == kLandmarks * 3) {
+            for (size_t i = 0; i < kLandmarks * 3; ++i) {
+                outputCopy[i] = _previousPoints[i] * 0.4f + outputCopy[i] * 0.6f;
+            }
+        }
+        _previousPoints.assign(outputCopy.begin(), outputCopy.begin() + kLandmarks * 3);
+
+        const float presence = outputCopy[kLandmarks * 3];
+        const NSTimeInterval now = CACurrentMediaTime();
+        if (_lastFrameTime > 0.0) {
+            const double instant = 1.0 / std::max(now - _lastFrameTime, 1e-4);
+            _smoothedFps = _smoothedFps <= 0.0 ? instant : _smoothedFps * 0.85 + instant * 0.15;
+        }
+        _lastFrameTime = now;
+        _frameCounter += 1;
+
+        const NSUInteger frame = _frameCounter;
+        const double fps = _smoothedFps;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self drawMesh:outputCopy presence:presence fps:fps faceDetected:faceDetected frame:frame
+                     width:(size_t)imageWidth height:(size_t)imageHeight cropX:cropX cropY:cropY side:side];
+        });
+    }
+}
+
+- (void)drawMesh:(const std::vector<float> &)output
+        presence:(float)presence
+             fps:(double)fps
+    faceDetected:(BOOL)faceDetected
+           frame:(NSUInteger)frame
+           width:(size_t)width
+          height:(size_t)height
+           cropX:(double)cropX
+           cropY:(double)cropY
+            side:(double)side {
+    const CGSize bounds = self.bounds.size;
+    if (bounds.width <= 1.0 || bounds.height <= 1.0) return;
+    const CGFloat scale = MAX(bounds.width / (CGFloat)width, bounds.height / (CGFloat)height);
+    const CGFloat offsetX = (bounds.width - (CGFloat)width * scale) / 2.0;
+    const CGFloat offsetY = (bounds.height - (CGFloat)height * scale) / 2.0;
+
+    auto mapPoint = [&](size_t index) -> CGPoint {
+        const float lx = output[index * 3];
+        const float ly = output[index * 3 + 1];
+        const double imageX = cropX + ((double)lx / (double)kSide) * side;
+        const double imageY = cropY + ((double)ly / (double)kSide) * side;
+        const CGFloat x = offsetX + (CGFloat)imageX * scale;
+        const CGFloat y = offsetY + (CGFloat)imageY * scale;
+        // The CoreImage pipeline already mirrors the frame like the front preview.
+        return CGPointMake(x, y);
+    };
+
+    CGMutablePathRef linePath = CGPathCreateMutable();
+    for (size_t contour = 0; contour < sizeof(kContours) / sizeof(kContours[0]); ++contour) {
+        const Contour &definition = kContours[contour];
+        CGPoint first = CGPointZero;
+        for (size_t i = 0; i < definition.count; ++i) {
+            const CGPoint point = mapPoint((size_t)definition.indices[i]);
+            if (i == 0) {
+                first = point;
+                CGPathMoveToPoint(linePath, NULL, point.x, point.y);
+            } else {
+                CGPathAddLineToPoint(linePath, NULL, point.x, point.y);
+            }
+        }
+        if (definition.closed) {
+            CGPathAddLineToPoint(linePath, NULL, first.x, first.y);
+            CGPathCloseSubpath(linePath);
+        }
+    }
+    CGMutablePathRef dotPath = CGPathCreateMutable();
+    for (size_t index = 0; index < kLandmarks; index += 2) {
+        const CGPoint point = mapPoint(index);
+        CGPathAddEllipseInRect(dotPath, NULL, CGRectMake(point.x - 1.1, point.y - 1.1, 2.2, 2.2));
+    }
+
+    _lineLayer.path = linePath;
+    _dotLayer.path = dotPath;
+    CGPathRelease(linePath);
+    CGPathRelease(dotPath);
+
+    const UIColor *color = presence >= 0.5f
+        ? [UIColor colorWithRed:0.21 green:0.82 blue:0.50 alpha:1.0]
+        : [UIColor colorWithRed:0.94 green:0.55 blue:0.24 alpha:1.0];
+    _lineLayer.strokeColor = color.CGColor;
+    _dotLayer.fillColor = color.CGColor;
+
+    if (frame % 5 == 0) {
+        _hudLabel.text = [NSString stringWithFormat:@"native live · %.1f fps · mesh %.3f · %@ · crop %.0fpx",
+                                                    fps, presence, faceDetected ? @"Vision face" : @"no face",
+                                                    side];
+    }
+}
+
+@end
+
+@interface EdgeFlowCameraViewManager : RCTViewManager
+@end
+
+@implementation EdgeFlowCameraViewManager
+
+RCT_EXPORT_MODULE(EdgeFlowCameraView)
+
+- (UIView *)view {
+    return [[EdgeFlowCameraView alloc] init];
+}
+
++ (BOOL)requiresMainQueueSetup {
+    return YES;
+}
+
+@end

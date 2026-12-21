@@ -22,7 +22,7 @@ Frozen at W8-A01; reviewed in `docs/m0/final-report.md` (W8-A05). Status vocabul
 | G15 | Physical Android device feasibility (M0/P0 requires ≥1 supported device) | no physical Android device attached; emulator logs exist but are not a device claim | physical Android | owner | **Unverified** |
 | G16 | Physical iOS device feasibility (M0/P0 requires ≥1 supported device) | iPhone 18 Pro (iPhone19,2) iOS 27.0.1, 2026-12-21, `com.harsimranjit.edgeflowfacemesh` Debug dev build; run log + device screenshot in `docs/evidence/w8/ios-device-rn-facemesh.*` | physical iPhone | owner | **Pass** |
 | G17 | React Native / Expo development build E2E | iOS dev build produced (`expo prebuild` + plugins, `EdgeFlowModule.mm`, `facemesh.pte` bundled) and run on physical iPhone; Android native module not implemented | RN dev build | mobile | **Pass** (iOS device) / **Unverified** (Android) |
-| G18 | Mobile cold/warm/load metrics and backend observation | no device runs, backend not observable in standalone core | mobile | adapter | **Unverified** |
+| G18 | Mobile cold/warm/load metrics and backend observation | iPhone 18 Pro `EdgeFlowCameraView` native loop 20.7 fps (~48 ms/frame: capture + Vision + 192×192 crop + EdgeFlow predict + overlay); JS facade loop 499 ms/frame; cold load / backend still unknown | mobile | adapter | **Partial** |
 
 ## Mandatory vs supporting
 
