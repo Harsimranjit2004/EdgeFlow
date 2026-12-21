@@ -40,6 +40,10 @@ ExecuTorch iOS runtime and kernels.
 5. **Model staging** — `facemesh.pte` is bundled as an app resource; `createEngine` resolves a
    relative `storageRoot` to `Documents/<storageRoot>`, copies the bundled model there once and
    resolves relative model names against it.
+6. **Camera input** — `expo-camera` (`CameraView`, front) captures a JPEG; the module method
+   `preprocessImage` centre-crops it to a 192×192 square, converts to channels-first RGB float32 in
+   `[0,1]` and returns base64 so the app can call `predictor.predict(...)` through the facade. No
+   face detector is in front of the mesh yet, so the face must be centred and fill the preview.
 
 ## Consequences
 

@@ -68,7 +68,11 @@ How the pieces fit (ADR-0016):
 * **Expo Go cannot run this app** — custom native modules require a development build.
 * `bindings/ios` and `bindings/android` still ship the standalone core; only this example links the
   ExecuTorch runtime.
-* Input is a deterministic mid-gray crop (not a camera frame); camera capture is the next step.
+* Camera capture works on iOS (`expo-camera` front `CameraView` -> `takePictureAsync` base64 ->
+  native `preprocessImage` centre-crop 192x192 RGB -> facade `predictor.predict`). Verified on the
+  iPhone 18 Pro: `Done — face detected`, presence `0.9998` on a real face (screenshot in
+  `docs/evidence/w8/ios-device-camera-facemesh.png`). No face detector is in front of the mesh, so
+  the face must be centred and filling the preview; landmarks are not drawn as an overlay yet.
 
 ## Host proof of the same model
 

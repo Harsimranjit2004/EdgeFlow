@@ -64,6 +64,25 @@ function mapError(error) {
   return error;
 }
 
+/**
+ * Preprocesses a camera JPEG (base64) into the model's input tensor:
+ * centre-cropped square resized to 192x192, channels-first RGB float32 in [0,1].
+ * Returned as base64 so the caller can pass the Float32Array to the facade's
+ * `predictor.predict(...)` without a native handle crossing layers.
+ */
+export async function preprocessImageBase64(jpegBase64) {
+  const native = NativeModules.EdgeFlow;
+  if (!native || typeof native.preprocessImage !== "function") {
+    throw { code: 5, message: "EdgeFlow image preprocessing is unavailable" };
+  }
+  try {
+    const encoded = await native.preprocessImage(jpegBase64);
+    return base64ToFloat32(encoded);
+  } catch (error) {
+    throw mapError(error);
+  }
+}
+
 export function createEdgeFlowNativeModule() {
   const native = NativeModules.EdgeFlow;
   if (!native || typeof native !== "object") return null;

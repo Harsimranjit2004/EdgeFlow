@@ -63,12 +63,27 @@ shows landmark #1 plus the face-presence probability. See its README for the
 development-build steps and current limitations (native module glue and mobile
 ExecuTorch runtime are not yet in the mobile packages).
 
+## iPhone (physical device) run
+
+The example app `examples/facemesh-rn-app/` ran the same `facemesh.pte` on a physical **iPhone 18 Pro
+(iOS 27.0.1)** on 2026-12-21 through `@edgeflow/react-native` → `EdgeFlowModule.mm` (15 promise
+methods over the C ABI) → `libedgeflow_runtime.a` (EdgeFlow core + ExecuTorch adapter + builtin
+resolver) → prebuilt ExecuTorch 1.5.0 iOS runtime + `kernels_optimized`:
+
+* blank mid-gray crop: `Status: Done`, 468 landmarks (1405 float32 values), presence `0.0000`;
+* live front-camera frame (`expo-camera`, centre-cropped 192×192 RGB in native `preprocessImage`):
+  **`Done — face detected`**, landmark #1 `x=81.48 y=112.90 z=-16.92`, **presence `0.9998`**.
+
+Evidence: `docs/evidence/w8/ios-device-rn-facemesh.log`, `ios-device-rn-facemesh.png`,
+`ios-device-camera-facemesh.png`; decisions in `docs/decisions/ADR-0016-ios-native-module.md`.
+
 ## Limits
 
 * The wrapper flattens the two upstream outputs into one tensor because ABI v1 is
   single-input/single-output; consumers map `output[0..1403]` to `(468, 3)` and
   `output[1404]` to presence.
-* Host-only execution today; mobile packages embed the standalone core and return
-  `NOT_FOUND` for model creation until the ExecuTorch mobile runtime is linked.
+* `bindings/ios` and `bindings/android` still embed the standalone core (`NOT_FOUND` for model
+  creation); the iOS run above uses the example app's separate runtime archive + ExecuTorch 1.5.0
+  prebuilt slices. Android real-model E2E is not implemented yet.
 * Landmark semantics (which index is nose/lip/etc.) follow MediaPipe's canonical
   face mesh index lists — no extra mapping is shipped here.

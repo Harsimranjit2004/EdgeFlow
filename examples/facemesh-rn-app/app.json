@@ -14,7 +14,13 @@
     },
     "plugins": [
       "./plugins/withSceneLifecycle",
-      "./plugins/withEdgeFlowNative"
+      "./plugins/withEdgeFlowNative",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow EdgeFlow FaceMesh to use the camera to capture a face image for 468-landmark detection."
+        }
+      ]
     ]
   }
 }

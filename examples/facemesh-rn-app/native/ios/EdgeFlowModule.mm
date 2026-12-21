@@ -5,12 +5,14 @@
 // cross the bridge as base64 because the legacy bridge has no typed-array type.
 #import <Foundation/Foundation.h>
 #import <React/RCTBridgeModule.h>
+#import <UIKit/UIKit.h>
 
 #include <edgeflow/edgeflow.h>
 #include "adapter/executorch/register_builtin.h"
 
 #include <cstring>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -269,6 +271,65 @@ RCT_EXPORT_METHOD(predict:(double)predictorHandle
     return;
   }
   resolve(encoded);
+}
+
+RCT_EXPORT_METHOD(preprocessImage:(NSString *)imageBase64
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  @try {
+    NSData *data = [[NSData alloc] initWithBase64EncodedString:imageBase64 options:0];
+    UIImage *image = data != nil ? [UIImage imageWithData:data] : nil;
+    if (image == nil) {
+      reject(@"1", @"invalid image data", nil);
+      return;
+    }
+    const NSUInteger side = 192;
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
+    format.scale = 1.0;
+    format.opaque = YES;
+    UIGraphicsImageRenderer *renderer =
+        [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side) format:format];
+    UIImage *crop = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+      (void)context;
+      const CGSize size = image.size;
+      const CGFloat edge = MIN(size.width, size.height);
+      const CGFloat scale = (CGFloat)side / edge;
+      const CGFloat offsetX = (size.width - edge) / 2.0;
+      const CGFloat offsetY = (size.height - edge) / 2.0;
+      [image drawInRect:CGRectMake(-offsetX * scale, -offsetY * scale, size.width * scale, size.height * scale)];
+    }];
+    CGImageRef cgImage = crop.CGImage;
+    if (cgImage == NULL) {
+      reject(@"11", @"image resize failed", nil);
+      return;
+    }
+    std::vector<uint8_t> rgba(side * side * 4, 0);
+    CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
+    CGContextRef bitmap = CGBitmapContextCreate(rgba.data(), side, side, 8, side * 4, colorSpace,
+                                                kCGImageAlphaNoneSkipLast | kCGBitmapByteOrder32Big);
+    CGColorSpaceRelease(colorSpace);
+    if (bitmap == NULL) {
+      reject(@"11", @"bitmap context creation failed", nil);
+      return;
+    }
+    CGContextTranslateCTM(bitmap, 0, side);
+    CGContextScaleCTM(bitmap, 1, -1);
+    CGContextDrawImage(bitmap, CGRectMake(0, 0, side, side), cgImage);
+    CGContextRelease(bitmap);
+
+    // Channels-first [1, 3, 192, 192] RGB float32 in [0, 1] — the model contract.
+    const size_t plane = (size_t)side * side;
+    std::vector<float> tensor(plane * 3);
+    for (size_t index = 0; index < plane; ++index) {
+      tensor[index] = rgba[index * 4] / 255.0f;
+      tensor[plane + index] = rgba[index * 4 + 1] / 255.0f;
+      tensor[plane * 2 + index] = rgba[index * 4 + 2] / 255.0f;
+    }
+    NSData *output = [NSData dataWithBytes:tensor.data() length:tensor.size() * sizeof(float)];
+    resolve([output base64EncodedStringWithOptions:0]);
+  } @catch (NSException *exception) {
+    reject(@"11", exception.reason ?: @"exception", nil);
+  }
 }
 
 RCT_EXPORT_METHOD(submit:(double)predictorHandle

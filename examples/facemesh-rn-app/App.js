@@ -1,14 +1,15 @@
 // EdgeFlow FaceMesh example app.
 //
-// Tiny React Native / Expo screen that runs the real pretrained MediaPipe Face
-// Mesh model (468 3D landmarks) through the `@edgeflow/react-native` facade.
-// It is deliberately minimal: one button, one status line, one result block.
-// All runtime policy lives in the EdgeFlow core; the app only supplies an
-// input crop and displays the copied Float32Array result.
-import React, { useCallback, useEffect, useState } from "react";
+// Tiny React Native / Expo screen that captures a camera frame and runs the
+// real pretrained MediaPipe Face Mesh (468 3D landmarks) through the
+// `@edgeflow/react-native` facade on device.
+// All runtime policy lives in the EdgeFlow core; the app only supplies the
+// centre-cropped 192x192 RGB input and displays the copied Float32Array result.
+import React, { useRef, useState } from "react";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { createEdgeFlow } from "@edgeflow/react-native";
-import { createEdgeFlowNativeModule } from "./edgeflowNative";
+import { createEdgeFlowNativeModule, preprocessImageBase64 } from "./edgeflowNative";
 
 // Face mesh contract (see docs/examples/face-mesh.md):
 //   input  [1, 3, 192, 192] float32, RGB in [0, 1]
@@ -17,21 +18,20 @@ const INPUT_ELEMENTS = 1 * 3 * 192 * 192;
 const LANDMARK_COUNT = 468;
 const MODEL_NAME = "facemesh.pte"; // staged into assets/models by scripts/prepare-model.sh
 
-// Deterministic mid-gray crop so repeated runs compare on device.
-function makeInputImage() {
-  const input = new Float32Array(INPUT_ELEMENTS);
-  input.fill(0.5);
-  return input;
-}
-
 export default function App() {
+  const cameraRef = useRef(null);
+  const [permission, requestPermission] = useCameraPermissions();
   const [status, setStatus] = useState("Idle");
   const [detail, setDetail] = useState(
-    "Runs the pretrained MediaPipe Face Mesh (468 landmarks) through EdgeFlow.",
+    "Point the front camera at a face (centred, filling the preview), then capture.",
   );
   const [busy, setBusy] = useState(false);
 
-  const runFaceMesh = useCallback(async () => {
+  async function captureAndRunFaceMesh() {
+    if (!cameraRef.current) {
+      setStatus("Camera not ready");
+      return;
+    }
     setBusy(true);
     setDetail("");
     let engine = null;
@@ -43,6 +43,19 @@ export default function App() {
         setDetail(edgeflow.loadError ?? "EdgeFlow native module is missing");
         return;
       }
+
+      setStatus("Capturing frame...");
+      const photo = await cameraRef.current.takePictureAsync({
+        base64: true,
+        quality: 0.55,
+        skipProcessing: false,
+      });
+      if (!photo || !photo.base64) {
+        throw new Error("camera returned no image data");
+      }
+
+      setStatus("Preprocessing 192x192 crop...");
+      const input = await preprocessImageBase64(photo.base64);
 
       setStatus("Creating engine...");
       engine = await edgeflow.createEngine({ maxSessions: 2, storageRoot: "models" });
@@ -61,10 +74,10 @@ export default function App() {
       }
 
       setStatus("Running face mesh...");
-      const output = await predictor.predict(makeInputImage());
+      const output = await predictor.predict(input);
       const base = 1 * 3; // landmark #1 (x, y, z)
       const presence = output[LANDMARK_COUNT * 3];
-      setStatus("Done");
+      setStatus(presence >= 0.5 ? "Done — face detected" : "Done — no face detected");
       setDetail(
         [
           `${LANDMARK_COUNT} landmarks (${output.length} float32 values)`,
@@ -75,8 +88,14 @@ export default function App() {
     } catch (error) {
       setStatus("Error");
       const name = error && error.statusName ? error.statusName : "failure";
-      const message = error && error.message ? error.message : String(error);
-      setDetail(`${name}: ${message}`);
+      const statusCode = error && typeof error.status === "number" ? `[${error.status}] ` : "";
+      const message =
+        error && error.message
+          ? error.message
+          : error && error.code
+            ? `code ${error.code}`
+            : String(error);
+      setDetail(`${statusCode}${name}: ${message}`);
     } finally {
       if (predictor) {
         await predictor.close().catch(() => {});
@@ -86,12 +105,9 @@ export default function App() {
       }
       setBusy(false);
     }
-  }, []);
+  }
 
-  // Run once on launch so the device screen shows the model result without a tap.
-  useEffect(() => {
-    runFaceMesh();
-  }, [runFaceMesh]);
+  const cameraGranted = permission?.granted === true;
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -101,13 +117,32 @@ export default function App() {
           Pretrained MediaPipe Face Mesh · 468 landmarks · ExecuTorch .pte
         </Text>
 
+        {cameraGranted ? (
+          <View style={styles.cameraBox}>
+            <CameraView ref={cameraRef} style={styles.camera} facing="front" />
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={requestPermission}
+            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.buttonText}>Allow camera access</Text>
+          </Pressable>
+        )}
+
         <Pressable
           accessibilityRole="button"
-          disabled={busy}
-          onPress={runFaceMesh}
-          style={({ pressed }) => [styles.button, (pressed || busy) && styles.buttonPressed]}
+          disabled={busy || !cameraGranted}
+          onPress={captureAndRunFaceMesh}
+          style={({ pressed }) => [
+            styles.button,
+            (pressed || busy || !cameraGranted) && styles.buttonPressed,
+          ]}
         >
-          <Text style={styles.buttonText}>{busy ? "Running..." : "Run face mesh"}</Text>
+          <Text style={styles.buttonText}>
+            {busy ? "Running..." : "Capture & run face mesh"}
+          </Text>
         </Pressable>
 
         <Text style={styles.status}>Status: {status}</Text>
@@ -116,8 +151,10 @@ export default function App() {
         </View>
 
         <Text style={styles.hint}>
-          Model: assets/models/{MODEL_NAME}. Requires a custom Expo development build with the
-          EdgeFlow native module and the ExecuTorch mobile runtime; Expo Go cannot load it.
+          Captured frame is centre-cropped to 192×192 RGB and run on-device: @edgeflow/react-native →
+          EdgeFlow native module → EdgeFlow C ABI → ExecuTorch 1.5.0 iOS runtime. Keep the face
+          centred and filling the preview (no face detector sits in front of the mesh yet). Model:
+          assets/models/{MODEL_NAME}.
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -126,9 +163,18 @@ export default function App() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#0f1419" },
-  container: { padding: 24, gap: 16 },
+  container: { padding: 24, gap: 14 },
   title: { color: "#f2f5f7", fontSize: 26, fontWeight: "700" },
   subtitle: { color: "#9fb3c8", fontSize: 14 },
+  cameraBox: {
+    borderRadius: 14,
+    height: 300,
+    overflow: "hidden",
+    backgroundColor: "#161b22",
+    borderColor: "#2d333b",
+    borderWidth: 1,
+  },
+  camera: { flex: 1 },
   button: {
     backgroundColor: "#2f81f7",
     borderRadius: 10,

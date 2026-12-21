@@ -6,3 +6,13 @@ model: facemesh.pte 2,470,068 B (MediaPipe Face Mesh 468 landmarks, wrapped [1,1
 input: deterministic mid-gray [1,3,192,192] float32 (0.5)
 result: Status Done; 468 landmarks (1405 float32 values); landmark #1 x=97.37 y=100.44 z=-25.58; face presence probability = 0.0000 (blank gray input is not a face)
 screenshot: docs/evidence/w8/ios-device-rn-facemesh.png
+
+--- camera run (same build, expo-camera 17.0.10, front CameraView) ---
+added: native preprocessImage (base64 JPEG -> centre-crop square 192x192 RGBA -> channels-first RGB float32 [0,1]) + App.js camera screen (expo-camera permission, CameraView front, takePictureAsync base64)
+permission: iOS camera prompt granted on device; NSCameraUsageDescription present in Info.plist
+result (real face in preview, user tapped "Capture & run face mesh"):
+  Status: Done — face detected
+  468 landmarks (1405 float32 values)
+  landmark #1  x=81.48  y=112.90  z=-16.92
+  face presence probability = 0.9998
+screenshot: docs/evidence/w8/ios-device-camera-facemesh.png

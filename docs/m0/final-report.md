@@ -36,7 +36,7 @@ attached to this environment. Everything achievable without device hardware is g
 | G11 | iOS simulator bridge lifecycle | `Probe.app` on iPhone 18 Pro simulator iOS 27.3: 10/10 PASS (`SIMULATOR PROBE OK`) | **Pass** |
 | G12 | W7 shared contract cases | `MobileConformanceContractTest` 16 cases × 3 suites; Kotlin 16/16, Swift 20/20, TS 16/16 | **Pass** |
 | G13 | Android real-model E2E through bindings | mobile package embeds standalone core (no ExecuTorch) → `NOT_FOUND` by design | **Unverified** |
-| G14 | iOS real-model E2E through bindings | RN example on iPhone 18 Pro iOS 27.0.1: real MediaPipe Face Mesh via `@edgeflow/react-native` + `EdgeFlowModule.mm` + ExecuTorch 1.5.0 iOS runtime; 1405 floats, `docs/evidence/w8/ios-device-rn-facemesh.*` | **Pass** (synthetic crop) |
+| G14 | iOS real-model E2E through bindings | RN example on iPhone 18 Pro iOS 27.0.1: real MediaPipe Face Mesh via `@edgeflow/react-native` + `EdgeFlowModule.mm` + ExecuTorch 1.5.0 iOS runtime; live camera frame → 1405 floats, presence 0.9998 (`Done — face detected`); `docs/evidence/w8/ios-device-*` | **Pass** (synthetic crop) |
 | G15 | Physical Android device feasibility (mandatory) | no Android device attached | **Unverified** |
 | G16 | Physical iOS device feasibility (mandatory) | iPhone 18 Pro (iPhone19,2) iOS 27.0.1, 2026-12-21; log + screenshot in `docs/evidence/w8/ios-device-rn-facemesh.*` | **Pass** |
 | G17 | React Native / Expo development build E2E | iOS dev build with `EdgeFlowModule.mm` ran on physical iPhone; Android native module not implemented | **Pass** (iOS) / **Unverified** (Android) |
