@@ -96,6 +96,16 @@ A unit-only configure without ExecuTorch/PyTorch is available with `-DEDGEFLOW_S
 matrix on a self-hosted runner that carries the local ExecuTorch archives, `.venv` and model fixtures.
 Host CI proves host behaviour only; prebuilt ExecuTorch archives are not instrumented.
 
+## Example: face mesh on iPhone
+
+A complete example lives in [`examples/facemesh-rn-app/`](examples/facemesh-rn-app/README.md)
+(write-up: [`docs/examples/face-mesh.md`](docs/examples/face-mesh.md)): the real pretrained MediaPipe
+Face Mesh (468 landmarks, Apache-2.0) exported to ExecuTorch via
+`scripts/export_facemesh.py`, gated on host through the public C ABI
+(`EdgeFlowFaceMeshE2eTest`, max abs error 1.6e-4), and run on a physical iPhone 18 Pro (iOS 27.0.1)
+both through the `@edgeflow/react-native` facade and as a native live camera view at ~21 fps with
+presence 1.000 (`docs/evidence/w8/ios-device-native-live-filter.png`).
+
 ## Expected behavior and limitations
 
 Successful inference writes ten Float32 values (40 bytes) to the requested output path. The runner validates the TinyCNN-specific input/output contract and currently reports a deprecated `Method::get_input()` API warning in some ExecuTorch versions; the call is used to verify memory-planned input copying. Model/operator coverage, binary endianness assumptions, memory estimates, and benchmark environment data are specific to this checkout. No public C ABI, asynchronous scheduler, compatibility resolver, or general model-admission layer is provided yet.
