@@ -65,10 +65,11 @@ function mapError(error) {
 }
 
 /**
- * Preprocesses a camera JPEG (base64) into the model's input tensor:
- * centre-cropped square resized to 192x192, channels-first RGB float32 in [0,1].
- * Returned as base64 so the caller can pass the Float32Array to the facade's
- * `predictor.predict(...)` without a native handle crossing layers.
+ * Preprocesses a camera JPEG (base64) into the model's input tensor plus crop
+ * metadata. iOS Vision detects the largest face and crops a square with ~25 %
+ * margin around it (centre crop fallback when no face); the crop is resized to
+ * 192x192 channels-first RGB float32 in [0,1]. `meta` maps crop pixels to
+ * oriented image pixels so landmarks can be drawn over the camera preview.
  */
 export async function preprocessImageBase64(jpegBase64) {
   const native = NativeModules.EdgeFlow;
@@ -76,8 +77,18 @@ export async function preprocessImageBase64(jpegBase64) {
     throw { code: 5, message: "EdgeFlow image preprocessing is unavailable" };
   }
   try {
-    const encoded = await native.preprocessImage(jpegBase64);
-    return base64ToFloat32(encoded);
+    const payload = await native.preprocessImage(jpegBase64);
+    return {
+      input: base64ToFloat32(payload.input),
+      meta: {
+        faceDetected: payload.faceDetected === true,
+        cropX: payload.cropX,
+        cropY: payload.cropY,
+        side: payload.side,
+        imageWidth: payload.imageWidth,
+        imageHeight: payload.imageHeight,
+      },
+    };
   } catch (error) {
     throw mapError(error);
   }

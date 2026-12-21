@@ -41,9 +41,19 @@ ExecuTorch iOS runtime and kernels.
    relative `storageRoot` to `Documents/<storageRoot>`, copies the bundled model there once and
    resolves relative model names against it.
 6. **Camera input** — `expo-camera` (`CameraView`, front) captures a JPEG; the module method
-   `preprocessImage` centre-crops it to a 192×192 square, converts to channels-first RGB float32 in
-   `[0,1]` and returns base64 so the app can call `predictor.predict(...)` through the facade. No
-   face detector is in front of the mesh yet, so the face must be centred and fill the preview.
+   `preprocessImage` runs Apple Vision (`VNDetectFaceRectanglesRequest`) on the orientation-normalized
+   image, picks the largest face, crops a square 1.5× its max side centred on the face
+   (≈25 % margin per side), falls back to the centre square when no face is
+   found, resizes to 192×192, converts to channels-first RGB float32 in `[0,1]` and returns the tensor
+   plus the crop rect (pixels) and image size. The app maps landmarks from crop → image → aspect-fill
+   preview (mirrored for the front camera) and draws MediaPipe contours (face oval, eyes, brows, lips,
+   nose) plus landmark dots with `react-native-svg`.
+7. **Live loop** — the app loops `takePictureAsync` (quality 0.25) sequentially with an 80 ms gap,
+   keeping one engine/predictor open; ~2 fps on the iPhone 18 Pro (frame capture + Vision + mesh
+   inference ≈ 500 ms). Auto-starts after `onCameraReady`; Start/Stop button toggles the loop.
+8. **Pods deployment target** — `plugins/withIosDeploymentTarget.js` pins every Pod target to iOS
+   17.0 (react-native-svg declares 12.4, below Xcode 27's 15.0 minimum; ExecuTorch slices are 17.0).
+   Linker flags are appended without de-duplication so `-framework X` pairs stay aligned.
 
 ## Consequences
 

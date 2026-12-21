@@ -16,3 +16,9 @@ result (real face in preview, user tapped "Capture & run face mesh"):
   landmark #1  x=81.48  y=112.90  z=-16.92
   face presence probability = 0.9998
 screenshot: docs/evidence/w8/ios-device-camera-facemesh.png
+
+--- live filter run (Vision face crop + SVG mesh overlay, react-native-svg 15.12.1) ---
+App.js: continuous loop (takePictureAsync quality 0.25 + 80 ms gap) -> preprocessImageBase64 (iOS Vision VNDetectFaceRectanglesRequest: largest face bbox, square crop = 1.5x max(w,h) centred, 25% margin; centre-crop fallback when no face) -> EdgeFlow facade predict -> landmarks mapped from crop rect to oriented image to aspect-fill preview (mirrored for front camera) -> SVG contours (face oval, eyes, brows, lips, nose) + every 2nd landmark dot; auto-starts after CameraView onCameraReady.
+device run 2026-12-21 09:31 (camera pointed at ceiling, no face): Status "Vision: no face · mesh 0.001 · frame 33 · 499 ms"; detail "No face box (centre fallback) · crop 916 px; 468 landmarks (1405 float32 values); face presence probability = 0.0006"; mesh overlay visible and stable. ~2 fps (JPEG capture + Vision + inference per frame).
+fixed: RNSVGPathParser "UnexpectedData: Z" (closed contours now close with explicit L back to first point); Pods deployment target raised to iOS 17.0 via plugins/withIosDeploymentTarget.js; OTHER_LDFLAGS appended without de-duplication so -framework pairs stay aligned.
+screenshot: docs/evidence/w8/ios-device-mesh-overlay.png

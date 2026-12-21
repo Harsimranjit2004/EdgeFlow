@@ -6,6 +6,7 @@
 #import <Foundation/Foundation.h>
 #import <React/RCTBridgeModule.h>
 #import <UIKit/UIKit.h>
+#import <Vision/Vision.h>
 
 #include <edgeflow/edgeflow.h>
 #include "adapter/executorch/register_builtin.h"
@@ -279,27 +280,101 @@ RCT_EXPORT_METHOD(preprocessImage:(NSString *)imageBase64
   @try {
     NSData *data = [[NSData alloc] initWithBase64EncodedString:imageBase64 options:0];
     UIImage *image = data != nil ? [UIImage imageWithData:data] : nil;
-    if (image == nil) {
+    CGImageRef cgImage = image != nil ? image.CGImage : NULL;
+    if (image == nil || cgImage == NULL) {
       reject(@"1", @"invalid image data", nil);
       return;
     }
-    const NSUInteger side = 192;
-    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
-    format.scale = 1.0;
-    format.opaque = YES;
-    UIGraphicsImageRenderer *renderer =
-        [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side) format:format];
-    UIImage *crop = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+
+    const UIImageOrientation orientation = image.imageOrientation;
+    const BOOL swapped = (orientation == UIImageOrientationLeft || orientation == UIImageOrientationRight ||
+                          orientation == UIImageOrientationLeftMirrored ||
+                          orientation == UIImageOrientationRightMirrored);
+    const CGFloat imageWidth = (CGFloat)(swapped ? CGImageGetHeight(cgImage) : CGImageGetWidth(cgImage));
+    const CGFloat imageHeight = (CGFloat)(swapped ? CGImageGetWidth(cgImage) : CGImageGetHeight(cgImage));
+
+    CGImagePropertyOrientation cgOrientation = kCGImagePropertyOrientationUp;
+    switch (orientation) {
+      case UIImageOrientationDown: cgOrientation = kCGImagePropertyOrientationDown; break;
+      case UIImageOrientationLeft: cgOrientation = kCGImagePropertyOrientationLeft; break;
+      case UIImageOrientationRight: cgOrientation = kCGImagePropertyOrientationRight; break;
+      case UIImageOrientationUpMirrored: cgOrientation = kCGImagePropertyOrientationUpMirrored; break;
+      case UIImageOrientationDownMirrored: cgOrientation = kCGImagePropertyOrientationDownMirrored; break;
+      case UIImageOrientationLeftMirrored: cgOrientation = kCGImagePropertyOrientationLeftMirrored; break;
+      case UIImageOrientationRightMirrored: cgOrientation = kCGImagePropertyOrientationRightMirrored; break;
+      default: break;
+    }
+
+    // Face detection with Apple Vision gives a real face crop to the mesh.
+    BOOL faceDetected = NO;
+    CGRect face = CGRectZero;
+    @try {
+      VNImageRequestHandler *handler =
+          [[VNImageRequestHandler alloc] initWithCGImage:cgImage orientation:cgOrientation options:@{}];
+      VNDetectFaceRectanglesRequest *request = [[VNDetectFaceRectanglesRequest alloc] init];
+      NSError *visionError = nil;
+      [handler performRequests:@[request] error:&visionError];
+      double bestArea = 0.0;
+      for (VNFaceObservation *observation in request.results) {
+        const CGRect box = observation.boundingBox;  // normalized, origin bottom-left
+        const double area = box.size.width * box.size.height;
+        if (area > bestArea) {
+          bestArea = area;
+          face = CGRectMake(box.origin.x * imageWidth,
+                            (1.0 - box.origin.y - box.size.height) * imageHeight,
+                            box.size.width * imageWidth,
+                            box.size.height * imageHeight);
+          faceDetected = YES;
+        }
+      }
+    } @catch (NSException *exception) {
+      (void)exception;
+    }
+
+    const CGFloat minSide = MIN(imageWidth, imageHeight);
+    CGFloat sidePx;
+    CGFloat cropX;
+    CGFloat cropY;
+    if (faceDetected) {
+      // Square crop around the detected face with ~25 % margin per side (1.5x box).
+      sidePx = MIN(minSide, MAX(face.size.width, face.size.height) * 1.5);
+      const CGFloat centerX = face.origin.x + face.size.width / 2.0;
+      const CGFloat centerY = face.origin.y + face.size.height / 2.0;
+      cropX = MIN(MAX(centerX - sidePx / 2.0, 0.0), imageWidth - sidePx);
+      cropY = MIN(MAX(centerY - sidePx / 2.0, 0.0), imageHeight - sidePx);
+    } else {
+      sidePx = minSide;
+      cropX = (imageWidth - sidePx) / 2.0;
+      cropY = (imageHeight - sidePx) / 2.0;
+    }
+
+    // 1. Normalize orientation into an upright image of known pixel size.
+    UIGraphicsImageRendererFormat *fullFormat = [UIGraphicsImageRendererFormat defaultFormat];
+    fullFormat.scale = 1.0;
+    fullFormat.opaque = YES;
+    UIGraphicsImageRenderer *fullRenderer =
+        [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(imageWidth, imageHeight) format:fullFormat];
+    UIImage *upright = [fullRenderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
       (void)context;
-      const CGSize size = image.size;
-      const CGFloat edge = MIN(size.width, size.height);
-      const CGFloat scale = (CGFloat)side / edge;
-      const CGFloat offsetX = (size.width - edge) / 2.0;
-      const CGFloat offsetY = (size.height - edge) / 2.0;
-      [image drawInRect:CGRectMake(-offsetX * scale, -offsetY * scale, size.width * scale, size.height * scale)];
+      [image drawInRect:CGRectMake(0, 0, imageWidth, imageHeight)];
     }];
-    CGImageRef cgImage = crop.CGImage;
-    if (cgImage == NULL) {
+
+    // 2. Crop the selected square and resize to the model's 192x192 input.
+    const NSUInteger side = 192;
+    UIGraphicsImageRendererFormat *cropFormat = [UIGraphicsImageRendererFormat defaultFormat];
+    cropFormat.scale = 1.0;
+    cropFormat.opaque = YES;
+    UIGraphicsImageRenderer *cropRenderer =
+        [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side) format:cropFormat];
+    const CGFloat cropScale = (CGFloat)side / sidePx;
+    UIImage *crop = [cropRenderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+      (void)context;
+      [upright drawInRect:CGRectMake(-cropX * cropScale, -cropY * cropScale,
+                                     imageWidth * cropScale, imageHeight * cropScale)];
+    }];
+
+    CGImageRef croppedImage = crop.CGImage;
+    if (croppedImage == NULL) {
       reject(@"11", @"image resize failed", nil);
       return;
     }
@@ -314,7 +389,7 @@ RCT_EXPORT_METHOD(preprocessImage:(NSString *)imageBase64
     }
     CGContextTranslateCTM(bitmap, 0, side);
     CGContextScaleCTM(bitmap, 1, -1);
-    CGContextDrawImage(bitmap, CGRectMake(0, 0, side, side), cgImage);
+    CGContextDrawImage(bitmap, CGRectMake(0, 0, side, side), croppedImage);
     CGContextRelease(bitmap);
 
     // Channels-first [1, 3, 192, 192] RGB float32 in [0, 1] — the model contract.
@@ -326,7 +401,15 @@ RCT_EXPORT_METHOD(preprocessImage:(NSString *)imageBase64
       tensor[plane * 2 + index] = rgba[index * 4 + 2] / 255.0f;
     }
     NSData *output = [NSData dataWithBytes:tensor.data() length:tensor.size() * sizeof(float)];
-    resolve([output base64EncodedStringWithOptions:0]);
+    resolve(@{
+      @"input" : [output base64EncodedStringWithOptions:0],
+      @"faceDetected" : @(faceDetected),
+      @"cropX" : @(cropX),
+      @"cropY" : @(cropY),
+      @"side" : @(sidePx),
+      @"imageWidth" : @(imageWidth),
+      @"imageHeight" : @(imageHeight),
+    });
   } @catch (NSException *exception) {
     reject(@"11", exception.reason ?: @"exception", nil);
   }

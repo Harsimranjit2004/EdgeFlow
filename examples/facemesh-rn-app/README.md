@@ -68,11 +68,14 @@ How the pieces fit (ADR-0016):
 * **Expo Go cannot run this app** — custom native modules require a development build.
 * `bindings/ios` and `bindings/android` still ship the standalone core; only this example links the
   ExecuTorch runtime.
-* Camera capture works on iOS (`expo-camera` front `CameraView` -> `takePictureAsync` base64 ->
-  native `preprocessImage` centre-crop 192x192 RGB -> facade `predictor.predict`). Verified on the
-  iPhone 18 Pro: `Done — face detected`, presence `0.9998` on a real face (screenshot in
-  `docs/evidence/w8/ios-device-camera-facemesh.png`). No face detector is in front of the mesh, so
-  the face must be centred and filling the preview; landmarks are not drawn as an overlay yet.
+* Live filter works on iOS: `expo-camera` front `CameraView` -> sequential `takePictureAsync`
+  loop (~2 fps) -> native `preprocessImage` runs iOS Vision face detection, crops a square 1.5x
+  the face box (centre-crop fallback), resizes to 192x192 RGB -> facade `predictor.predict` ->
+  468 landmarks mapped from the crop rect to the aspect-fill, mirrored preview and drawn with
+  `react-native-svg` (face oval, eyes, brows, lips, nose + landmark dots). Verified on the
+  iPhone 18 Pro: live loop ran 33 frames at ~499 ms/frame, mesh overlay stable; single-capture
+  run on a real face gave `Done — face detected`, presence `0.9998`. Evidence:
+  `docs/evidence/w8/ios-device-mesh-overlay.png`, `ios-device-camera-facemesh.png`.
 
 ## Host proof of the same model
 

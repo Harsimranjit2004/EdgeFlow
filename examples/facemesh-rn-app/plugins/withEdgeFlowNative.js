@@ -35,6 +35,8 @@ const LINKER_FLAGS = [
   `${RUNTIME}/libthreadpool.a`,
   "-framework",
   "Accelerate",
+  "-framework",
+  "Vision",
   "-lc++",
   "-lz",
 ];
@@ -100,11 +102,13 @@ module.exports = function withEdgeFlowNative(config) {
       settings.HEADER_SEARCH_PATHS = Array.from(
         new Set([...existingHeaders, ...HEADER_SEARCH_PATHS.map(quoteEntry)]),
       );
+      settings.IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 
       const existingLd = asList(settings.OTHER_LDFLAGS);
-      settings.OTHER_LDFLAGS = Array.from(
-        new Set([...existingLd, ...LINKER_FLAGS.map(quoteEntry)]),
-      );
+      // No de-duplication here: linker flags are ordered option/value pairs
+      // (-framework X, -force_load Y), so removing "duplicate" tokens rewires
+      // the pairs and clang mistakes a framework name for an input file.
+      settings.OTHER_LDFLAGS = [...existingLd, ...LINKER_FLAGS.map(quoteEntry)];
     }
     return cfg;
   });
