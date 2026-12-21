@@ -16,7 +16,7 @@ Prove that one real model can load, execute and return results through EdgeFlow.
 | [W5](../m0/w5/README.md) | Resource Admission Policy | A01–A06 | `done` |
 | [W6](../m0/w6/README.md) | Reproducible Host CI | A01–A05 | `done` |
 | [W7](../m0/w7/README.md) | Mobile Device Integration | A01–A05 | `done` (physical-device smoke unverified) |
-| [W8](../m0/w8/README.md) | M0 Integration Gate | A01–A05 | `done` — gate executed; **No-Go** pending physical devices |
+| [W8](../m0/w8/README.md) | M0 Integration Gate | A01–A05 | `done` — gate executed; closed **Go with owner scope exception** (ADR-0017; Android device rows deferred to M1) |
 
 W0, W1, W3, W4, W5 and W6 are this repository's teaching split of the native/real-runtime half; W2's
 catalogue is the one supplied by the handoff. All seven are catalogued with per-assignment pages and

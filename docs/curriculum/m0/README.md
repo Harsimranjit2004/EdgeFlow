@@ -15,7 +15,7 @@ W7 and W8 are the repository's proposed teaching split of the same outcome.
 | W5 | [Resource Admission Policy](w5/README.md) — accounting envelope, reservations, admission, eviction recommendations | A01–A06 | `done` |
 | W6 | [Reproducible Host CI](w6/README.md) — fresh configure, fixture verification, gates, sanitizer matrix, pipeline | A01–A05 | `done` |
 | W7 | [Mobile Device Integration](w7/README.md) — Android/iOS/React Native facades over the 21-function C ABI | A01–A05 | `done` (physical-device smoke unverified) |
-| W8 | [M0 Integration Gate](w8/README.md) — evidence freeze, public-path real-model E2E, mobile matrix, failure/resource gate, go/no-go | A01–A05 | `done` — **No-Go** pending physical devices |
+| W8 | [M0 Integration Gate](w8/README.md) — evidence freeze, public-path real-model E2E, mobile matrix, failure/resource gate, go/no-go | A01–A05 | `done` — closed **Go with owner scope exception** (ADR-0017; Android device rows deferred to M1) |
 
 ## Two halves, one milestone
 

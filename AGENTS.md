@@ -15,11 +15,14 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **M0 / W8 complete — integration gate executed; recommendation No-Go for full M0
-pending physical Android/iOS device evidence (see `docs/m0/final-report.md`).** Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0015-m0-integration-gate.md`; W8 report
-and matrices in `docs/m0/`; evidence in `docs/evidence/w8/`. Do not start M1 before the M0 gate is
-accepted (device evidence or an owner-approved scope exception).
+Current position: **M0 / W8 complete — M0 closed with owner-approved scope exception (ADR-0017): Go.**
+Host + emulator/simulator gates pass; iOS real-model E2E and physical-device feasibility pass on an
+iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`); Android
+real-model E2E (G13) and physical Android device feasibility (G15) remain Unverified, waived for M0
+and deferred to M1 — do not claim Android device/real-model support. Contracts live in
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0017-m0-closure-scope-exception.md`;
+W8 report/matrices in `docs/m0/`; evidence in `docs/evidence/w8/`. **M1 may start.** The FaceMesh
+example lives in `examples/facemesh-rn-app/` (`docs/examples/face-mesh.md`).
 
 ## Build and test
 

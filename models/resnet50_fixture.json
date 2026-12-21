@@ -1,0 +1,32 @@
+{
+  "name": "resnet50",
+  "source": {
+    "model": "torchvision resnet50, ResNet50_Weights.IMAGENET1K_V2",
+    "url": "https://download.pytorch.org/models/resnet50-11ad3fa6.pth",
+    "checkpoint_file": "resnet50-11ad3fa6.pth",
+    "checkpoint_sha256": "11ad3fa62ca79e40addfd354a8ec4b7c75143b3038b8d2a807fbc68deab379ca",
+    "torchvision_version": "0.29.2",
+    "license": "BSD-3-Clause (torchvision); ImageNet-pretrained weights from PyTorch"
+  },
+  "parameters": 25557032,
+  "input_shape": [
+    1,
+    3,
+    224,
+    224
+  ],
+  "input_sha256": "273f676b23f922e412bf14b7fa0d4516e713dae4b0634c70a24e0d922cb7757b",
+  "output_shape": [
+    1,
+    1000
+  ],
+  "output_sha256": "84dcc4b963235ae6db2d5d7288cd321c33a43a59b81386b1f9e84c43c0477f03",
+  "dtype": "float32",
+  "byte_order": "little",
+  "method": "forward",
+  "torch_version": "2.14.0",
+  "executorch_version": "1.5.0",
+  "export_seconds": 1.75,
+  "pte_sha256": "f71745224c0f8fa1264a629ba3e6f180ab5f76bce779134dd3b31a41d888700d",
+  "pte_bytes": 102520112
+}

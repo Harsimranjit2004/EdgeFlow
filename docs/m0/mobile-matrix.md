@@ -39,4 +39,5 @@ itself is unchanged.
   headroom.
 * Physical iOS run: Vision face crop + native overlay verified (presence 1.000 live at ~21 fps);
   device backend reported as unknown (CPU portable kernels); memory/thermal not measured. Physical
-  Android (G15) has no device and stays **Unverified**.
+  Android (G15) and Android real-model E2E (G13) have no device and stay **Unverified** — waived for
+  M0 by owner and deferred to M1 (ADR-0017).

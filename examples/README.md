@@ -7,6 +7,7 @@ the internal test harnesses.
 | Example | What it shows | Where |
 |---|---|---|
 | **FaceMesh on iPhone** (real pretrained model) | Real MediaPipe Face Mesh (468 3D landmarks) exported to ExecuTorch `.pte`, run through EdgeFlow: host C11 conformance test, React Native JS facade path, and a native live camera view at ~21 fps on a physical iPhone | [`facemesh-rn-app/`](facemesh-rn-app/README.md) · full write-up: [`docs/examples/face-mesh.md`](../docs/examples/face-mesh.md) |
+| **Large-workload exports** (experimental) | ResNet-50 (98 MB `.pte`) and DeepLabV3-MobileNetV3 (42 MB `.pte`) export scripts + fixture metadata; not yet gated (Debug portable kernels too slow) | [`docs/examples/large-workloads.md`](../docs/examples/large-workloads.md) |
 
 ## FaceMesh example at a glance
 

@@ -1,10 +1,13 @@
 # M0 final report and Go/No-Go (W8-A05)
 
-**Date:** 2026-12-20 · **Gate:** M0/P0 integration gate · **Evidence freeze:** ADR-0015
+**Date:** 2026-12-20, updated 2026-12-21 · **Gate:** M0/P0 integration gate · **Evidence freeze:** ADR-0015
 **Gate matrix:** `docs/m0/gate-matrix.md` · **Host packet:** `docs/evidence/w8/host-e2e-evidence.json`
-**Recommendation:** **No-Go for full M0 completion** — host gates pass; physical Android and iOS
-device feasibility (mandatory per the M0/P0 plan) is **Unverified** because no physical devices are
-attached to this environment. Everything achievable without device hardware is green and listed below.
+**Recommendation (2026-12-21):** **Go — M0 closed with owner-approved scope exception (ADR-0017).**
+Host gates pass; iOS real-model E2E and physical-device feasibility pass on an iPhone 18 Pro
+(iOS 27.0.1, live face mesh 20.7 fps); **Android physical-device feasibility (G15) and Android
+real-model E2E (G13) remain Unverified and are explicitly waived for M0 by the owner and deferred to
+M1** (no Android device attached; standalone-core Android package). No Android device/support claim
+may be made from M0 evidence. Original W8 recommendation was No-Go pending device hardware.
 
 ## 1. Identity of the evaluated system
 
@@ -35,9 +38,9 @@ attached to this environment. Everything achievable without device hardware is g
 | G10 | Android emulator bridge lifecycle | Pixel_7 API 37 3/3 and Pixel_7_2 API 34 3/3 (`connectedDebugAndroidTest`, logs in `docs/evidence/w8/`) | **Pass** |
 | G11 | iOS simulator bridge lifecycle | `Probe.app` on iPhone 18 Pro simulator iOS 27.3: 10/10 PASS (`SIMULATOR PROBE OK`) | **Pass** |
 | G12 | W7 shared contract cases | `MobileConformanceContractTest` 16 cases × 3 suites; Kotlin 16/16, Swift 20/20, TS 16/16 | **Pass** |
-| G13 | Android real-model E2E through bindings | mobile package embeds standalone core (no ExecuTorch) → `NOT_FOUND` by design | **Unverified** |
-| G14 | iOS real-model E2E through bindings | RN example on iPhone 18 Pro iOS 27.0.1: real MediaPipe Face Mesh via `@edgeflow/react-native` + `EdgeFlowModule.mm` + ExecuTorch 1.5.0 iOS runtime; live camera frame → 1405 floats, presence 0.9998 (`Done — face detected`); `docs/evidence/w8/ios-device-*` | **Pass** (synthetic crop) |
-| G15 | Physical Android device feasibility (mandatory) | no Android device attached | **Unverified** |
+| G13 | Android real-model E2E through bindings | mobile package embeds standalone core (no ExecuTorch) → `NOT_FOUND` by design | **Unverified — waived for M0 (ADR-0017), deferred to M1** |
+| G14 | iOS real-model E2E through bindings | RN example on iPhone 18 Pro iOS 27.0.1: real MediaPipe Face Mesh via `@edgeflow/react-native` + `EdgeFlowModule.mm` + ExecuTorch 1.5.0 iOS runtime; camera frame presence 0.9998; native live view **20.7 fps, presence 1.000**, mesh aligned on face; `docs/evidence/w8/ios-device-*` | **Pass** |
+| G15 | Physical Android device feasibility (mandatory) | no Android device attached (`adb devices` empty) | **Unverified — waived for M0 (ADR-0017), deferred to M1** |
 | G16 | Physical iOS device feasibility (mandatory) | iPhone 18 Pro (iPhone19,2) iOS 27.0.1, 2026-12-21; log + screenshot in `docs/evidence/w8/ios-device-rn-facemesh.*` | **Pass** |
 | G17 | React Native / Expo development build E2E | iOS dev build with `EdgeFlowModule.mm` ran on physical iPhone; Android native module not implemented | **Pass** (iOS) / **Unverified** (Android) |
 | G18 | Mobile metrics / backend observation | iPhone 18 Pro native live loop: **20.7 fps** (~48 ms/frame incl. Vision + crop + EdgeFlow predict; JS bridge loop 499 ms/frame); backend still unknown | **Partial** |
@@ -71,21 +74,24 @@ Not comparable across devices/builds; do not read these as a performance baselin
 
 ## 5. Recommendation
 
-**No-Go for full M0 completion** under the current evidence: mandatory gate row G15 (physical Android)
-is **Unverified** (no Android device attached) and Android real-model E2E (G13) is Unverified because the
-Android package ships the standalone core. Update 2026-12-21: G14/G16/G17 now **Pass** after the RN
-example ran the real MediaPipe Face Mesh on a physical iPhone 18 Pro (synthetic mid-gray crop; no
-device metrics, G18 Unverified).
+**Go — M0 closed with owner-approved scope exception (ADR-0017).** Update 2026-12-21: G14/G16/G17
+**Pass** after the RN example ran the real MediaPipe Face Mesh on a physical iPhone 18 Pro (iOS
+27.0.1): camera-capture path presence 0.9998; native live pipeline **20.7 fps**, presence **1.000**,
+mesh aligned on the face (`docs/evidence/w8/ios-device-native-live-filter.png`). G18 is **Partial**
+(20.7 fps measured; backend unknown, no memory/thermal metrics). Mandatory gate row **G15 (physical
+Android)** and **G13 (Android real-model E2E)** stay **Unverified** — the owner waived them for M0
+and deferred them to M1 (ADR-0017); they must be closed by Android device evidence before any
+Android support claim.
 
 **Host and bridge positions:** all host gates (G1–G9, G12) **Pass** with reproducible evidence
 (`ctest` 46/46, conformance 12/12 × 4 lanes, sanitizer core 31/31, evidence packet frozen). Android and
 iOS emulator/simulator bridge gates (G10, G11) **Pass**.
 
-**Path to Go:** (a) run the AAR sample / Swift package on one supported physical Android and one
-supported iOS device and archive logs (closes G15, G16); (b) integrate the ExecuTorch mobile runtime
-and re-run device model load + golden comparison (closes G13, G14, G18); (c) produce the RN/Expo
-development build (closes G17). Alternatively, the owner may approve a written scope exception for
-device-gated rows (owner, rationale, impact per ADR-0015 D11) — not requested implicitly here.
+**Remaining work carried into M1 (ADR-0017 conditions):** (a) attach a supported physical Android
+device, integrate the ExecuTorch mobile runtime into the Android binding/sample and archive device
+model load + golden comparison (closes G13, G15); (b) record device cold/warm/memory/thermal metrics
+and backend observation (completes G18); (c) no Android physical-device or real-model support claim
+until (a) is done. iOS device feasibility is complete for M0 (G14/G16/G17 Pass).
 
 ## 6. Artifacts archive
 
