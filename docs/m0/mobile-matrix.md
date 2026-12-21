@@ -11,8 +11,8 @@ real-model mobile E2E and physical-device feasibility are Unverified (see reason
 | 4 | Android x86_64 emulator | same AAR (x86_64 `.so` packaged) | not run — no x86_64 system image on this arm64 host | ELF verification only (21 `ef_*`, 17 JNI) | **Unverified** |
 | 5 | iOS simulator, iPhone 18 Pro, iOS 27.3 runtime, arm64 | static `CEdgeFlow.xcframework` simulator slice + Swift facade | `Probe.app` via `bindings/ios/run-simulator-probe.sh`: 10 checks (library linked, abi/version, invalid config `INVALID_ARGUMENT` + message, engine create, unknown model `NOT_FOUND`, idempotent close, closed-engine local rejection, 25 repeated cycles) | `docs/evidence/w8/ios-simulator-probe.log` — `SIMULATOR PROBE OK` | **Pass** (bridge) / **Unverified** (real model) |
 | 6 | Physical Android device | AAR or app sample | not run — no device attached | — | **Unverified** (blocked) |
-| 7 | Physical iOS device | Swift package / framework slice | not run — no device attached and no signing identity | — | **Unverified** (blocked) |
-| 8 | React Native / Expo development build | `@edgeflow/react-native` + native module target | host tests 16/16 only; no dev build produced (native module target proposed) | W7-A04 records | **Unverified** (dev build) / **Pass** (host facade) |
+| 7 | Physical iOS device (iPhone 18 Pro, iOS 27.0.1) | RN example app `examples/facemesh-rn-app` (`@edgeflow/react-native` + `EdgeFlowModule.mm` + `libedgeflow_runtime.a` with ExecuTorch adapter/resolver + prebuilt ExecuTorch 1.5.0 iOS runtime + `kernels_optimized`) | real MediaPipe Face Mesh `facemesh.pte` (2,470,068 B) loaded from bundle and invoked via `predict`: status Done, 468 landmarks (1405 floats), landmark #1 x=97.37 y=100.44 z=-25.58, presence 0.0000 on deterministic mid-gray crop | `docs/evidence/w8/ios-device-rn-facemesh.log`, `…png` | **Pass** (device + real model; synthetic input, no metrics) |
+| 8 | React Native / Expo development build | `@edgeflow/react-native` + `EdgeFlowModule.mm` (legacy bridge module named "EdgeFlow") | iOS dev build produced via `expo prebuild` + `withSceneLifecycle` / `withEdgeFlowNative` plugins and run on iPhone 18 Pro; host tests 16/16 | `examples/facemesh-rn-app`, W7-A04 records | **Pass** (iOS device) / **Unverified** (Android module not implemented) |
 
 ## Artifact identities observed
 
@@ -23,17 +23,21 @@ real-model mobile E2E and physical-device feasibility are Unverified (see reason
 | `libedgeflow_jni.so` (arm64-v8a) | `b499b84d5fbc2c92` | 17 JNI methods |
 | `CEdgeFlow.xcframework/Info.plist` | `ff09b41e3e7032d1` | slices `ios-arm64`, `ios-arm64-simulator`, `macos-arm64`; 21 `ef_*` per slice |
 
-## Why real-model mobile E2E is Unverified
+## Real-model mobile E2E status (updated 2026-12-21)
 
-Both mobile packages embed the runtime-independent core configured with `EDGEFLOW_STANDALONE_CORE=ON`
-(no ExecuTorch, no PyTorch). `ef_predictor_create` therefore returns `EF_NOT_FOUND` on the emulator and
-simulator by design; the W3 ExecuTorch adapter is host-only today. Loading a real model on mobile
-requires building the ExecuTorch Android/iOS runtime archives and linking the adapter into the mobile
-packages — follow-up work, not claimed here.
+`bindings/ios` (`CEdgeFlow.xcframework`) and `bindings/android` still embed the runtime-independent core
+(`EDGEFLOW_STANDALONE_CORE=ON`), so their emulator/simulator runs return `EF_NOT_FOUND` by design. The
+RN example app now links a separate iOS runtime (`libedgeflow_runtime.a` = core + ExecuTorch adapter +
+builtin resolver) with the prebuilt ExecuTorch 1.5.0 iOS archives and ran the real face mesh on a
+physical iPhone 18 Pro (row 7). Android real-model E2E remains unverified; the Swift package slice
+itself is unchanged.
 
 ## Limits
 
 * Emulator/simulator runs prove package load, JNI/Swift bridge behaviour, lifecycle and structured
   errors. They do not prove device memory/thermal behaviour, backend execution, or OS pressure
   headroom.
-* No physical device IDs or device logs exist for this gate; the physical rows stay **Unverified**.
+* Physical iOS run used a deterministic mid-gray `[1,3,192,192]` crop, not a photo/camera frame, so
+  landmark semantics were not visually validated (presence 0.0000 as expected for blank input); no
+  device timing/memory metrics were captured (G18 stays Unverified). Physical Android (G15) has no
+  device and stays **Unverified**.

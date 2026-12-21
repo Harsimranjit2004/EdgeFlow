@@ -21,29 +21,54 @@ through the `@edgeflow/react-native` facade.
 | `scripts/prepare-model.sh` | exports `models/facemesh.pte` if missing and copies it to `assets/models/` |
 | `assets/models/README.md` | explains the staged `.pte` (generated, gitignored) |
 
-## Run it (development build)
+## Run it on iPhone (development build)
 
 ```bash
 cd examples/facemesh-rn-app
-npm install                      # links @edgeflow/react-native from ../../bindings/react-native
-npm run prepare-model            # stages assets/models/facemesh.pte (sha256 printed)
-npx expo prebuild                # generates android/ and ios/ native projects
-npm run android                  # or: npm run ios
+npm install                        # links @edgeflow/react-native from ../../bindings/react-native
+npm run prepare-model              # stages assets/models/facemesh.pte (sha256 printed)
+npm --prefix ../../bindings/react-native run build   # builds facade dist/ for Metro
+bash scripts/build-ios-runtime.sh  # EdgeFlow iOS runtime + prebuilt ExecuTorch 1.5.0 slices
+npx expo prebuild --clean --platform ios
+cd ios
+xcodebuild -workspace EdgeFlowFaceMesh.xcworkspace -scheme EdgeFlowFaceMesh -configuration Debug \
+  -destination 'platform=iOS,id=<DEVICE_UDID>' -allowProvisioningUpdates \
+  DEVELOPMENT_TEAM=<TEAM_ID> -derivedDataPath build/DerivedData build
+xcrun devicectl device install app --device <DEVICE_UDID> \
+  build/DerivedData/Build/Products/Debug-iphoneos/EdgeFlowFaceMesh.app
+xcrun devicectl device process launch --terminate-existing --device <DEVICE_UDID> \
+  com.harsimranjit.edgeflowfacemesh
 ```
 
-**Not implemented in this repository yet (honest status):**
+Keep Metro running in another terminal: `npx expo start --port 8081 --clear`.
 
-* The native module `"EdgeFlow"` (TurboModule / legacy `NativeModules` bridge) is a
-  **proposed** W7-A04 target — `bindings/react-native` ships the typed facade and
-  native module contract, not the Kotlin/Swift module glue yet. Until it exists the
-  app opens and reports `Native module unavailable` with the facade's actionable
-  `loadError`.
-* **Expo Go cannot run this app** — custom native modules require a development
-  build (`expo prebuild` / `expo run:*`), per `docs/mobile/support-matrix.md`.
-* The Android/iOS packages currently embed the standalone core (no ExecuTorch
-  runtime), so even with the native module glued in, `createPredictor("facemesh.pte")`
-  returns `NOT_FOUND` until the ExecuTorch mobile runtime is linked (see
-  `docs/mobile/w7-w8-handoff.md`).
+**Status (2026-12-21):** verified on a physical **iPhone 18 Pro (iOS 27.0.1)** — the app opens,
+auto-runs the real MediaPipe Face Mesh (`facemesh.pte`, 468 landmarks) and shows **Status: Done**,
+`468 landmarks (1405 float32 values)`, landmark #1 coordinates and the face-presence probability
+(`0.0000` for the deterministic mid-gray input — blank gray is not a face).
+
+How the pieces fit (ADR-0016):
+
+* `edgeflowNative.js` — JS adapter: maps `NativeModules.EdgeFlow` to the W7-A04 native module
+  contract, base64-encodes/decodes `Float32Array` payloads (the legacy bridge has no typed array),
+  and maps rejections to numeric `{ code, message }`.
+* `native/ios/EdgeFlowModule.mm` — legacy `RCTBridgeModule` named `EdgeFlow` with 15 promise methods,
+  each one `ef_*` call; blocking work runs on the module's method queue.
+* `plugins/withEdgeFlowNative.js` — adds the module source + bundled `facemesh.pte` and linker flags
+  for `ci-out/ios-runtime/<platform>/` (EdgeFlow core + ExecuTorch adapter + resolver, prebuilt
+  ExecuTorch 1.5.0 `executorch`, `kernels_optimized`, `threadpool`).
+* `plugins/withSceneLifecycle.js` — `UIScene` lifecycle adoption required by iOS 26+/27 SDK at launch.
+* `metro.config.js` — watches `bindings/react-native` (the file: linked package) and resolves
+  `@edgeflow/react-native` to it.
+
+**Still not implemented / limits:**
+
+* Android native module (`EdgeFlowModule.kt`) is not written yet — Android builds stop at the
+  facade's `Native module unavailable` state.
+* **Expo Go cannot run this app** — custom native modules require a development build.
+* `bindings/ios` and `bindings/android` still ship the standalone core; only this example links the
+  ExecuTorch runtime.
+* Input is a deterministic mid-gray crop (not a camera frame); camera capture is the next step.
 
 ## Host proof of the same model
 

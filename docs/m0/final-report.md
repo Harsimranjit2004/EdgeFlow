@@ -36,10 +36,10 @@ attached to this environment. Everything achievable without device hardware is g
 | G11 | iOS simulator bridge lifecycle | `Probe.app` on iPhone 18 Pro simulator iOS 27.3: 10/10 PASS (`SIMULATOR PROBE OK`) | **Pass** |
 | G12 | W7 shared contract cases | `MobileConformanceContractTest` 16 cases × 3 suites; Kotlin 16/16, Swift 20/20, TS 16/16 | **Pass** |
 | G13 | Android real-model E2E through bindings | mobile package embeds standalone core (no ExecuTorch) → `NOT_FOUND` by design | **Unverified** |
-| G14 | iOS real-model E2E through bindings | same standalone-core limitation | **Unverified** |
-| G15 | Physical Android device feasibility (mandatory) | no device attached | **Unverified** |
-| G16 | Physical iOS device feasibility (mandatory) | no device attached | **Unverified** |
-| G17 | React Native / Expo development build E2E | host facade tests only; native module target proposed | **Unverified** |
+| G14 | iOS real-model E2E through bindings | RN example on iPhone 18 Pro iOS 27.0.1: real MediaPipe Face Mesh via `@edgeflow/react-native` + `EdgeFlowModule.mm` + ExecuTorch 1.5.0 iOS runtime; 1405 floats, `docs/evidence/w8/ios-device-rn-facemesh.*` | **Pass** (synthetic crop) |
+| G15 | Physical Android device feasibility (mandatory) | no Android device attached | **Unverified** |
+| G16 | Physical iOS device feasibility (mandatory) | iPhone 18 Pro (iPhone19,2) iOS 27.0.1, 2026-12-21; log + screenshot in `docs/evidence/w8/ios-device-rn-facemesh.*` | **Pass** |
+| G17 | React Native / Expo development build E2E | iOS dev build with `EdgeFlowModule.mm` ran on physical iPhone; Android native module not implemented | **Pass** (iOS) / **Unverified** (Android) |
 | G18 | Mobile metrics / backend observation | no device runs; backend unknown | **Unverified** |
 
 ## 3. Metrics summary (host, with limits)
@@ -71,9 +71,11 @@ Not comparable across devices/builds; do not read these as a performance baselin
 
 ## 5. Recommendation
 
-**No-Go for full M0 completion** under the current evidence: mandatory gate rows G15 (physical Android)
-and G16 (physical iOS) are **Unverified** because no device hardware is attached, and mobile real-model
-E2E (G13/G14) is Unverified because the mobile packages ship the standalone core.
+**No-Go for full M0 completion** under the current evidence: mandatory gate row G15 (physical Android)
+is **Unverified** (no Android device attached) and Android real-model E2E (G13) is Unverified because the
+Android package ships the standalone core. Update 2026-12-21: G14/G16/G17 now **Pass** after the RN
+example ran the real MediaPipe Face Mesh on a physical iPhone 18 Pro (synthetic mid-gray crop; no
+device metrics, G18 Unverified).
 
 **Host and bridge positions:** all host gates (G1–G9, G12) **Pass** with reproducible evidence
 (`ctest` 46/46, conformance 12/12 × 4 lanes, sanitizer core 31/31, evidence packet frozen). Android and

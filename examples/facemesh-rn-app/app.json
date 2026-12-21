@@ -7,11 +7,14 @@
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
-      "bundleIdentifier": "dev.edgeflow.facemesh"
+      "bundleIdentifier": "com.harsimranjit.edgeflowfacemesh"
     },
     "android": {
-      "package": "dev.edgeflow.facemesh"
+      "package": "com.harsimranjit.edgeflowfacemesh"
     },
-    "plugins": []
+    "plugins": [
+      "./plugins/withSceneLifecycle",
+      "./plugins/withEdgeFlowNative"
+    ]
   }
 }

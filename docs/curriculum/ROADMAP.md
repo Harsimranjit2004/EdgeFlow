@@ -110,7 +110,9 @@ reports 31/31 for W8, the standalone core build reports 31/31, and `scripts/run_
 `EdgeFlowM0HostE2eTest` and `EdgeFlowFaceMeshE2eTest`. Face mesh example: the real pretrained
 MediaPipe Face Mesh (468 landmarks, `scripts/export_facemesh.py`, Apache-2.0 weights) runs through
 the public C ABI (`max_abs_error = 1.6e-4`) with a tiny React Native app in
-`examples/facemesh-rn-app/` (docs/examples/face-mesh.md). Mobile evidence: Kotlin JVM 16/16, Android emulator instrumentation 3/3
+`examples/facemesh-rn-app/` (docs/examples/face-mesh.md) — and on a physical iPhone 18 Pro
+(iOS 27.0.1, 2026-12-21) via `EdgeFlowModule.mm` + ExecuTorch 1.5.0 iOS runtime (ADR-0016; G14/G16/G17
+Pass; G15 physical Android remains Unverified → still No-Go). Mobile evidence: Kotlin JVM 16/16, Android emulator instrumentation 3/3
 (Pixel_7 AVD API 37 arm64-v8a, Pixel_7_2 AVD API 34 arm64-v8a), Swift `swift test` 20/20 (macOS slice) +
 simulator runtime probe 10/10 PASS (iPhone 18 Pro, iOS 27.3), iOS simulator slice compile+link,
 TypeScript `npm test` 16/16. M0 gate report: `docs/m0/final-report.md`.

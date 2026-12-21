@@ -1,0 +1,55 @@
+# ADR-0016 — React Native iOS native module and ExecuTorch iOS runtime for the FaceMesh example
+
+**Status:** Accepted (example-scope; does not change the public C ABI or the shipped W7 packages)
+**Date:** 2026-12-21
+
+## Context
+
+W7-A04 left the React Native native module as a proposed target and the mobile packages embedded the
+standalone core (no ExecuTorch), so the FaceMesh example app could open but only report
+`Native module unavailable` / `NOT_FOUND`. To prove a real model on a physical iPhone (W8 gate rows
+G14/G16/G17) we needed (a) a native module over the approved 21 `ef_*` functions, (b) an EdgeFlow
+runtime static library that includes the W3 ExecuTorch adapter + builtin resolver, and (c) the
+ExecuTorch iOS runtime and kernels.
+
+## Decision
+
+1. **ExecuTorch runtime** — use the official prebuilt ExecuTorch **1.5.0** Apple xcframeworks
+   (`executorch`, `kernels_optimized`, `threadpool`) from
+   `https://ossci-ios.s3.amazonaws.com/executorch/*-1.5.0.zip` with pinned sha256
+   (`3a861b6f…`, `57016af2…`, `e036395e…` — the same archives `swiftpm-1.5.0` points at), fetched and
+   staged by `examples/facemesh-rn-app/scripts/build-ios-runtime.sh` under `ci-out/` (not committed).
+2. **EdgeFlow iOS runtime** — the same script compiles `core/src/**` + the ExecuTorch adapter +
+   `register_builtin.cpp` from this repository for `iphoneos` and `iphonesimulator` arm64 into
+   `ci-out/ios-runtime/<platform>/libedgeflow_runtime.a` (staged with `libexecutorch.a`,
+   `libkernels_optimized.a`, `libthreadpool.a` under platform-neutral names).
+3. **Native module** — `examples/facemesh-rn-app/native/ios/EdgeFlowModule.mm` is a legacy
+   `RCTBridgeModule` named `EdgeFlow` (interop-compatible with the New Architecture) exposing the 15
+   W7-A04 contract methods as promise methods; each maps to one `ef_*` call, handlers stay opaque
+   numeric tokens, the builtin resolver is registered once, and blocking work runs on the module's
+   method queue (never the JS thread). Tensor bytes cross the bridge as **base64** because the legacy
+   bridge has no typed-array type; the app-level adapter `edgeflowNative.js` encodes/decodes
+   `Float32Array` and maps rejections to `{ code, message }`.
+4. **Config plugins** — `plugins/withSceneLifecycle.js` adopts the `UIScene` lifecycle (required when
+   linked against the iOS 26+ SDK; without it UIKit kills the app at launch with
+   `UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption`), and
+   `plugins/withEdgeFlowNative.js` copies the module source + `facemesh.pte` into the generated
+   project, adds the source/resource and sets header search paths and linker flags. Linker paths are
+   keyed by `$(PLATFORM_NAME)` with quoted pbxproj entries because `[sdk=…]` keys cannot be
+   serialized by the xcode writer and unquoted `$(...)` entries break CocoaPods.
+5. **Model staging** — `facemesh.pte` is bundled as an app resource; `createEngine` resolves a
+   relative `storageRoot` to `Documents/<storageRoot>`, copies the bundled model there once and
+   resolves relative model names against it.
+
+## Consequences
+
+* Physical iPhone 18 Pro (iOS 27.0.1) ran the real MediaPipe Face Mesh through
+  `@edgeflow/react-native` → `EdgeFlowModule.mm` → `libedgeflow_runtime.a` → ExecuTorch 1.5.0:
+  status Done, 1405 float32 outputs, landmark #1 x=97.37 y=100.44 z=-25.58, presence 0.0000 on the
+  deterministic mid-gray fixture input. Evidence: `docs/evidence/w8/ios-device-rn-facemesh.{log,png}`.
+* Linker warns that `libkernels_optimized.a` objects target iOS 17.0 while the app targets 15.1; the
+  device runs a newer OS, but the app target should be raised to 17.0 when the scaffold is finalized.
+* No public header, export or status code changed; `bindings/ios` and `bindings/android` remain
+  standalone-core packages, so G13 (Android real-model E2E) is still Unverified.
+* The module is example-scope: it lives in `examples/facemesh-rn-app/`, not in the published
+  `@edgeflow/react-native` package.

@@ -5,9 +5,10 @@
 // It is deliberately minimal: one button, one status line, one result block.
 // All runtime policy lives in the EdgeFlow core; the app only supplies an
 // input crop and displays the copied Float32Array result.
-import React, { useState } from "react";
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { createEdgeFlow } from "@edgeflow/react-native";
+import { createEdgeFlowNativeModule } from "./edgeflowNative";
 
 // Face mesh contract (see docs/examples/face-mesh.md):
 //   input  [1, 3, 192, 192] float32, RGB in [0, 1]
@@ -30,13 +31,13 @@ export default function App() {
   );
   const [busy, setBusy] = useState(false);
 
-  async function runFaceMesh() {
+  const runFaceMesh = useCallback(async () => {
     setBusy(true);
     setDetail("");
     let engine = null;
     let predictor = null;
     try {
-      const edgeflow = createEdgeFlow();
+      const edgeflow = createEdgeFlow(createEdgeFlowNativeModule());
       if (!edgeflow.available) {
         setStatus("Native module unavailable");
         setDetail(edgeflow.loadError ?? "EdgeFlow native module is missing");
@@ -85,7 +86,12 @@ export default function App() {
       }
       setBusy(false);
     }
-  }
+  }, []);
+
+  // Run once on launch so the device screen shows the model result without a tap.
+  useEffect(() => {
+    runFaceMesh();
+  }, [runFaceMesh]);
 
   return (
     <SafeAreaView style={styles.safe}>

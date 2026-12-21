@@ -1,0 +1,356 @@
+// EdgeFlow iOS React Native module (legacy bridge, interop-compatible with the
+// New Architecture). Thin transport over the approved public C ABI: every method
+// maps to one ef_* call, handles stay opaque numeric tokens from JS, blocking
+// work runs on the module's method queue (never the JS thread), and tensor bytes
+// cross the bridge as base64 because the legacy bridge has no typed-array type.
+#import <Foundation/Foundation.h>
+#import <React/RCTBridgeModule.h>
+
+#include <edgeflow/edgeflow.h>
+#include "adapter/executorch/register_builtin.h"
+
+#include <cstring>
+#include <string>
+
+namespace {
+
+NSString *StatusText(ef_status_t status) {
+  const char *text = ef_status_string(status);
+  return text != nullptr ? [NSString stringWithUTF8String:text] : @"unknown";
+}
+
+NSString *LastMessage() {
+  const char *message = ef_last_error_message();
+  return (message != nullptr && message[0] != '\0') ? [NSString stringWithUTF8String:message] : @"";
+}
+
+void RejectStatus(RCTPromiseRejectBlock reject, ef_status_t status) {
+  NSString *code = [NSString stringWithFormat:@"%d", (int)status];
+  NSString *last = LastMessage();
+  NSString *text = last.length > 0
+      ? [NSString stringWithFormat:@"%@: %@", StatusText(status), last]
+      : [NSString stringWithFormat:@"%@", StatusText(status)];
+  reject(code, text, nil);
+}
+
+template <typename T>
+T *HandleFrom(double value) {
+  return reinterpret_cast<T *>(static_cast<intptr_t>(static_cast<int64_t>(value)));
+}
+
+double HandleTo(const void *pointer) {
+  return static_cast<double>(static_cast<int64_t>(reinterpret_cast<intptr_t>(pointer)));
+}
+
+void EnsureResolver() {
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    edgeflow::adapter::executorch::register_builtin_resolver();
+  });
+}
+
+NSString *DocumentsDirectory() {
+  NSArray<NSString *> *paths = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES);
+  return paths.firstObject ?: NSTemporaryDirectory();
+}
+
+ef_tensor_desc_t MakeDescriptor() {
+  ef_tensor_desc_t desc;
+  std::memset(&desc, 0, sizeof desc);
+  desc.struct_size = sizeof desc;
+  desc.struct_version = EF_TENSOR_DESC_VERSION;
+  return desc;
+}
+
+BOOL BuildInputDescriptor(ef_predictor_t *predictor,
+                          NSString *inputBase64,
+                          ef_tensor_desc_t *desc,
+                          NSData **keepAlive) {
+  if (![inputBase64 isKindOfClass:[NSString class]]) return NO;
+  NSData *data = [[NSData alloc] initWithBase64EncodedString:inputBase64 options:0];
+  if (data == nil) return NO;
+  *desc = MakeDescriptor();
+  if (ef_predictor_input_spec(predictor, desc) != EF_OK) return NO;
+  desc->data = (void *)data.bytes;
+  desc->data_size = data.length;
+  *keepAlive = data;
+  return YES;
+}
+
+NSString *BufferToBase64(ef_buf_t *buffer, ef_status_t *outStatus) {
+  const void *view = nullptr;
+  size_t size = 0;
+  ef_status_t status = ef_buf_data(buffer, &view, &size);
+  if (status != EF_OK) {
+    *outStatus = status;
+    return nil;
+  }
+  NSData *data = [NSData dataWithBytes:view length:size];
+  *outStatus = EF_OK;
+  return [data base64EncodedStringWithOptions:0];
+}
+
+}  // namespace
+
+@interface EdgeFlowModule : NSObject <RCTBridgeModule>
+@end
+
+@implementation EdgeFlowModule {
+  NSMutableDictionary<NSNumber *, NSString *> *_engineRoots;
+}
+
+RCT_EXPORT_MODULE(EdgeFlow)
+
+- (instancetype)init {
+  if ((self = [super init])) {
+    _engineRoots = [NSMutableDictionary dictionary];
+  }
+  return self;
+}
+
++ (BOOL)requiresMainQueueSetup {
+  return NO;
+}
+
+- (NSDictionary *)constantsToExport {
+  return @{
+    @"abiVersion" : @(ef_abi_version()),
+    @"version" : [NSString stringWithUTF8String:ef_version()],
+  };
+}
+
+RCT_EXPORT_METHOD(createEngine:(double)maxSessions
+                  storageRoot:(NSString *)storageRoot
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  @try {
+    EnsureResolver();
+    NSString *root = storageRoot;
+    if (![root isAbsolutePath]) {
+      root = [DocumentsDirectory() stringByAppendingPathComponent:root];
+    }
+    if (![[NSFileManager defaultManager] createDirectoryAtPath:root
+                                   withIntermediateDirectories:YES
+                                                    attributes:nil
+                                                         error:nil]) {
+      reject(@"11", @"failed to create storage root", nil);
+      return;
+    }
+    // Stage the bundled model into the storage root on first use.
+    NSString *bundled = [[NSBundle mainBundle] pathForResource:@"facemesh" ofType:@"pte"];
+    if (bundled != nil) {
+      NSString *destination = [root stringByAppendingPathComponent:@"facemesh.pte"];
+      if (![[NSFileManager defaultManager] fileExistsAtPath:destination]) {
+        [[NSFileManager defaultManager] copyItemAtPath:bundled toPath:destination error:nil];
+      }
+    }
+
+    const std::string rootUtf8 = root.UTF8String;
+    ef_engine_config_t config;
+    std::memset(&config, 0, sizeof config);
+    config.struct_size = sizeof config;
+    config.struct_version = EF_ENGINE_CONFIG_VERSION;
+    config.max_sessions = maxSessions > 0 ? (uint32_t)maxSessions : 0;
+    config.storage_root = rootUtf8.c_str();
+
+    ef_engine_t *engine = nullptr;
+    const ef_status_t status = ef_engine_create(&config, &engine);
+    if (status != EF_OK) {
+      RejectStatus(reject, status);
+      return;
+    }
+    const double handle = HandleTo(engine);
+    _engineRoots[@(handle)] = root;
+    resolve(@(handle));
+  } @catch (NSException *exception) {
+    reject(@"11", exception.reason ?: @"exception", nil);
+  }
+}
+
+RCT_EXPORT_METHOD(destroyEngine:(double)engineHandle
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  [_engineRoots removeObjectForKey:@(engineHandle)];
+  ef_engine_destroy(HandleFrom<ef_engine_t>(engineHandle));
+  resolve(nil);
+}
+
+RCT_EXPORT_METHOD(createPredictor:(double)engineHandle
+                  modelName:(NSString *)modelName
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  @try {
+    EnsureResolver();
+    NSString *path = modelName;
+    if (![path isAbsolutePath]) {
+      NSString *root = _engineRoots[@(engineHandle)];
+      if (root != nil) {
+        path = [root stringByAppendingPathComponent:modelName];
+      }
+    }
+    ef_predictor_t *predictor = nullptr;
+    const ef_status_t status = ef_predictor_create(
+        HandleFrom<ef_engine_t>(engineHandle), path.UTF8String, &predictor);
+    if (status != EF_OK) {
+      RejectStatus(reject, status);
+      return;
+    }
+    resolve(@(HandleTo(predictor)));
+  } @catch (NSException *exception) {
+    reject(@"11", exception.reason ?: @"exception", nil);
+  }
+}
+
+RCT_EXPORT_METHOD(destroyPredictor:(double)predictorHandle
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  ef_predictor_destroy(HandleFrom<ef_predictor_t>(predictorHandle));
+  resolve(nil);
+}
+
+RCT_EXPORT_METHOD(warmPredictor:(double)predictorHandle
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  const ef_status_t status = ef_predictor_warm(HandleFrom<ef_predictor_t>(predictorHandle));
+  if (status != EF_OK) {
+    RejectStatus(reject, status);
+    return;
+  }
+  resolve(nil);
+}
+
+RCT_EXPORT_METHOD(predictorSpec:(double)predictorHandle
+                  isInput:(BOOL)isInput
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  ef_tensor_desc_t desc = MakeDescriptor();
+  ef_predictor_t *predictor = HandleFrom<ef_predictor_t>(predictorHandle);
+  const ef_status_t status =
+      isInput ? ef_predictor_input_spec(predictor, &desc) : ef_predictor_output_spec(predictor, &desc);
+  if (status != EF_OK) {
+    RejectStatus(reject, status);
+    return;
+  }
+  NSMutableArray<NSNumber *> *shape = [NSMutableArray array];
+  const uint32_t rank = desc.rank <= EF_MAX_TENSOR_RANK ? desc.rank : 0;
+  for (uint32_t index = 0; index < rank; ++index) {
+    [shape addObject:@(desc.shape[index])];
+  }
+  resolve(@{
+    @"dtype" : @(desc.dtype),
+    @"rank" : @(desc.rank),
+    @"shape" : shape,
+    @"dataSize" : @(desc.data_size),
+  });
+}
+
+RCT_EXPORT_METHOD(predict:(double)predictorHandle
+                  input:(NSString *)inputBase64
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  ef_predictor_t *predictor = HandleFrom<ef_predictor_t>(predictorHandle);
+  ef_tensor_desc_t desc;
+  NSData *keepAlive = nil;
+  if (!BuildInputDescriptor(predictor, inputBase64, &desc, &keepAlive)) {
+    RejectStatus(reject, EF_INVALID_ARGUMENT);
+    return;
+  }
+  ef_buf_t *buffer = nullptr;
+  const ef_status_t status = ef_predictor_predict(predictor, &desc, &buffer);
+  if (status != EF_OK) {
+    RejectStatus(reject, status);
+    return;
+  }
+  ef_status_t viewStatus = EF_OK;
+  NSString *encoded = BufferToBase64(buffer, &viewStatus);
+  ef_buf_release(buffer);
+  if (viewStatus != EF_OK || encoded == nil) {
+    RejectStatus(reject, viewStatus);
+    return;
+  }
+  resolve(encoded);
+}
+
+RCT_EXPORT_METHOD(submit:(double)predictorHandle
+                  input:(NSString *)inputBase64
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  ef_predictor_t *predictor = HandleFrom<ef_predictor_t>(predictorHandle);
+  ef_tensor_desc_t desc;
+  NSData *keepAlive = nil;
+  if (!BuildInputDescriptor(predictor, inputBase64, &desc, &keepAlive)) {
+    RejectStatus(reject, EF_INVALID_ARGUMENT);
+    return;
+  }
+  ef_run_t *run = nullptr;
+  const ef_status_t status = ef_predictor_submit(predictor, &desc, &run);
+  if (status != EF_OK) {
+    RejectStatus(reject, status);
+    return;
+  }
+  resolve(@(HandleTo(run)));
+}
+
+RCT_EXPORT_METHOD(pollRun:(double)runHandle
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  ef_run_state_t state = EF_RUN_QUEUED;
+  const ef_status_t status = ef_run_poll(HandleFrom<ef_run_t>(runHandle), &state);
+  if (status != EF_OK) {
+    RejectStatus(reject, status);
+    return;
+  }
+  resolve(@((int)state));
+}
+
+RCT_EXPORT_METHOD(waitRun:(double)runHandle
+                  timeoutMs:(double)timeoutMs
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  const uint32_t timeout = timeoutMs > 0 ? (uint32_t)timeoutMs : 0;
+  const ef_status_t status = ef_run_wait(HandleFrom<ef_run_t>(runHandle), timeout);
+  if (status != EF_OK) {
+    RejectStatus(reject, status);
+    return;
+  }
+  resolve(nil);
+}
+
+RCT_EXPORT_METHOD(cancelRun:(double)runHandle
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  const ef_status_t status = ef_run_cancel(HandleFrom<ef_run_t>(runHandle));
+  if (status != EF_OK) {
+    RejectStatus(reject, status);
+    return;
+  }
+  resolve(nil);
+}
+
+RCT_EXPORT_METHOD(runResult:(double)runHandle
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  ef_buf_t *buffer = nullptr;
+  const ef_status_t status = ef_run_result(HandleFrom<ef_run_t>(runHandle), &buffer);
+  if (status != EF_OK) {
+    RejectStatus(reject, status);
+    return;
+  }
+  ef_status_t viewStatus = EF_OK;
+  NSString *encoded = BufferToBase64(buffer, &viewStatus);
+  ef_buf_release(buffer);
+  if (viewStatus != EF_OK || encoded == nil) {
+    RejectStatus(reject, viewStatus);
+    return;
+  }
+  resolve(encoded);
+}
+
+RCT_EXPORT_METHOD(releaseRun:(double)runHandle
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject) {
+  ef_run_release(HandleFrom<ef_run_t>(runHandle));
+  resolve(nil);
+}
+
+@end
