@@ -1,0 +1,177 @@
+{
+  "artifacts": {
+    "core/include/edgeflow/edgeflow.h": "8052ef7a7d232624e6e015fe6dc60957a72c3eadfcdbed32c52e363fcefc8a92",
+    "core/include/edgeflow/ef_session.h": "07969cb003349ae0232a435e7c6b419da4193a40d97bef531a81d83279dacda3",
+    "core/include/edgeflow/ef_status.h": "9be5b9d8b248e58a7d321aef209c95b1f682c8e9e1f6952aadd28613369862e0",
+    "core/src/api/c_api_session.cpp": "26985280f7a1b6a88ff903c4360b7be5b53bf61896751c730ac8980e70682fc8",
+    "core/src/resource/governor.cpp": "33d2334019e8229f73444f2aa5dbbd755102a27a9f2329cecc7aafa78f1a3f20",
+    "core/src/resource/governor.h": "54488e1121c9c3e81bf1c48501a7d6766c84ebdde244c6d581f3bbe1e325c213",
+    "core/src/session/session_manager.cpp": "732b45b42dd509fe0c6a9fc58a2c6e96a6129b7edd2d02961044104d5a8184ab",
+    "core/src/session/session_manager.h": "fb532bc7dfa2cc0eeb8ea1c6dcdb83c167b6bcd9c418490709437d01af982929",
+    "core/src/session/session_tokens.cpp": "8b880d7d29907295cd2eff67125bd27b3d97b48d9e9bac22ce36f66bb59c39d8",
+    "core/src/session/session_tokens.h": "b250a8264f86cf0c88a6e1c5827d2fdfd2bb1cc66c9f63410d5c0186d8b077ad",
+    "models/expected.f32": "f1ca64bb53ae6f12e35032976b765332b7a7486c0a9013bda80601650d4f50f5",
+    "models/input.f32": "a675181e7776393a1b050183b83348d3657adea91e49a171578bdd97c874e09b",
+    "models/tinycnn.pte": "b1b35f7744705562f63964390c928152340fdc41e7d79bbe558fafaf209168c3",
+    "scripts/generate_m4_session_fixtures.py": "a262f5dbb7274a885801961b6c2439e3fe5434128643c86bb4220534c6cb45d7",
+    "tests/conformance/test_session_abi.c": "3a0b6114cc6c409e3a0efa82d41def775d920ae939f51fdb92c05bf6c6fc4539",
+    "tests/fixtures/m3_runtime_fixtures.h": "110e861d1600308f8d7d8b9f655b86894df4bfef4087996980bab0b6d2025008",
+    "tests/fixtures/m4_session_fixtures.h": "75360427a8866a37ecf7d708305fd27a2e054df8009c74dea0280f98195451b8",
+    "tests/unit/test_session_manager.cpp": "2ad33794b07783618fbcf53d9df7857b1b54c3176bea1a5e1607db4a61ecdd9f"
+  },
+  "cases": {
+    "session_activation_pin_preserved": "PASS",
+    "session_errors_runtime_unavailable_explicit": "PASS",
+    "session_lease_close_drain_ownership": "PASS",
+    "session_memory_budget_pressure_pinning": "PASS",
+    "session_open_single_flight_pool_parity": "PASS",
+    "session_pool_limits_distinct_keys": "PASS",
+    "session_quarantine_recovery": "PASS",
+    "session_shutdown_active_lease_drain": "PASS"
+  },
+  "compatibility_matrix": [
+    {
+      "note": "host arm64, ExecuTorch 1.5.0+985c1cec Debug",
+      "status": "Pass",
+      "tuple": "tinycnn-v1-v2-fp32-session-open-host"
+    },
+    {
+      "note": "concurrent same-key open shares one load",
+      "status": "Pass",
+      "tuple": "single-flight-and-pool-reuse"
+    },
+    {
+      "note": "acquire/release paths; double/stale release rejected",
+      "status": "Pass",
+      "tuple": "lease-balance-and-stale-release"
+    },
+    {
+      "note": "adapter closes once after last lease; outputs survive",
+      "status": "Pass",
+      "tuple": "close-drain-two-leases-and-ownership"
+    },
+    {
+      "note": "shutdown busy until lease released",
+      "status": "Pass",
+      "tuple": "manager-shutdown-active-lease-drain"
+    },
+    {
+      "note": "explicit quarantine blocks leases/open; close+reopen recovers",
+      "status": "Pass",
+      "tuple": "quarantine-and-recovery"
+    },
+    {
+      "note": "max_sessions enforced; no silent reuse",
+      "status": "Pass",
+      "tuple": "pool-capacity-and-distinct-key-separation"
+    },
+    {
+      "note": "EdgeFlow accounting only; pinned/leased protected",
+      "status": "Pass",
+      "tuple": "memory-budget-ledger-and-pressure-eviction"
+    },
+    {
+      "note": "v1 session unaffected by v2 activation",
+      "status": "Pass",
+      "tuple": "exact-version-pin-across-m1-activation"
+    },
+    {
+      "note": "unit fake barrier; global slot + per-session serial",
+      "status": "Pass",
+      "tuple": "execution-concurrency-serialization"
+    },
+    {
+      "note": "no ExecuTorch tokens in public headers",
+      "status": "Pass",
+      "tuple": "public-header-runtime-neutrality"
+    },
+    {
+      "note": "all host tests incl. M0-M3 suites",
+      "status": "Pass",
+      "tuple": "full-host-regression-ctest"
+    },
+    {
+      "note": "no Android device attached",
+      "status": "Unverified",
+      "tuple": "physical-android-session-execution"
+    },
+    {
+      "note": "not executed in M4 slice",
+      "status": "Unverified",
+      "tuple": "physical-ios-session-execution"
+    },
+    {
+      "note": "not executed in M4 slice",
+      "status": "Unverified",
+      "tuple": "android-emulator-session-execution"
+    },
+    {
+      "note": "not executed in M4 slice",
+      "status": "Unverified",
+      "tuple": "ios-simulator-session-execution"
+    },
+    {
+      "note": "host Debug ExecuTorch archives only",
+      "status": "Unverified",
+      "tuple": "release-optimized-runtime-sessions"
+    },
+    {
+      "note": "ExecuTorch archives not instrumented",
+      "status": "Unverified",
+      "tuple": "sanitizer-instrumented-runtime-sessions"
+    },
+    {
+      "note": "EdgeFlow accounting estimates are not process/GPU RSS",
+      "status": "Not claimed",
+      "tuple": "device-os-memory-equality-or-oom-prevention"
+    },
+    {
+      "note": "only tinycnn fp32 pte exercised",
+      "status": "Unverified",
+      "tuple": "other-models-operators-and-shapes"
+    },
+    {
+      "note": "M5 owns global ordering/admission policy",
+      "status": "Out of M4 scope",
+      "tuple": "m5-global-scheduler-priority-queues"
+    }
+  ],
+  "failures": [],
+  "gate": "m4_sessions_leases",
+  "generated_utc": "2026-12-22T04:13:53Z",
+  "metrics": {
+    "parity_max_abs_error": "2.23517418e-08"
+  },
+  "missing_cases": [],
+  "permitted_claims": [
+    "On host arm64 with the configured ExecuTorch 1.5.0 Debug build, EdgeFlow M4 opens session keys single-flight (one adapter load per key), reuses ready sessions, bounds pool/lease/execution counts and evicts only idle unpinned sessions under accounting pressure.",
+    "On host arm64, sessions are pinned to exact model/version/variant/manifest-digest/artifact identity across M1 activation changes and use the M3/M4 trust/integrity resolution inputs; no silent version fallback occurs.",
+    "On host arm64, leases balance on every tested path, close drains active leases before closing the adapter exactly once, quarantine blocks new leases/open until close+reopen, and output buffers remain independently owned after close.",
+    "EdgeFlow accounting bytes stay within the configured budget and working-set reservations are released exactly once; these are accounting estimates, not OS RSS or GPU memory guarantees."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0021",
+  "required_cases": [
+    "session_activation_pin_preserved",
+    "session_errors_runtime_unavailable_explicit",
+    "session_lease_close_drain_ownership",
+    "session_memory_budget_pressure_pinning",
+    "session_open_single_flight_pool_parity",
+    "session_pool_limits_distinct_keys",
+    "session_quarantine_recovery",
+    "session_shutdown_active_lease_drain"
+  ],
+  "source_revision": {
+    "commit": "874041ea7d4c777aa396bb514a2d32d9ee64aecd",
+    "dirty": false,
+    "status": ""
+  },
+  "unverified": [
+    "Physical Android/iOS session execution (no Android device attached; iOS lane not executed).",
+    "Android emulator and iOS simulator session runs.",
+    "Release-optimized and sanitizer-instrumented ExecuTorch runtime archives.",
+    "Models/operators/shapes beyond tinycnn fp32 pte.",
+    "Exact OS RSS/GPU memory behavior, OOM prevention, platform kill events.",
+    "Global priority/deadline scheduler behavior (M5 scope)."
+  ]
+}
