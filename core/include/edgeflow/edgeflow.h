@@ -12,5 +12,6 @@
 #include "ef_trust.h"
 #include "ef_runtime.h"
 #include "ef_session.h"
+#include "ef_scheduler.h"
 
 #endif
