@@ -23,6 +23,12 @@ enum {
     EF_TIMEOUT              = 9,
     EF_RUNTIME_ERROR        = 10,
     EF_INTERNAL_ERROR       = 11,
+    /* M1 model management: additive trailing codes (ADR-0018). */
+    EF_CONFLICT             = 12,
+    EF_PINNED               = 13,
+    EF_INTEGRITY            = 14,
+    EF_STALE                = 15,
+    EF_QUOTA                = 16,
     EF_ERROR_INVALID_ARGUMENT = EF_INVALID_ARGUMENT,
     EF_ERROR_OUT_OF_MEMORY = EF_OUT_OF_MEMORY
 };

@@ -726,6 +726,37 @@ set_target_properties(edgeflow_tensor_layout_test PROPERTIES
 )
 add_test(NAME EdgeFlowTensorLayoutTest COMMAND edgeflow_tensor_layout_test)
 
+# ---------------------------------------------------------------------------
+# M1 — Model management and local lifecycle (ADR-0018).
+# ---------------------------------------------------------------------------
+add_executable(edgeflow_model_lifecycle_test
+    tests/unit/test_model_lifecycle.cpp
+    core/src/model/model_manifest.cpp
+    core/src/model/model_registry.cpp
+    core/src/model/sha256.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_model_lifecycle_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_compile_features(edgeflow_model_lifecycle_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_model_lifecycle_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowModelLifecycleTest COMMAND edgeflow_model_lifecycle_test)
+
+add_executable(edgeflow_model_abi_test
+    tests/conformance/test_model_abi.c
+)
+target_link_libraries(edgeflow_model_abi_test PRIVATE edgeflow::edgeflow)
+set_target_properties(edgeflow_model_abi_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowModelAbiTest
+    COMMAND edgeflow_model_abi_test ${CMAKE_CURRENT_BINARY_DIR}
+)
+
 add_executable(edgeflow_dtype_test
     tests/unit/test_dtype.cpp
     core/src/tensor/dtype.cpp
@@ -1136,6 +1167,7 @@ set(EDGEFLOW_CORE_UNIT_TESTS
     EdgeFlowResourceGovernorTest
     EdgeFlowResourceConcurrencyTest
     EdgeFlowMobileBoundaryTest
+    EdgeFlowModelLifecycleTest
 )
 set(EDGEFLOW_CORE_CONFORMANCE_TESTS
     EdgeFlowPublicHeaderTest
@@ -1147,6 +1179,7 @@ set(EDGEFLOW_CORE_CONFORMANCE_TESTS
     EdgeFlowAbiLayoutTest
     EdgeFlowAbiFrozenTest
     EdgeFlowNegativeMatrixTest
+    EdgeFlowModelAbiTest
 )
 set_tests_properties(${EDGEFLOW_CORE_UNIT_TESTS} PROPERTIES LABELS "unit;core")
 set_tests_properties(${EDGEFLOW_CORE_CONFORMANCE_TESTS} PROPERTIES LABELS "conformance;core")

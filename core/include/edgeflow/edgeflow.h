@@ -8,5 +8,6 @@
 #include "ef_buf.h"
 #include "ef_predictor.h"
 #include "ef_run.h"
+#include "ef_model.h"
 
 #endif
