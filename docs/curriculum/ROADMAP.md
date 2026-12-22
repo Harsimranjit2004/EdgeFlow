@@ -116,3 +116,4 @@ Pass; G15 physical Android remains Unverified → still No-Go). Mobile evidence:
 (Pixel_7 AVD API 37 arm64-v8a, Pixel_7_2 AVD API 34 arm64-v8a), Swift `swift test` 20/20 (macOS slice) +
 simulator runtime probe 10/10 PASS (iPhone 18 Pro, iOS 27.3), iOS simulator slice compile+link,
 TypeScript `npm test` 16/16. M0 gate report: `docs/m0/final-report.md`.
+| W15 | Public Distribution, Documentation Hosting and Package Discovery | [milestones/W15-public-distribution.md](milestones/W15-public-distribution.md) | release channels, npm/Pages/Release readiness, discovery | `prepared; public distribution BLOCKED` (ADR-0029) |

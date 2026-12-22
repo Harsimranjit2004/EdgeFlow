@@ -1,0 +1,111 @@
+name: W15 publish npm pilot package (manual, protected, provenance)
+
+# Guardrails: manual confirmation only; package name/license must be approved
+# (W15 asset builder fails while UNLICENSED / LICENSE missing); repository
+# variable NPM_PUBLISH_APPROVED must equal 'true'; protected environment
+# `npm-publish` must be configured; npm trusted publishing must be configured
+# for @harsimranjit2004/edgeflow-sdk (or NPM_TOKEN secret provided). Never
+# publishes automatically on push.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Immutable tag to publish (must match package version)"
+        required: true
+        default: "sdk-v2.0.0"
+        type: string
+      confirm_publish:
+        description: "Type PUBLISH @harsimranjit2004/edgeflow-sdk@2.0.0 after license/name approval"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish-pilot
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Audit, pack and publish pilot package
+    if: github.repository == 'Harsimranjit2004/EdgeFlow' && vars.NPM_PUBLISH_APPROVED == 'true'
+    environment: npm-publish
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm_publish }}
+        run: |
+          set -euo pipefail
+          expected="PUBLISH @harsimranjit2004/edgeflow-sdk@2.0.0"
+          if [ "$CONFIRM" != "$expected" ]; then
+            echo "confirmation text must be exactly: $expected" >&2
+            exit 1
+          fi
+          case "$TAG" in
+            sdk-v2.0.0) ;;
+            *) echo "refusing unexpected tag: $TAG" >&2; exit 1 ;;
+          esac
+
+      - name: Checkout immutable tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Verify tag is exact HEAD
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "${TAG}^{commit}")"
+
+      - name: Setup Node 24 (npm trusted publishing capable)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org/"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Preflight surface, package tests and publish blockers
+        run: |
+          set -euo pipefail
+          python3 scripts/check_m14_surface.py
+          cd bindings/react-native
+          npm ci
+          npm test
+          cd ../..
+          python3 scripts/build_w15_release_assets.py \
+            --tag "$TAG" --require-tag --require-publish-ready \
+            --out-dir release-assets | tee release-assets.log
+          cat release-assets/SHA256SUMS
+
+      - name: Publish with provenance (public access)
+        working-directory: bindings/react-native
+        run: |
+          set -euo pipefail
+          npm publish --access public --provenance
+
+      - name: Verify registry version metadata
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./bindings/react-native/package.json').version")"
+          npm view "@harsimranjit2004/edgeflow-sdk@${version}" name version dist.integrity license repository.url --json
+
+      - name: Record checksums in job summary
+        if: always()
+        run: |
+          {
+            echo "## W15 npm pilot publish"
+            echo "tag: ${{ inputs.tag }}"
+            echo "commit: $(git rev-parse HEAD)"
+            [ -f release-assets/SHA256SUMS ] && { echo '```'; cat release-assets/SHA256SUMS; echo '```'; }
+          } >> "$GITHUB_STEP_SUMMARY"

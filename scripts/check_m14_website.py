@@ -12,7 +12,7 @@ REQUIRED = ["index.html", "quickstart.html", "theory-architecture.html", "theory
             "theory-async-threading.html", "theory-model-identity.html", "theory-runtime-capability.html",
             "theory-errors-cancellation.html", "theory-streaming-observability.html", "react-native.html",
             "android-kotlin.html", "ios-swift.html", "c-abi.html", "cli.html", "examples.html",
-            "compatibility.html", "troubleshooting.html", "api-surface.html"]
+            "package.html", "compatibility.html", "troubleshooting.html", "api-surface.html"]
 fails: list[str] = []
 def check(cond: bool, msg: str) -> None:
     if not cond: fails.append(msg)
@@ -51,6 +51,10 @@ class Collector(HTMLParser):
             if attr in a and tag not in ("a",) and tag != "link":
                 self.links.append((attr, a[attr]))
             if attr in a and a[attr].startswith(("http://", "https://", "//")):
+                if tag == "link" and a.get("rel") == "canonical":
+                    continue
+                if tag == "meta":
+                    continue
                 self.ext.append(f"<{tag} {attr}={a[attr]}>")
         if tag in ("iframe", "frame", "object", "embed"): self.devtags += 1
     def handle_endtag(self, tag):
@@ -99,12 +103,12 @@ for rel in REQUIRED:
         check(dest.is_file(), f"{rel}: broken local link {target}")
         if frag and dest.is_file() and dest.suffix == ".html":
             check(f'id="{frag}"' in dest.read_text(), f"{rel}: broken fragment {target}")
-    for href in re.findall(r'href="([^"#][^"]*)"', html):
+    for href in re.findall(r'<a[^>]+href="([^"]+)"', html):
         if href.startswith(("http:", "https:", "//")):
             check(False, f"{rel}: external link {href}")
-        if href.endswith(".html"):
+        elif href.endswith(".html"):
             check((SITE / href).is_file(), f"{rel}: broken page link {href}")
-    required_terms = ["Verified", "edgeflow"]
+    required_terms = ["Verified", "edgeflow", "Host-verified SDK v2 pilot", "physical Android", "Expo custom development build", "M1–M10 language facade methods are gated"]
     for term in required_terms:
         check(term.lower() in text.lower(), f"{rel}: missing content term {term}")
     if c.pre and "badge verified" not in html and "badge proposed" not in html and "badge unverified" not in html:
@@ -119,6 +123,7 @@ for lang, terms in {
     "react-native.html": ["Expo Go", "development build", "capabilityReport", "closed"],
     "android-kotlin.html": ["Executor", "JNI", "AAR", "Unverified", "minSdk"],
     "ios-swift.html": ["XCFramework", "DispatchQueue", "Unverified", "CEdgeFlow"],
+    "package.html": ["@harsimranjit2004/edgeflow-sdk", "UNLICENSED", "Not published", "github.io/EdgeFlow"],
     "c-abi.html": ["151", "C11", "ef_engine_create", "struct_size"],
     "cli.html": ["edgeflow.cli.v1", "exit", "authenticity", "unverified"],
     "theory-streaming-observability.html": ["GAP", "payload_token", "disabled by default", "bounded"],
@@ -157,6 +162,12 @@ check("fetch(" not in js and "XMLHttpRequest" not in js and "http://" not in js 
       "JS external runtime dependency")
 check("aria-current" in index and "tabindex=\"-1\"" in index, "accessibility focus markers")
 check(total_pre >= 15, f"expected rich code examples, found {total_pre}")
+for extra in ("sitemap.xml", "robots.txt", ".nojekyll"):
+    check((SITE / extra).is_file(), f"missing site artifact {extra}")
+sitemap = (SITE / "sitemap.xml").read_text()
+for rel in REQUIRED:
+    check(f"https://harsimranjit2004.github.io/EdgeFlow/{rel}" in sitemap, f"sitemap missing {rel}")
+check("https://harsimranjit2004.github.io/EdgeFlow/" in (SITE / "package.html").read_text() or "github.io/EdgeFlow" in (SITE / "package.html").read_text(), "package discovery canonical URL")
 
 if fails:
     for f in fails: print(f"WEBSITE FAILURE: {f}")

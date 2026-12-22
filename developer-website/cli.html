@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Validate, inspect and digest canonical manifests with stable exit codes.">
 <meta name="keywords" content="cli manifest validate inspect digest sha256 integrity authenticity exit codes">
+<meta property="og:title" content="CLI &amp; Manifest Tooling — EdgeFlow SDK v2">
+<meta property="og:description" content="Validate, inspect and digest canonical manifests with stable exit codes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harsimranjit2004.github.io/EdgeFlow/cli.html">
+<meta name="theme-color" content="#0e1116">
+<link rel="canonical" href="https://harsimranjit2004.github.io/EdgeFlow/cli.html">
 <title>CLI &amp; Manifest Tooling — EdgeFlow SDK v2</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,6 +40,7 @@
 <a href="c-abi.html">C ABI</a>
 <a href="cli.html" aria-current="page">CLI &amp; Manifest Tooling</a>
 <a href="examples.html">Examples</a>
+<a href="package.html">Package &amp; Discovery</a>
 <a href="compatibility.html">Compatibility &amp; Release</a>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="api-surface.html">API Surface</a>
@@ -42,6 +49,7 @@
   </nav>
   <main id="main" class="content" tabindex="-1">
     <p class="crumbs"><a href="index.html">Docs</a> / CLI &amp; Manifest Tooling</p>
+    <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 <h1>CLI &amp; Manifest Tooling</h1>
 
 <section><p class="lede"><code>edgeflow-cli</code> is a host tool that reuses core's canonical manifest parser and SHA-256 implementation. It never installs, downloads or executes models by default.</p><h2 id="commands">Commands</h2><table><thead><tr><th>Command</th><th>Purpose</th><th>Side effects</th></tr></thead><tbody><tr><td><code>validate &lt;manifest&gt; [--artifacts-dir DIR]</code></td><td>Strict canonical manifest validation; optional artifact size/SHA-256 verification</td><td>Read-only</td></tr><tr><td><code>inspect &lt;manifest&gt;</code></td><td>Structured manifest report (model id, version, variant, digest, ops, artifacts)</td><td>Read-only</td></tr><tr><td><code>digest &lt;manifest&gt;</code></td><td>Canonical manifest digest (SHA-256 of canonical bytes)</td><td>Read-only</td></tr></tbody></table><p>Flags: <code>--json</code> emits stable schema <code>edgeflow.cli.v1</code>; <code>--require-installable</code> exits 5 for multi-artifact manifests (M1 install supports single artifact).</p></section>
@@ -66,7 +74,7 @@
 # exit 3/4/5: fail the job; do not parse a success from partial output
 </code></pre></div></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Tri-state capabilities; unknown is never supported.">
 <meta name="keywords" content="theory runtime capability snapshot stale unknown unsupported backend">
+<meta property="og:title" content="Runtime Capability Truthfulness — EdgeFlow SDK v2">
+<meta property="og:description" content="Tri-state capabilities; unknown is never supported.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harsimranjit2004.github.io/EdgeFlow/theory-runtime-capability.html">
+<meta name="theme-color" content="#0e1116">
+<link rel="canonical" href="https://harsimranjit2004.github.io/EdgeFlow/theory-runtime-capability.html">
 <title>Runtime Capability Truthfulness — EdgeFlow SDK v2</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,6 +40,7 @@
 <a href="c-abi.html">C ABI</a>
 <a href="cli.html">CLI &amp; Manifest Tooling</a>
 <a href="examples.html">Examples</a>
+<a href="package.html">Package &amp; Discovery</a>
 <a href="compatibility.html">Compatibility &amp; Release</a>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="api-surface.html">API Surface</a>
@@ -42,6 +49,7 @@
   </nav>
   <main id="main" class="content" tabindex="-1">
     <p class="crumbs"><a href="index.html">Docs</a> / Runtime Capability Truthfulness</p>
+    <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 <h1>Runtime Capability Truthfulness</h1>
 
 <section><p class="lede">Runtime capability truthfulness: <strong>unknown is never supported</strong>. EdgeFlow uses tri-state capability facts and provenance-bearing snapshots.</p><h2 id="tristate">Tri-state facts</h2><table><thead><tr><th>State</th><th>Meaning</th><th>Compatibility result</th></tr></thead><tbody><tr><td><code>EF_CAPABILITY_SUPPORTED</code></td><td>Observed/confirmed supported</td><td>May pass compatibility with matching contract</td></tr><tr><td><code>EF_CAPABILITY_UNSUPPORTED</code></td><td>Confirmed unavailable</td><td>Rejected (<code>EF_NOT_SUPPORTED</code> class)</td></tr><tr><td><code>EF_CAPABILITY_UNKNOWN</code></td><td>Not probed or not exposed</td><td>Conservative rejection / probe-needed; distinct from unsupported</td></tr></tbody></table><p>The host adapter reports operator inventory unknown (probe-needed) rather than guessing. Public headers never contain ExecuTorch or vendor types.</p></section>
@@ -49,7 +57,7 @@
 <section><h2 id="degradation">Adaptation is explicit and bounded</h2><ol><li>M9 adaptive policy consumes provenance-bearing signals (thermal, latency, admission, memory) and proposes level changes at safe boundaries.</li><li>Unknown/stale/conflicting signals are conservative: no optimistic upshift or quality change.</li><li>Fallback ladders are declared and approved; hidden model or backend swaps are rejected by tests.</li><li>Circuit breakers are scoped and deterministic; cancellations and caller-invalid outcomes never poison shared health.</li></ol></section>
 <section><h2 id="claims">What you may claim</h2><table><thead><tr><th>Claim</th><th>Evidence needed</th></tr></thead><tbody><tr><td>Host adapter capability snapshot</td><td>Host arm64 test + canonical snapshot key</td></tr><tr><td>Device backend/accelerator supported</td><td>Physical device probe + versioned evidence</td></tr><tr><td>Camera/native buffer zero-copy</td><td>Measured platform mapping/copy evidence; not claimed in M10/M14</td></tr></tbody></table></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

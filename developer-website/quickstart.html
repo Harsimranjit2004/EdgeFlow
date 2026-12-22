@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Install, prepare and predict in a clean development build.">
 <meta name="keywords" content="quickstart install react native android ios cli development build">
+<meta property="og:title" content="Quickstart — EdgeFlow SDK v2">
+<meta property="og:description" content="Install, prepare and predict in a clean development build.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harsimranjit2004.github.io/EdgeFlow/quickstart.html">
+<meta name="theme-color" content="#0e1116">
+<link rel="canonical" href="https://harsimranjit2004.github.io/EdgeFlow/quickstart.html">
 <title>Quickstart — EdgeFlow SDK v2</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,6 +40,7 @@
 <a href="c-abi.html">C ABI</a>
 <a href="cli.html">CLI &amp; Manifest Tooling</a>
 <a href="examples.html">Examples</a>
+<a href="package.html">Package &amp; Discovery</a>
 <a href="compatibility.html">Compatibility &amp; Release</a>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="api-surface.html">API Surface</a>
@@ -42,13 +49,14 @@
   </nav>
   <main id="main" class="content" tabindex="-1">
     <p class="crumbs"><a href="index.html">Docs</a> / Quickstart</p>
+    <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 <h1>Quickstart</h1>
 
 <p class="lede">This quickstart uses only the verified M0 workflow exposed by the M14 facade v2. Everything else is marked <span class="badge proposed">Proposed</span> or <span class="badge unverified">Unverified</span>.</p>
 <section>
 <h2 id="install">1. Choose your target</h2>
 <table><thead><tr><th>Target</th><th>Package</th><th>Build requirement</th><th>Evidence</th></tr></thead><tbody>
-<tr><td>React Native / Expo</td><td><code>@edgeflow/react-native</code> 2.0.0</td><td>Custom development build (Expo Go cannot load custom native modules)</td><td><span class="badge verified">Host tests 19/19</span></td></tr>
+<tr><td>React Native / Expo</td><td><code>@harsimranjit2004/edgeflow-sdk</code> 2.0.0</td><td>Custom development build (Expo Go cannot load custom native modules)</td><td><span class="badge verified">Host tests 19/19</span></td></tr>
 <tr><td>Android</td><td><code>dev.edgeflow.android</code> library</td><td>minSdk 26, JDK 17, Gradle 9.6</td><td><span class="badge verified">JVM tests</span> · <span class="badge unverified">Device</span></td></tr>
 <tr><td>iOS</td><td>SwiftPM <code>EdgeFlow</code></td><td>iOS 16+, Xcode 27.3, static <code>CEdgeFlow.xcframework</code></td><td><span class="badge verified">Host 22/22</span> · <span class="badge unverified">Device</span></td></tr>
 <tr><td>C</td><td><code>core/include/edgeflow/*.h</code></td><td>C11 / C++17, ABI v1</td><td><span class="badge verified">151/151</span></td></tr>
@@ -57,7 +65,7 @@
 <section>
 <h2 id="predict">2. Prepare and predict</h2>
 <div class="sample"><div class="sample-head"><span class="badge verified">Verified — React Native host contract</span><button class="copy" type="button">Copy</button></div>
-<pre><code>import { createEdgeFlow } from "@edgeflow/react-native";
+<pre><code>import { createEdgeFlow } from "@harsimranjit2004/edgeflow-sdk";
 
 const edgeflow = createEdgeFlow();
 if (!edgeflow.available) throw new Error(edgeflow.loadError ?? "unavailable");
@@ -83,7 +91,7 @@ try {
 <ul class="legend"><li><span class="badge verified">Verified</span> exercised by tests in this repository on host (JVM, Swift macOS, Node, C consumer).</li><li><span class="badge proposed">Proposed</span> planned or gated API; do not treat as copy/paste-ready.</li><li><span class="badge unverified">Unverified</span> requires physical device or provider evidence that was not available.</li></ul>
 </section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

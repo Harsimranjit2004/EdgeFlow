@@ -1,0 +1,109 @@
+name: W15 GitHub Release with checksummed artifacts (manual, draft)
+
+# Guardrails: manual dispatch only; protected environment `release`; repo
+# variable W15_RELEASE_APPROVED must be 'true'; license must be resolved on the
+# tagged commit (build_w15_release_assets.py --require-publish-ready enforces
+# package name/license/tarball checks). Creates a DRAFT release from the exact
+# tag and uploads only artifacts built from that tagged commit. No local
+# rebuild is uploaded. Owner publishes the draft after review.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Immutable source tag (must match package version)"
+        required: true
+        default: "sdk-v2.0.0"
+        type: string
+      confirm_release:
+        description: "Type CREATE DRAFT RELEASE sdk-v2.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: w15-github-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build assets from tag and create draft GitHub Release
+    if: github.repository == 'Harsimranjit2004/EdgeFlow' && vars.W15_RELEASE_APPROVED == 'true'
+    environment: release
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm_release }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRM" != "CREATE DRAFT RELEASE ${TAG}" ]; then
+            echo "confirmation text must be exactly: CREATE DRAFT RELEASE ${TAG}" >&2
+            exit 1
+          fi
+          case "$TAG" in
+            sdk-v2.0.0) ;;
+            *) echo "refusing unexpected tag: $TAG" >&2; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Verify tag is exact HEAD and not moved
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "${TAG}^{commit}")"
+          test -f "docs/releases/${TAG}.md"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run package tests and build source-tied release assets
+        run: |
+          set -euo pipefail
+          python3 scripts/check_m14_surface.py
+          cd bindings/react-native
+          npm ci
+          npm test
+          cd ../..
+          python3 scripts/build_w15_release_assets.py \
+            --tag "$TAG" --require-tag --require-publish-ready \
+            --out-dir release-assets | tee release-assets.log
+          cd release-assets && sha256sum -c SHA256SUMS
+
+      - name: Create draft GitHub Release with checksummed assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" \
+            release-assets/*.tgz \
+            release-assets/SHA256SUMS \
+            release-assets/release-manifest.json \
+            --verify-tag \
+            --draft \
+            --title "EdgeFlow SDK v2.0.0 — host-verified pilot" \
+            --notes-file "docs/releases/${TAG}.md"
+
+      - name: Verify release assets and record summary
+        if: always()
+        run: |
+          {
+            echo "## W15 GitHub Release"
+            echo "tag: ${{ inputs.tag }}"
+            echo "commit: $(git rev-parse HEAD)"
+            echo "mode: draft (owner publishes after review)"
+            [ -f release-assets/release-manifest.json ] && cat release-assets/release-manifest.json
+          } >> "$GITHUB_STEP_SUMMARY"

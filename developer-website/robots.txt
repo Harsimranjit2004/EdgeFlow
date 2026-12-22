@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://harsimranjit2004.github.io/EdgeFlow/sitemap.xml

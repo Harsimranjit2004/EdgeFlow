@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Opaque handles, borrowed input, owned output, exactly-once release.">
 <meta name="keywords" content="theory abi ownership handles buffers release double release lifetime">
+<meta property="og:title" content="ABI &amp; Ownership — EdgeFlow SDK v2">
+<meta property="og:description" content="Opaque handles, borrowed input, owned output, exactly-once release.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harsimranjit2004.github.io/EdgeFlow/theory-abi-ownership.html">
+<meta name="theme-color" content="#0e1116">
+<link rel="canonical" href="https://harsimranjit2004.github.io/EdgeFlow/theory-abi-ownership.html">
 <title>ABI &amp; Ownership — EdgeFlow SDK v2</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,6 +40,7 @@
 <a href="c-abi.html">C ABI</a>
 <a href="cli.html">CLI &amp; Manifest Tooling</a>
 <a href="examples.html">Examples</a>
+<a href="package.html">Package &amp; Discovery</a>
 <a href="compatibility.html">Compatibility &amp; Release</a>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="api-surface.html">API Surface</a>
@@ -42,6 +49,7 @@
   </nav>
   <main id="main" class="content" tabindex="-1">
     <p class="crumbs"><a href="index.html">Docs</a> / ABI &amp; Ownership</p>
+    <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 <h1>ABI &amp; Ownership</h1>
 
 <section><p class="lede">Ownership is the first thing to learn and the last thing to debug. The four rules below are enforced by core tests and mirrored by every wrapper.</p><h2 id="handles">Opaque handles</h2><ul><li>A handle (<code>ef_engine_t*</code>, <code>ef_predictor_t*</code>, <code>ef_run_t*</code>) is a map key in core — never a real object pointer and never dereferenced by a binding.</li><li>Each language wrapper owns one handle. <code>close()</code> releases it once and marks the wrapper closed locally.</li><li>Second <code>close()</code> is a no-op. Any call after close returns a local <code>INVALID_HANDLE</code> error without touching native code.</li><li>A handle from a different engine/process generation is rejected by core with a stable status, never undefined behavior.</li></ul></section>
@@ -60,7 +68,7 @@ predictor.close()
 // `result` is a Swift [Float] copy; closing the predictor does not invalidate it.</code></pre></div></section>
 <section><h2 id="shutdown">Shutdown order</h2><ol><li>Stop issuing new work and cancel or wait owned runs.</li><li>Close runs, then predictors, then the engine (reverse creation order).</li><li>Release any retained buffers or stream payload tokens.</li><li>Do not retain handles past app teardown; closed wrappers must never be reused.</li></ol></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Workflow examples for C, TypeScript, Kotlin and Swift with labels.">
 <meta name="keywords" content="examples c typescript kotlin swift predict run lifecycle model">
+<meta property="og:title" content="Examples — EdgeFlow SDK v2">
+<meta property="og:description" content="Workflow examples for C, TypeScript, Kotlin and Swift with labels.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harsimranjit2004.github.io/EdgeFlow/examples.html">
+<meta name="theme-color" content="#0e1116">
+<link rel="canonical" href="https://harsimranjit2004.github.io/EdgeFlow/examples.html">
 <title>Examples — EdgeFlow SDK v2</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,6 +40,7 @@
 <a href="c-abi.html">C ABI</a>
 <a href="cli.html">CLI &amp; Manifest Tooling</a>
 <a href="examples.html" aria-current="page">Examples</a>
+<a href="package.html">Package &amp; Discovery</a>
 <a href="compatibility.html">Compatibility &amp; Release</a>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="api-surface.html">API Surface</a>
@@ -42,6 +49,7 @@
   </nav>
   <main id="main" class="content" tabindex="-1">
     <p class="crumbs"><a href="index.html">Docs</a> / Examples</p>
+    <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 <h1>Examples</h1>
 
 <section><p class="lede">Copy-ready examples exist only for the verified M0 workflow. Advanced domain snippets are marked proposed and must not be treated as final language API.</p><h2 id="ts">TypeScript — predict via run with timeout</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — host contract tests</span><button class="copy" type="button">Copy</button></div><pre><code>const predictor = await engine.createPredictor("tinycnn");
@@ -79,7 +87,7 @@ if (st != EF_OK) {
 // core/include/edgeflow/*.h for verified C ABI contracts and tests.
 // Language binding exposure is reported as gated in SDK v2 capability rows.</code></pre></div><p>See <a href="api-surface.html">API Surface</a> for the exact M0 workflow methods and gated domains. The C ABI remains available to native integrators with the ownership rules in <a href="theory-abi-ownership.html">ABI &amp; Ownership</a>.</p></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>
