@@ -1,14 +1,14 @@
 {
   "gate": "m2_trust_integrity",
   "policy": "ADR-0019",
-  "generated_utc": "2026-12-22T03:06:05Z",
+  "generated_utc": "2026-12-22T03:08:32Z",
   "platform": {
     "system": "macOS-26.6.2-arm64-arm-64bit",
     "machine": "arm64",
     "python": "3.9.6"
   },
   "source_revision": {
-    "commit": "70f349620175558f252e7d149d1feda4c211c0dd",
+    "commit": "fc97c17613859e2a190cd16ac0ec0430bf82414d",
     "dirty": true
   },
   "artifacts": {
@@ -101,7 +101,7 @@
   ],
   "metrics": {
     "large_integrity_bytes": "16777216",
-    "large_integrity_ms": "183.954"
+    "large_integrity_ms": "184.411"
   },
   "threat_matrix": [
     {
