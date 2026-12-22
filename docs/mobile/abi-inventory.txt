@@ -2,6 +2,9 @@
 # Mobile facades may call the frozen M0 set of 21 functions (ADR-0011); the
 # ef_model_* symbols are the additive M1 model-management ABI (ADR-0018) and the
 # ef_trust_* / ef_integrity_* symbols are the additive M2 trust/integrity ABI (ADR-0019).
+# ef_runtime_* symbols are the additive M3 runtime-adapter ABI (ADR-0020); they
+# are runtime-neutral (no ExecuTorch types or headers in public headers) and do
+# not change the frozen 21-function M0 facade boundary.
 ef_buf_create
 ef_buf_data
 ef_buf_release
@@ -59,3 +62,9 @@ ef_trust_store_get_state
 ef_trust_verify_manifest
 ef_integrity_verify_file
 ef_model_import_signed
+ef_runtime_probe_capabilities
+ef_runtime_capabilities_finalize
+ef_runtime_capabilities_serialize
+ef_runtime_capabilities_is_stale
+ef_runtime_resolve_model
+ef_runtime_predictor_create

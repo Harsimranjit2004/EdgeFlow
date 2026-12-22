@@ -657,6 +657,37 @@ std::string ModelRegistry::staging_root() const {
     return (fs::path(root_) / "staging").string();
 }
 
+ef_status_t ModelRegistry::artifact_path(
+    const std::string& model_id,
+    std::int64_t version,
+    const std::string& variant,
+    std::string* out_path,
+    std::string* out_sha256,
+    std::uint64_t* out_size,
+    std::string* error) const {
+    if (out_path == nullptr) return fail(error, EF_INVALID_ARGUMENT, "artifact path output is null");
+    std::lock_guard<std::mutex> lock(mutex_);
+    const ModelKey key{model_id, version, variant};
+    const auto it = data_.records.find(key);
+    if (it == data_.records.end()) return fail(error, EF_NOT_FOUND, "model record not found");
+    if (!it->second.manifest_loaded || it->second.manifest.artifacts.size() != 1) {
+        return fail(error, EF_INVALID_STATE, "model metadata or artifact inventory is unavailable");
+    }
+    const ArtifactData& artifact = it->second.manifest.artifacts[0];
+    const std::string path = blob_path(artifact.sha256);
+    std::error_code ec;
+    if (!fs::exists(path, ec) || !fs::is_regular_file(path, ec)) {
+        return fail(error, EF_NOT_FOUND, "artifact blob is missing");
+    }
+    if (fs::file_size(path, ec) != artifact.size_bytes || ec) {
+        return fail(error, EF_INTEGRITY, "artifact blob size does not match manifest");
+    }
+    *out_path = path;
+    if (out_sha256 != nullptr) *out_sha256 = artifact.sha256;
+    if (out_size != nullptr) *out_size = artifact.size_bytes;
+    return EF_OK;
+}
+
 ef_status_t ModelRegistry::check_manifest_compatible(
     const ManifestData& manifest,
     const ef_capability_snapshot_t* snapshot,

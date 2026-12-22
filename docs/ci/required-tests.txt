@@ -50,3 +50,6 @@ EdgeFlowModelLifecycleTest
 EdgeFlowModelAbiTest
 EdgeFlowTrustIntegrityTest
 EdgeFlowTrustAbiTest
+EdgeFlowRuntimeAdapterUnitTest
+EdgeFlowRuntimeCapabilitiesUnitTest
+EdgeFlowRuntimeAbiTest

@@ -6,8 +6,11 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/api/c_api_buf.cpp
     src/api/c_api_model.cpp
     src/api/c_api_trust.cpp
+    src/api/c_api_runtime.cpp
     src/api/c_api_predictor.cpp
     src/api/c_api_run.cpp
+    src/adapter/runtime_provider.cpp
+    src/adapter/runtime_adapter_bridge.cpp
     src/buffer/buffer.cpp
     src/buffer/output_owner.cpp
     src/compat/compatibility.cpp
@@ -30,6 +33,7 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/model/sha256.cpp
     src/predictor/predictor.cpp
     src/run/run.cpp
+    src/runtime/runtime_capabilities.cpp
     src/tensor/dtype.cpp
     src/tensor/tensor_validation.cpp
     src/trust/ed25519.cpp

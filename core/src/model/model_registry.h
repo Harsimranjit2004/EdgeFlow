@@ -192,6 +192,14 @@ public:
     void fill_record(const ModelKey& key, const Record& record, ef_model_record_t* out) const;
     void export_record(const ModelKey& key, const Record& record, ef_model_record_t* out) const;
     std::string staging_root() const;
+    ef_status_t artifact_path(
+        const std::string& model_id,
+        std::int64_t version,
+        const std::string& variant,
+        std::string* out_path,
+        std::string* out_sha256,
+        std::uint64_t* out_size,
+        std::string* error) const;
     ef_status_t check_manifest_compatible(
         const ManifestData& manifest,
         const ef_capability_snapshot_t* snapshot,

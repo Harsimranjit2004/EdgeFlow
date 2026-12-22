@@ -1,5 +1,7 @@
 #pragma once
 
+#include <edgeflow/ef_runtime.h>
+
 #include <string>
 
 #include "compat/compatibility.h"
@@ -20,6 +22,10 @@ namespace edgeflow::adapter::executorch {
 // and nothing process-wide is cached. Internal only: never declared from
 // core/include/edgeflow/.
 compat::RuntimeCapabilities executorch_runtime_capabilities();
+
+// M3-A02/A04 provenance-bearing capability snapshot (runtime-neutral C ABI
+// struct; snapshot_key is computed by ef_runtime_probe_capabilities/finalize).
+ef_runtime_capabilities_t executorch_runtime_capability_snapshot();
 
 // Same report for an explicit build identity. Lets tests prove that a version
 // or commit change produces a different report_version, and that the record is
