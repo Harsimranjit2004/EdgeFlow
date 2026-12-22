@@ -135,3 +135,16 @@ ef_predictor_resolve
 ef_predictor_create_from_resolution
 ef_predictor_spec_serialize
 ef_predictor_spec_deserialize
+# ef_failure_*/ef_retry_*/ef_reliability_*/ef_fallback_*/ef_adaptive_* symbols are the additive M9 reliability-and-adaptive ABI (ADR-0026); runtime-neutral, M3/M4/M5/M6/M8 owners preserved.
+ef_failure_classify
+ef_retry_decide
+ef_reliability_engine_create
+ef_reliability_engine_destroy
+ef_reliability_engine_allow
+ef_reliability_engine_record
+ef_reliability_engine_get_breaker
+ef_reliability_engine_reset_breaker
+ef_fallback_decide
+ef_fallback_recovery_decide
+ef_adaptive_evaluate
+ef_reliability_publish_attempt

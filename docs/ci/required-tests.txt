@@ -63,3 +63,5 @@ EdgeFlowTelemetryUnitTest
 EdgeFlowTelemetryAbiTest
 EdgeFlowContractUnitTest
 EdgeFlowContractAbiTest
+EdgeFlowReliabilityUnitTest
+EdgeFlowReliabilityAbiTest

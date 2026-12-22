@@ -15,6 +15,8 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/contract/predictor_registry.cpp
     src/api/c_api_contract.cpp
     src/api/c_api_contract_predictor.cpp
+    src/reliability/reliability.cpp
+    src/api/c_api_reliability.cpp
     src/api/c_api_predictor.cpp
     src/api/c_api_run.cpp
     src/adapter/runtime_provider.cpp

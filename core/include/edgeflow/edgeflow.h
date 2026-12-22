@@ -16,5 +16,6 @@
 #include "ef_pipeline.h"
 #include "ef_telemetry.h"
 #include "ef_contract.h"
+#include "ef_reliability.h"
 
 #endif
