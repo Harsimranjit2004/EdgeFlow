@@ -28,7 +28,7 @@
   },
   "failures": [],
   "gate": "w15_public_distribution",
-  "generated_utc": "2026-12-22T07:08:34Z",
+  "generated_utc": "2026-12-22T07:23:37Z",
   "matrix": [
     {
       "note": "one proposed name across public metadata; channels.json matrix; license/name/npm-auth blockers; rollback steps",
@@ -41,9 +41,9 @@
       "status": "Pass"
     },
     {
-      "note": "publish workflow prepared (manual confirmation, NPM_PUBLISH_APPROVED, protected env, id-token write, --require-publish-ready, --access public --provenance); license UNLICENSED/no LICENSE and no npm auth prevent publication",
+      "note": "published @harsimranjit/edgeflow-sdk@2.0.0 via approved security-key web ceremony; clean consumer install verified; trusted publisher for future CI publishes pending",
       "requirement": "npm-publication",
-      "status": "Blocked"
+      "status": "Pass (published)"
     },
     {
       "note": "19 static pages + package.html + sitemap/robots/.nojekyll + per-page pilot banner/device-check list; local HTTP preview 200; links/labels/accessibility/contrast pass",
@@ -108,9 +108,10 @@
   ],
   "metrics": {
     "npm_tarball": "harsimranjit-edgeflow-sdk-2.0.0.tgz",
-    "npm_tarball_sha256": "5010eeb7c34178f292b630f3262c50890a5907cca0dd9eab9417ca2cc1f770a3",
+    "npm_tarball_sha256": "2e31a539a4887664f521d35cf9320a85da8e941e9a4bef7f628cba684719a619",
     "publishing_blockers": [
-      "npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured"
+      "npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured",
+      "README missing pilot disclosure / missing device checks"
     ],
     "site_preview_urls": [
       "/index.html",
@@ -119,7 +120,7 @@
       "/assets/site.js",
       "/sitemap.xml"
     ],
-    "source_archive_sha256": "bcfa5e8feebac54aeb98960735bee25a83c8d303bbcb4c4fe5b4e3b3002cf1f9",
+    "source_archive_sha256": "e205f85707abf79408796b280521da1bc1d8131de9392f00e14e9984e5e309f8",
     "website_pages": 19,
     "website_samples": 22
   },
@@ -145,7 +146,8 @@
   "platform": "Darwin-25.6.0-arm64-64bit",
   "policy": "ADR-0029",
   "publishing_blockers": [
-    "npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured"
+    "npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured",
+    "README missing pilot disclosure / missing device checks"
   ],
   "rollback_steps": [
     "keep previous exact package version/checksum; npm unpublish only per registry policy or publish replacement patch with deprecation notice",
@@ -155,7 +157,7 @@
   ],
   "sdk_version": "2.0.0",
   "source_revision": {
-    "commit": "c756b6630c007f616fe711075eeea738e012de82",
+    "commit": "c72d3e0ae122b65ea5a13f05180f1a7d23e89256",
     "dirty": false,
     "status": ""
   },
