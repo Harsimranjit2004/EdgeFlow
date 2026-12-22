@@ -20,7 +20,7 @@
   },
   "failures": [],
   "gate": "m14_sdk_release",
-  "generated_utc": "2026-12-22T06:14:04Z",
+  "generated_utc": "2026-12-22T06:15:22Z",
   "matrix": [
     {
       "note": "151/151 C exports audited; 20 status codes; 11 capability rows; TS/Kotlin/Swift parity script passes",
@@ -121,7 +121,7 @@
     "npm_tarball_name": "edgeflow-react-native-2.0.0.tgz",
     "npm_tarball_sha256": "51a6c697234838751eefdcb00b87bfa4d79f48ccfb5235faccc8dcfa0559ad39",
     "react_native_tests": 19,
-    "swift_tests": 4,
+    "swift_tests": 22,
     "website_code_samples": 21,
     "website_pages": 18
   },
@@ -142,7 +142,7 @@
   },
   "sdk_version": "2.0.0",
   "source_revision": {
-    "commit": "4f001d320df3395c786a6bcf65400a5bfdb4852e",
+    "commit": "33fc6cdb0cc785c07c095c33e96b81172e9a1400",
     "dirty": false,
     "status": ""
   },
