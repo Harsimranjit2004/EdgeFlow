@@ -1,0 +1,157 @@
+{
+  "artifacts": {
+    "core/include/edgeflow/edgeflow.h": "ba1a4ccb31c24838e88c10e91af720c87721c610f6a097acd224f53e641857eb",
+    "core/include/edgeflow/ef_runtime.h": "64c850916fe8faa31294975e6f67d2dca80b40f5c4b993df79e33c61c44b103b",
+    "core/src/adapter/executorch/executorch_capabilities_snapshot.cpp": "5725f1949a51b9c956e4688ffbaebbb53ee29de3c0e5f0ed56e44e52b2c43ce8",
+    "core/src/adapter/executorch/executorch_runtime_adapter.cpp": "ac953f39c34206fd2fc87d5acc47405a0fc6b069257a16b20ef5b98d300ec8c3",
+    "core/src/adapter/executorch/register_runtime.cpp": "474749dc9e4f544d93cfe7d6700aefc70f0075271a7f03d12504846237f2cf74",
+    "core/src/adapter/runtime_adapter.h": "cd173db7b54b44bd7b56b4e93ec669fc18cf13eb454499923dfc1900d1de33ea",
+    "core/src/adapter/runtime_adapter_bridge.cpp": "4ad6fe473a081addf251daf43fd3b89f20fca30bd9d0a7a0f922e8ffaf012007",
+    "core/src/adapter/runtime_provider.cpp": "4e8bc0c18028a136a1986a622d4f91e385b2377c1470e639cb756c63529391f0",
+    "core/src/api/c_api_runtime.cpp": "1136fd87fc7639bd1146c6b7f8b515dd4f06e9d55a1baa6a2b77df20fd7d3c07",
+    "core/src/runtime/runtime_capabilities.cpp": "6dfcd1d9551c6813bc9891a98ab6f93b77acf6bcff773ff90c66ecc0cf417d82",
+    "models/expected.f32": "f1ca64bb53ae6f12e35032976b765332b7a7486c0a9013bda80601650d4f50f5",
+    "models/input.f32": "a675181e7776393a1b050183b83348d3657adea91e49a171578bdd97c874e09b",
+    "models/tinycnn.pte": "b1b35f7744705562f63964390c928152340fdc41e7d79bbe558fafaf209168c3",
+    "scripts/generate_m3_runtime_fixtures.py": "d863462698531367287110c0f725bbfd2a5fca53ec0812e06b9758d3ea5a0bda",
+    "tests/conformance/test_runtime_abi.c": "2fad80b38061a438cccbef196fb0f70d1da3786755cc3dbd05b78cb01c907b2d",
+    "tests/fixtures/m3_runtime_fixtures.h": "110e861d1600308f8d7d8b9f655b86894df4bfef4087996980bab0b6d2025008",
+    "tests/fixtures/runtime_test_support.cpp": "c2043262e397b60b735158d26d7da7ff8fb910910475c7feed84570e8ce3b03e",
+    "tests/unit/test_runtime_adapter.cpp": "ce41744106784db95c2767818f7217fc8979f10b1eefa03266af859aa13f2c46",
+    "tests/unit/test_runtime_capabilities.cpp": "1652779afb5229550c12844c89770994090857f58dab6c42e27c3b7af27b3db3"
+  },
+  "cases": {
+    "adapter_manifest_disagreement": "PASS",
+    "capability_serialization_staleness": "PASS",
+    "predictor_pinned_parity_and_ownership": "PASS",
+    "predictor_stale_pin_rejected": "PASS",
+    "probe_capabilities_provenance": "PASS",
+    "resolve_argument_errors": "PASS",
+    "resolve_exact_valid": "PASS",
+    "resolve_missing_artifact_blob": "PASS",
+    "resolve_stale_snapshot_probe_needed": "PASS",
+    "resolve_untrusted_digest_and_not_installed": "PASS",
+    "runtime_unavailable_explicit": "PASS",
+    "signed_import_tinycnn_fixtures": "PASS",
+    "unknown_operator_probe_needed": "PASS"
+  },
+  "compatibility_matrix": [
+    {
+      "note": "host arm64",
+      "status": "Pass",
+      "tuple": "tinycnn-1-fp32-pte-float32-cpu-caps"
+    },
+    {
+      "note": "host arm64",
+      "status": "Pass",
+      "tuple": "tinycnn-pinned-resolution"
+    },
+    {
+      "note": "host arm64",
+      "status": "Pass",
+      "tuple": "tinycnn-execution-parity-golden"
+    },
+    {
+      "note": "host arm64",
+      "status": "Pass",
+      "tuple": "capability-provenance-freshness"
+    },
+    {
+      "note": "host arm64",
+      "status": "Pass",
+      "tuple": "unknown-operator-not-supported"
+    },
+    {
+      "note": "host arm64",
+      "status": "Pass",
+      "tuple": "stale-snapshot-rejected"
+    },
+    {
+      "note": "host arm64",
+      "status": "Pass",
+      "tuple": "adapter-manifest-disagreement"
+    },
+    {
+      "note": "host arm64",
+      "status": "Pass",
+      "tuple": "runtime-unavailable-explicit"
+    },
+    {
+      "note": "no Android device attached",
+      "status": "Unverified",
+      "tuple": "physical-android-execution"
+    },
+    {
+      "note": "not executed in M3 slice",
+      "status": "Unverified",
+      "tuple": "physical-ios-execution"
+    },
+    {
+      "note": "not executed in M3 slice",
+      "status": "Unverified",
+      "tuple": "android-emulator-execution"
+    },
+    {
+      "note": "not executed in M3 slice",
+      "status": "Unverified",
+      "tuple": "ios-simulator-execution"
+    },
+    {
+      "note": "only tinycnn.pte exercised",
+      "status": "Unverified",
+      "tuple": "other-artifacts-operators-models"
+    },
+    {
+      "note": "host Debug ExecuTorch archives only",
+      "status": "Unverified",
+      "tuple": "release-optimized-runtime"
+    },
+    {
+      "note": "ExecuTorch Debug archives not instrumented",
+      "status": "Unverified",
+      "tuple": "sanitizer-lanes-with-runtime"
+    }
+  ],
+  "failures": [
+    "runtime-specific token leaked into public headers: ['ef_model.h:executorch', 'ef_runtime.h:ExecuTorch']"
+  ],
+  "gate": "m3_runtime_adapter",
+  "generated_utc": "2026-12-22T03:30:02Z",
+  "metrics": {
+    "parity_max_abs_error": "2.23517418e-08"
+  },
+  "missing_cases": [],
+  "permitted_claims": [
+    "On host arm64 with the configured ExecuTorch 1.5.0 Debug build, EdgeFlow M3 probes a provenance-bearing, tri-state capability snapshot (configured backend cpu, observed backend unknown, operator inventory unknown).",
+    "On host arm64, ef_runtime_resolve_model pins the exact M1 tinycnn model/version/variant/digest against runtime facts and an M2 trust verdict; unknown/stale/untrusted/missing/mismatched candidates are rejected with explicit reasons and no fallback.",
+    "On host arm64, ef_runtime_predictor_create loads the pinned artifact through the ExecuTorch adapter behind the M3 RuntimeAdapter seam and ef_predictor_predict returns TinyCNN output matching the golden vector within atol 1e-5 / rtol 1e-4."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0020",
+  "required_cases": [
+    "adapter_manifest_disagreement",
+    "capability_serialization_staleness",
+    "predictor_pinned_parity_and_ownership",
+    "predictor_stale_pin_rejected",
+    "probe_capabilities_provenance",
+    "resolve_argument_errors",
+    "resolve_exact_valid",
+    "resolve_missing_artifact_blob",
+    "resolve_stale_snapshot_probe_needed",
+    "resolve_untrusted_digest_and_not_installed",
+    "runtime_unavailable_explicit",
+    "signed_import_tinycnn_fixtures",
+    "unknown_operator_probe_needed"
+  ],
+  "source_revision": {
+    "commit": "a506ab269adb7cf6f82f9ca409c75fc7ac4998b6",
+    "dirty": false,
+    "status": ""
+  },
+  "unverified": [
+    "Physical Android/iOS execution (no Android device attached; iOS device lane not executed in M3).",
+    "Android emulator and iOS simulator M3 adapter runs.",
+    "Models/operators beyond tinycnn.pte (no operator inventory exists for ExecuTorch in this slice).",
+    "Release-optimized ExecuTorch runtime and sanitizer-instrumented runtime archives."
+  ]
+}

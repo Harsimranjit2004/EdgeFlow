@@ -1,0 +1,167 @@
+## M3 unit: EdgeFlowRuntimeAdapterUnitTest
+$ build/edgeflow_runtime_adapter_test
+exit=0
+M3 adapter seam contract OK
+
+
+## M3 unit: EdgeFlowRuntimeCapabilitiesUnitTest
+$ build/edgeflow_runtime_capabilities_test
+exit=0
+M3 capability provenance/staleness unit OK
+
+
+## M3 C11 conformance: EdgeFlowRuntimeAbiTest
+$ build/edgeflow_runtime_abi_test /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/models/tinycnn.pte /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/models/input.f32 /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/models/expected.f32
+exit=0
+M3_CASE probe_capabilities_provenance PASS
+M3_CASE capability_serialization_staleness PASS
+M3_CASE signed_import_tinycnn_fixtures PASS
+M3_CASE resolve_exact_valid PASS
+M3_METRIC parity_max_abs_error 2.23517418e-08
+M3_CASE predictor_pinned_parity_and_ownership PASS
+M3_CASE unknown_operator_probe_needed PASS
+M3_CASE resolve_untrusted_digest_and_not_installed PASS
+M3_CASE resolve_stale_snapshot_probe_needed PASS
+M3_CASE resolve_argument_errors PASS
+M3_CASE adapter_manifest_disagreement PASS
+M3_CASE predictor_stale_pin_rejected PASS
+M3_CASE resolve_missing_artifact_blob PASS
+M3_CASE runtime_unavailable_explicit PASS
+M3 ABI OK: runtime capability provenance, pinned resolution, real adapter predictor path passed
+
+
+## Public ABI inventory
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/check_public_abi.py
+exit=0
+public ABI: 63 EF_API declaration(s) in headers, 63 name(s) in inventory
+Public ABI inventory OK: 63 approved functions match the headers
+
+
+## Public header runtime-neutrality check
+FAIL: ['ef_model.h:executorch', 'ef_runtime.h:ExecuTorch']
+
+## Full host ctest suite
+$ ctest --test-dir build --output-on-failure
+exit=0
+Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
+      Start  1: NumericalParityUnitTests
+ 1/53 Test  #1: NumericalParityUnitTests .........................   Passed    0.22 sec
+      Start  2: FixtureVerificationUnitTests
+ 2/53 Test  #2: FixtureVerificationUnitTests .....................   Passed    0.08 sec
+      Start  3: MobileAbiInventoryTest
+ 3/53 Test  #3: MobileAbiInventoryTest ...........................   Passed    0.01 sec
+      Start  4: MobileConformanceContractTest
+ 4/53 Test  #4: MobileConformanceContractTest ....................   Passed    0.01 sec
+      Start  5: TinyCNNNumericalParity
+ 5/53 Test  #5: TinyCNNNumericalParity ...........................   Passed    1.83 sec
+      Start  6: InputBindingNegativeTests
+ 6/53 Test  #6: InputBindingNegativeTests ........................   Passed    0.02 sec
+      Start  7: NativeLifecycleSmoke
+ 7/53 Test  #7: NativeLifecycleSmoke .............................   Passed    0.04 sec
+      Start  8: EdgeFlowExecuTorchAdapterTest
+ 8/53 Test  #8: EdgeFlowExecuTorchAdapterTest ....................   Passed   14.35 sec
+      Start  9: EdgeFlowPredictorExecutorchAbiTest
+ 9/53 Test  #9: EdgeFlowPredictorExecutorchAbiTest ...............   Passed    0.36 sec
+      Start 10: EdgeFlowM0HostE2eTest
+10/53 Test #10: EdgeFlowM0HostE2eTest ............................   Passed   13.84 sec
+      Start 11: EdgeFlowM0LifecycleCountersTest
+11/53 Test #11: EdgeFlowM0LifecycleCountersTest ..................   Passed   13.56 sec
+      Start 12: EdgeFlowFaceMeshE2eTest
+12/53 Test #12: EdgeFlowFaceMeshE2eTest ..........................   Passed    7.72 sec
+      Start 13: EdgeFlowExecuTorchCapabilitiesTest
+13/53 Test #13: EdgeFlowExecuTorchCapabilitiesTest ...............   Passed    0.00 sec
+      Start 14: EdgeFlowCompatibilityMatrixTest
+14/53 Test #14: EdgeFlowCompatibilityMatrixTest ..................   Passed    0.00 sec
+      Start 15: EdgeFlowExecuTorchCompatibilityIntegrationTest
+15/53 Test #15: EdgeFlowExecuTorchCompatibilityIntegrationTest ...   Passed    0.03 sec
+      Start 16: EdgeFlowRuntimeAbiTest
+16/53 Test #16: EdgeFlowRuntimeAbiTest ...........................   Passed    0.53 sec
+      Start 17: EdgeFlowCoreTest
+17/53 Test #17: EdgeFlowCoreTest .................................   Passed    0.00 sec
+      Start 18: EdgeFlowEngineUnitTest
+18/53 Test #18: EdgeFlowEngineUnitTest ...........................   Passed    0.00 sec
+      Start 19: EdgeFlowHandleRegistryUnitTest
+19/53 Test #19: EdgeFlowHandleRegistryUnitTest ...................   Passed    0.01 sec
+      Start 20: EdgeFlowBufferUnitTest
+20/53 Test #20: EdgeFlowBufferUnitTest ...........................   Passed    0.00 sec
+      Start 21: EdgeFlowPublicHeaderTest
+21/53 Test #21: EdgeFlowPublicHeaderTest .........................   Passed    0.00 sec
+      Start 22: EdgeFlowTensorLayoutTest
+22/53 Test #22: EdgeFlowTensorLayoutTest .........................   Passed    0.00 sec
+      Start 23: EdgeFlowModelLifecycleTest
+23/53 Test #23: EdgeFlowModelLifecycleTest .......................   Passed    0.03 sec
+      Start 24: EdgeFlowRuntimeAdapterUnitTest
+24/53 Test #24: EdgeFlowRuntimeAdapterUnitTest ...................   Passed    0.00 sec
+      Start 25: EdgeFlowRuntimeCapabilitiesUnitTest
+25/53 Test #25: EdgeFlowRuntimeCapabilitiesUnitTest ..............   Passed    0.00 sec
+      Start 26: EdgeFlowTrustIntegrityTest
+26/53 Test #26: EdgeFlowTrustIntegrityTest .......................   Passed    0.66 sec
+      Start 27: EdgeFlowTrustAbiTest
+27/53 Test #27: EdgeFlowTrustAbiTest .............................   Passed    0.29 sec
+      Start 28: EdgeFlowModelAbiTest
+28/53 Test #28: EdgeFlowModelAbiTest .............................   Passed    0.01 sec
+      Start 29: EdgeFlowDtypeTest
+29/53 Test #29: EdgeFlowDtypeTest ................................   Passed    0.00 sec
+      Start 30: EdgeFlowTensorSpecTest
+30/53 Test #30: EdgeFlowTensorSpecTest ...........................   Passed    0.00 sec
+      Start 31: EdgeFlowTensorValidationTest
+31/53 Test #31: EdgeFlowTensorValidationTest .....................   Passed    0.00 sec
+      Start 32: EdgeFlowErrorUnitTest
+32/53 Test #32: EdgeFlowErrorUnitTest ............................   Passed    0.00 sec
+      Start 33: EdgeFlowHandleTableTest
+33/53 Test #33: EdgeFlowHandleTableTest ..........................   Passed    0.00 sec
+      Start 34: EdgeFlowEngineConfigTest
+34/53 Test #34: EdgeFlowEngineConfigTest .........................   Passed    0.00 sec
+      Start 35: EdgeFlowEngineLifecycleTest
+35/53 Test #35: EdgeFlowEngineLifecycleTest ......................   Passed    0.00 sec
+      Start 36: EdgeFlowBufferAbiTest
+36/53 Test #36: EdgeFlowBufferAbiTest ............................   Passed    0.00 sec
+      Start 37: EdgeFlowPredictorUnitTest
+37/53 Test #37: EdgeFlowPredictorUnitTest ........................   Passed    0.00 sec
+      Start 38: EdgeFlowPredictorAbiTest
+38/53 Test #38: EdgeFlowPredictorAbiTest .........................   Passed    0.00 sec
+      Start 39: EdgeFlowRunUnitTest
+39/53 Test #39: EdgeFlowRunUnitTest ..............................   Passed    0.01 sec
+      Start 40: EdgeFlowRunAbiTest
+40/53 Test #40: EdgeFlowRunAbiTest ...............................   Passed    0.00 sec
+      Start 41: EdgeFlowAbiLayoutTest
+41/53 Test #41: EdgeFlowAbiLayoutTest ............................   Passed    0.00 sec
+      Start 42: EdgeFlowAbiFrozenTest
+42/53 Test #42: EdgeFlowAbiFrozenTest ............................   Passed    0.00 sec
+      Start 43: EdgeFlowNegativeMatrixTest
+43/53 Test #43: EdgeFlowNegativeMatrixTest .......................   Passed    0.00 sec
+      Start 44: EdgeFlowAdapterContractTest
+44/53 Test #44: EdgeFlowAdapterContractTest ......................   Passed    0.00 sec
+      Start 45: EdgeFlowCompatibilityResolverTest
+45/53 Test #45: EdgeFlowCompatibilityResolverTest ................   Passed    0.00 sec
+      Start 46: EdgeFlowModelRequirementsTest
+46/53 Test #46: EdgeFlowModelRequirementsTest ....................   Passed    0.00 sec
+      Start 47: EdgeFlowCompatibilityRulesTest
+47/53 Test #47: EdgeFlowCompatibilityRulesTest ...................   Passed    0.00 sec
+      Start 48: EdgeFlowCandidateResolutionTest
+48/53 Test #48: EdgeFlowCandidateResolutionTest ..................   Passed    0.00 sec
+      Start 49: EdgeFlowResourceAccountingTest
+49/53 Test #49: EdgeFlowResourceAccountingTest ...................   Passed    0.00 sec
+      Start 50: EdgeFlowResourceBudgetTest
+50/53 Test #50: EdgeFlowResourceBudgetTest .......................   Passed    0.00 sec
+      Start 51: EdgeFlowResourceGovernorTest
+51/53 Test #51: EdgeFlowResourceGovernorTest .....................   Passed    0.00 sec
+      Start 52: EdgeFlowResourceConcurrencyTest
+52/53 Test #52: EdgeFlowResourceConcurrencyTest ..................   Passed    0.01 sec
+      Start 53: EdgeFlowMobileBoundaryTest
+53/53 Test #53: EdgeFlowMobileBoundaryTest .......................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 53
+
+Label Time Summary:
+conformance        =  22.23 sec*proc (14 tests)
+core               =   1.06 sec*proc (35 tests)
+integration        =  29.82 sec*proc (6 tests)
+python             =   2.22 sec*proc (7 tests)
+requires-et        =  51.75 sec*proc (11 tests)
+requires-model     =  51.74 sec*proc (9 tests)
+requires-python    =   2.22 sec*proc (7 tests)
+unit               =   1.07 sec*proc (30 tests)
+
+Total Test time (real) =  53.68 sec
+
