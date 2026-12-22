@@ -1,0 +1,271 @@
+{
+  "artifacts": {
+    "core/include/edgeflow/edgeflow.h": "6ef1fd9175473c63d0767070e8bffbf003cb4d7aa9809bd2bb152ea0db07edb7",
+    "core/include/edgeflow/ef_contract.h": "408432c37fdc8fe1720e070abd41f498e5d2b155cb5dec1940e59ebc75b020ad",
+    "core/src/api/c_api_contract.cpp": "9ae14100c0ad6d1e68dcfc3c331399ba671c3011668515eb425504570b3293db",
+    "core/src/api/c_api_contract_predictor.cpp": "efcf6a05c06f1a6d6da7293a1c22de32101ba0f995c18183b2cf401872ce72b6",
+    "core/src/contract/contract_engine.cpp": "da70cc0e62f3664a92569b277fee3e8dc642241ebc048946eecb385b3335bfc5",
+    "core/src/contract/contract_engine.h": "f37aabf50f49dd722c1b3da1677cd30d23d767cdb9cd35a4a8d27538244da25f",
+    "core/src/contract/predictor_registry.cpp": "db5b0a090dad891e39576e526e4446c558b9260c0e136ac73c75e00ff081cd4c",
+    "core/src/contract/predictor_registry.h": "05463bde49b3f77524de22b815e6c46b26f06e7e044212fcf12d093b2bc6d03f",
+    "models/expected.f32": "f1ca64bb53ae6f12e35032976b765332b7a7486c0a9013bda80601650d4f50f5",
+    "models/input.f32": "a675181e7776393a1b050183b83348d3657adea91e49a171578bdd97c874e09b",
+    "models/tinycnn.pte": "b1b35f7744705562f63964390c928152340fdc41e7d79bbe558fafaf209168c3",
+    "tests/conformance/test_contract_abi.c": "18b70bf2e7aad49366b20e32814daa7fe38a5f40f21602a4fa4b41fb550e5aeb",
+    "tests/unit/test_contract.cpp": "52aab1b1c2ef221bea8475751fd794c65bc7c70e423c56a3318472f40183681f"
+  },
+  "cases": {
+    "contract_four_layers_and_conversion_operation": "PASS",
+    "contract_schema_roundtrip_privacy_and_manifest_mapping": "PASS",
+    "predictor_exact_resolution_dependency_errors_and_factory": "PASS"
+  },
+  "compatibility_matrix": [
+    {
+      "note": "versioned immutable contract/tensor/bound-value/error structs; schema 1; unsupported schema -> EF_NOT_SUPPORTED",
+      "status": "Pass",
+      "tuple": "closed-contract-schema-v1"
+    },
+    {
+      "note": "contract_id+contract_version+schema separate from model artifact version and predictor spec version",
+      "status": "Pass",
+      "tuple": "contract-identity-separate"
+    },
+    {
+      "note": "named bounded ports, dtype/rank/static+bounded-dynamic shape, explicit layout/normalization/optionality/semantic, precision bits, bounds, namespaced bounded app metadata",
+      "status": "Pass",
+      "tuple": "explicit-ports-metadata-bounds"
+    },
+    {
+      "note": "no layout/normalization/semantic defaults; missing/unspecified rejected; not guessed from names/dims/suffixes",
+      "status": "Pass",
+      "tuple": "no-semantic-inference"
+    },
+    {
+      "note": "serialize/deserialize preserves every field and canonical text/digest; small buffer EF_QUOTA with required length",
+      "status": "Pass",
+      "tuple": "canonical-roundtrip-and-digest"
+    },
+    {
+      "note": "unknown critical line/field rejected; additive opt.* lines accepted/ignored; schema v2 deterministic reject",
+      "status": "Pass",
+      "tuple": "unknown-critical-vs-optional-evolution"
+    },
+    {
+      "note": "stable status/layer/code/port/path/fixed message; no raw values echoed; unknown port token not echoed",
+      "status": "Pass",
+      "tuple": "contract-privacy-safe-errors"
+    },
+    {
+      "note": "struct size/version/flags/schema/id/version/port counts/duplicates/token names/metadata bounds",
+      "status": "Pass",
+      "tuple": "layer1-structure-schema"
+    },
+    {
+      "note": "dtype/rank/static and bounded dynamic shape/layout/normalization/semantic/optionality/precision/bounds checks; over-bound overflow handled",
+      "status": "Pass",
+      "tuple": "layer2-static-types-shapes-layouts"
+    },
+    {
+      "note": "validated finalized snapshot; unknown capability distinct from unsupported dtype/precision; snapshot invalid rejected; pure no adapter calls",
+      "status": "Pass",
+      "tuple": "layer3-runtime-capability-provenance"
+    },
+    {
+      "note": "layout mismatch rejected (no implicit NHWC->NCHW conversion), dtype/rank/shape/bounds/NaN-Inf/byte-length/missing/optional; deterministic first error in port order",
+      "status": "Pass",
+      "tuple": "layer4-instance-values"
+    },
+    {
+      "note": "output contract checked before buffer/next node; missing/mismatch rejected; conversion output revalidated against downstream contract",
+      "status": "Pass",
+      "tuple": "output-validation-before-exposure"
+    },
+    {
+      "note": "M1 manifest supplies dtype/rank/dims; M8 contract explicitly declares layout/normalization/semantic and model contracts must match manifest static I/O; mismatch -> PREDICTOR_MODEL_CONTRACT",
+      "status": "Pass",
+      "tuple": "m1-manifest-contract-mapping"
+    },
+    {
+      "note": "built-in conversion listed/described with typed input/output contracts, declared copies=1/allocations=1/max resource; unknown id/version stable errors",
+      "status": "Pass",
+      "tuple": "allowlisted-operation-registry"
+    },
+    {
+      "note": "conversion declares 1 copy/1 allocation; reported copies match declaration, bytes <= max resource; mismatch -> OPERATION_RESOURCE",
+      "status": "Pass",
+      "tuple": "declared-copy-allocation-accounting"
+    },
+    {
+      "note": "NHWC UINT8 -> NCHW FLOAT32 normalized 0..1 golden values exact within 1e-6, output descriptor/layout/copies correct",
+      "status": "Pass",
+      "tuple": "conversion-golden-and-output-shape"
+    },
+    {
+      "note": "invalid input fails before allocation; output contract mismatch/impl failure/resource lie release/return no buffer; cleanup exact-once via shared buffer",
+      "status": "Pass",
+      "tuple": "conversion-input-output-failure-cleanup"
+    },
+    {
+      "note": "internal custom seam validates schema, rejects bad signature/resources/duplicates/non-test namespace; unapproved spec not selectable (OPERATION_UNAVAILABLE); approved failing/bad-output ops covered",
+      "status": "Pass",
+      "tuple": "custom-op-policy-not-trusted-by-registration"
+    },
+    {
+      "note": "predictor id/version distinct from model id/version/variant/digest and provider id/version; all four contract bundles one-sided/bounded; operation refs versioned/bounded",
+      "status": "Pass",
+      "tuple": "predictor-spec-identity-and-pins"
+    },
+    {
+      "note": "canonical predictor spec serialize/deserialize preserves contracts, op refs, constraints; unknown critical rejected; deserialized spec resolves to same resolution digest",
+      "status": "Pass",
+      "tuple": "predictor-spec-roundtrip"
+    },
+    {
+      "note": "immutable spec keyed predictor id/version duplicate EF_CONFLICT; provider duplicate conflict; deterministic sorted list; exact lookup/missing",
+      "status": "Pass",
+      "tuple": "predictor-registry-lifecycle"
+    },
+    {
+      "note": "predictor spec -> exact model record/version/digest/state -> M2 trusted verdict exact digest -> M3 pinned runtime snapshot compat -> provider exact contract -> op versions/chain; resolution report records every identity+digests",
+      "status": "Pass",
+      "tuple": "exact-model-trust-runtime-provider-op-resolution"
+    },
+    {
+      "note": "exact digest/version pins; missing model/digest mismatch/state/trust mismatch/untrusted/runtime incompatible/provider missing/provider contract mismatch/op missing-version/chain mismatch each fail with stable code and zero partial resolution",
+      "status": "Pass",
+      "tuple": "no-latest-retarget-or-fallback"
+    },
+    {
+      "note": "required runtime id mismatch rejected; exact capability snapshot key mismatch returns EF_STALE; layer3 unknown capability vs unsupported dtype distinct",
+      "status": "Pass",
+      "tuple": "runtime-constraints-and-staleness"
+    },
+    {
+      "note": "same spec+pins produce byte-identical resolution report and same SHA-256 resolution digest; conversion chain changes digest",
+      "status": "Pass",
+      "tuple": "resolution-report-determinism"
+    },
+    {
+      "note": "M0 predictor created from validated resolution via M3 ef_runtime_predictor_create; tampered digest/untrusted resolution rejected with predictor null; warm+predict real TinyCNN parity 2.23517418e-08",
+      "status": "Pass",
+      "tuple": "factory-m3-handoff-and-cleanup"
+    },
+    {
+      "note": "M8 adds no telemetry events; errors contain fixed messages/allowlisted identifiers only; no user input/output payload in evidence/log",
+      "status": "Pass",
+      "tuple": "telemetry-privacy-no-raw-values"
+    },
+    {
+      "note": "additive ef_contract.h 20 exports; inventory 121/121; no ExecuTorch types/tokens public; host ctest 63/63",
+      "status": "Pass",
+      "tuple": "public-abi-and-runtime-neutrality"
+    },
+    {
+      "note": "validator/operation/predictor precheck consume immutable structs only; no adapter calls (architecture + conformance metric 0); invalid requests fail before execution",
+      "status": "Pass",
+      "tuple": "predispatch-adapter-call-negative"
+    },
+    {
+      "note": "no device/emulator/simulator runs in M8 slice",
+      "status": "Unverified",
+      "tuple": "physical-android-ios-contract-predictor"
+    },
+    {
+      "note": "host arm64 Debug + tinycnn only; performance/OOM/large models unverified",
+      "status": "Unverified",
+      "tuple": "release-sanitizer-and-large-model-matrix"
+    },
+    {
+      "note": "C ABI/core only; React Native/native facade packaging deferred",
+      "status": "Out of scope",
+      "tuple": "m14-mobile-facade-and-npm-sdk"
+    },
+    {
+      "note": "provider metadata abstraction only; camera/file/network providers owned by app/M14",
+      "status": "Out of scope",
+      "tuple": "external-provider-implementations"
+    },
+    {
+      "note": "numeric tensor contracts only; media/tokenizer/domain frameworks excluded",
+      "status": "Out of scope",
+      "tuple": "full-m8-type-contract-engine-beyond-tensors"
+    }
+  ],
+  "failures": [],
+  "gate": "m8_contracts_and_predictor",
+  "generated_utc": "2026-12-22T05:31:33Z",
+  "metrics": {
+    "adapter_calls_on_predispatch_reject": "0",
+    "conversion_bytes": "48",
+    "conversion_copies": "1",
+    "conversion_resolution_digest": "00df86bf613bed2a1842fe104c0046f09cc4dfa6b9669d8847859f9a48fa093e",
+    "model_manifest_digest": "fc986c8842d631adbefb28821cfde2a74b611ba69f46ced9975a3de54145917e",
+    "parity_max_abs_error": "2.23517418e-08",
+    "resolution_digest": "18b6183e3e39062614c0a98e77f738341cdfc730bf417e2c65da0fb0693e355e",
+    "snapshot_key": "f6e239dd63ca7702c92fdbcf67e7615e42c9c57cdafc82f2660ee8fbbaacd297"
+  },
+  "missing_cases": [],
+  "permitted_claims": [
+    "Contracts schema v1 is explicit, versioned, immutable, typed and bounded; layout/normalization/semantic facts are never inferred from port names, shapes or file suffixes; canonical serialize/deserialize preserves all fields and digest; unknown critical fields/schema v2 reject deterministically while additive opt.* lines are ignored.",
+    "Four ordered validation layers are implemented: structure/schema, static types/ranks/shapes/layouts/declared constraints, runtime capability compatibility with unknown vs unsupported distinct, and instance value/output checks (layout exact with no implicit conversion, dtype/rank/shape/bounds/NaN-Inf/byte-length/missing/optional); output is validated before exposure; errors carry stable layer/code/port/fixed messages without raw payload values.",
+    "Operation registry ships the allowlisted layout_nhwc_to_nchw_normalize v1 conversion with typed contracts, declared 1 copy/1 allocation/bounded max resource, verified copy/resource accounting, golden numerical output checked by tolerance, downstream contract revalidation, and exact-once cleanup on failure; unapproved custom operations are not selectable and registration alone does not mark code trusted.",
+    "Predictor identity/version is distinct from model artifact/version and input provider; named specs are immutable with deterministic lookup/list/conflict policy; exact resolution pins model id/version/variant/manifest digest, M2 trusted verdict exact digest, M3 compatible runtime snapshot key, provider id/version+contract, and operation id/version+contract chain, with no 'latest' selection, fallback or silent substitution; missing/stale/untrusted/incompatible/conflicting dependencies fail with stable codes and no partial resolution.",
+    "Resolution reports are reproducible (byte-identical + same SHA-256 digest for same pinned dependencies) and explain every dependency; M0 predictor factory consumes a revalidated resolution via M3 ef_runtime_predictor_create, rejects tampered/untrusted resolutions with no partial predictor, and real TinyCNN prediction kept golden parity 2.23517418e-08.",
+    "Contract validation/predictor precheck are pure with respect to runtime/session/registry execution state (no adapter calls on pre-dispatch rejection); contract/predictor errors and evidence contain no raw payload values or secrets; M8 adds no telemetry events."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0025",
+  "required_cases": [
+    "contract_four_layers_and_conversion_operation",
+    "contract_schema_roundtrip_privacy_and_manifest_mapping",
+    "predictor_exact_resolution_dependency_errors_and_factory"
+  ],
+  "schema_compatibility": {
+    "contract_schema_version": 1,
+    "conversion_operation": {
+      "declared_allocations": 1,
+      "declared_copies": 1,
+      "id": "layout_nhwc_to_nchw_normalize",
+      "input": "UINT8 NHWC [1,H,W,3] 0..255",
+      "numerical": "value/255.0f; output revalidated against downstream contract",
+      "output": "FLOAT32 NCHW [1,3,H,W] 0..1",
+      "version": 1
+    },
+    "factory": "validated resolution -> M3 ef_runtime_predictor_create -> M0 ef_predictor_t; tampered/untrusted rejected with no partial predictor; M5 global scheduling unaffected",
+    "layers": {
+      "1": "structure/schema/version/flags/ports/metadata",
+      "2": "static dtypes/ranks/static+bounded-dynamic shapes/layout/normalization/optionality/semantic/precision/bounds, plus request static descriptor mismatches",
+      "3": "runtime capability compatibility (validated snapshot; unknown distinct from unsupported)",
+      "4": "instance values (missing/optional, byte length, finite, numeric bounds), output validation before exposure"
+    },
+    "m1_manifest_mapping": "manifest supplies dtype/rank/dimensions; layout/normalization/semantic must be explicit in M8 contract; model input/output contracts must match manifest static dtype/rank/dims",
+    "max_metadata_bytes": 128,
+    "max_operation_refs_per_stage": 4,
+    "max_ports_per_side": 4,
+    "predictor_resolution_order": [
+      "spec lookup + schema validation",
+      "provider exact id/version + output contract match",
+      "M2 trust verdict trusted for exact manifest digest",
+      "M8 layer-3 contract runtime compatibility against snapshot",
+      "M1 model record exact id/version/variant/digest/state + model contract matches manifest I/O",
+      "operation refs exact allowlisted versions + typed contract chain",
+      "M3 pinned model/runtime resolution",
+      "required runtime id + exact capability snapshot pin (stale)",
+      "canonical resolution digest"
+    ]
+  },
+  "source_revision": {
+    "commit": "48adecd0b91932f6244d9afc7d451f4b4cd68e68",
+    "dirty": false,
+    "status": ""
+  },
+  "unverified": [
+    "Physical Android/iOS/emulator/simulator contract/predictor resolution and conversion lanes.",
+    "Release/sanitizer builds and large-model/multi-artifact matrices beyond tinycnn fixture.",
+    "M14 React Native/native facade and npm SDK packaging integration.",
+    "Real camera/file/network input provider implementations (only provider metadata/contract abstraction is tested).",
+    "External/remote operation download or arbitrary executable registration (explicitly out of scope).",
+    "Domain media/tokenizer frameworks and full non-tensor contract engine (out of scope).",
+    "M9 fallback/reliability scenarios beyond M8 rejection semantics."
+  ]
+}
