@@ -136,7 +136,10 @@ review remain Unverified; universal mobile release NO-GO). Remaining host-side f
 scope notes (mobile binding/facade exposure of M1–M10 APIs, multi-artifact
 install, compressed archives, operator inventory extraction, large-model arena sizing, physical
 Android G13/G15); the FaceMesh example lives in `examples/facemesh-rn-app/`
-(`docs/examples/face-mesh.md`).
+(`docs/examples/face-mesh.md`). **EdgeFlow Lens** — the consumer AI camera app over published SDK 2.2.0
+(live Face Mesh AR filters, Photo Coach, Face Effects Studio, local gallery, verified pack store; iOS-only,
+M1–M10 bindings gated, Phase 0 docs in `examples/edgeflow-lens/docs/phase0/`, physical iPhone 18 Pro evidence in
+`examples/edgeflow-lens/docs/evidence/ios/`) — lives in `examples/edgeflow-lens/`.
 
 ## Build and test
 
