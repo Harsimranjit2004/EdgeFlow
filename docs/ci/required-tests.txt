@@ -57,3 +57,5 @@ EdgeFlowSessionManagerUnitTest
 EdgeFlowSessionAbiTest
 EdgeFlowSchedulerUnitTest
 EdgeFlowSchedulerAbiTest
+EdgeFlowPipelineUnitTest
+EdgeFlowPipelineAbiTest
