@@ -1,0 +1,175 @@
+{
+  "c_abi": {
+    "export_count": 151,
+    "version": 1
+  },
+  "checks": {
+    "channels_discovery": true,
+    "clean_revision": true,
+    "demo_package": true,
+    "name_consistency": true,
+    "package_metadata": true,
+    "publish_negative_control": true,
+    "release_assets": true,
+    "site_preview": true,
+    "surface": true,
+    "website": true,
+    "workflows_safety": true,
+    "workflows_yaml": true
+  },
+  "decision": {
+    "android_maven_distribution": "NO-GO / BLOCKED \u2014 physical device evidence, coordinates/ownership/signing, license absent",
+    "github_pages_deployment": "NOT EXECUTED \u2014 workflow prepared; owner approval variable, protected environment, Pages source enablement and public-visibility/license approval required",
+    "github_release": "NOT EXECUTED \u2014 draft workflow and asset builder prepared; tag sdk-v2.0.0 and draft release not created; requires license/approval",
+    "host_release_pipeline_readiness": "PASS / GO for prepared host release pipeline and discovery docs",
+    "ios_package_distribution": "NO-GO / BLOCKED \u2014 physical device evidence, Apple signing/ownership/SPM/CocoaPods coordinates, license absent",
+    "public_npm_publication": "NO-GO / BLOCKED \u2014 repo LICENSE missing and package license UNLICENSED; owner package-name/scope approval pending; npm authentication unavailable (npm whoami ENEEDAUTH); no npm trusted publisher configured",
+    "universal_mobile_release": "NO-GO / BLOCKED \u2014 device/Expo/dev-build/mobile-runtime checks Unverified"
+  },
+  "failures": [],
+  "gate": "w15_public_distribution",
+  "generated_utc": "2026-12-22T06:32:31Z",
+  "matrix": [
+    {
+      "note": "one proposed name across public metadata; channels.json matrix; license/name/npm-auth blockers; rollback steps",
+      "requirement": "release-identity-channel-inventory",
+      "status": "Pass"
+    },
+    {
+      "note": "package metadata complete (public+provenance config, repo/homepage/bugs/keywords/engines/files); tarball contains only README/package.json/dist JS+d.ts; checksums+manifest built; not publish-ready",
+      "requirement": "npm-metadata-and-tarball-readiness",
+      "status": "Pass"
+    },
+    {
+      "note": "publish workflow prepared (manual confirmation, NPM_PUBLISH_APPROVED, protected env, id-token write, --require-publish-ready, --access public --provenance); license UNLICENSED/no LICENSE and no npm auth prevent publication",
+      "requirement": "npm-publication",
+      "status": "Blocked"
+    },
+    {
+      "note": "19 static pages + package.html + sitemap/robots/.nojekyll + per-page pilot banner/device-check list; local HTTP preview 200; links/labels/accessibility/contrast pass",
+      "requirement": "github-pages-docs-site",
+      "status": "Pass"
+    },
+    {
+      "note": "manual protected deploy-pages workflow prepared; Pages not enabled/deployed pending owner public-visibility/license approval",
+      "requirement": "github-pages-deployment",
+      "status": "Not executed"
+    },
+    {
+      "note": "asset builder produces tarball + git-archive source + SHA256SUMS + edgeflow.release.manifest.v1; tag requirement and clean-tree guard; no local binary upload",
+      "requirement": "github-release-assets",
+      "status": "Pass"
+    },
+    {
+      "note": "manual draft-release workflow prepared; no tag/draft release created pending license/approval",
+      "requirement": "github-release-creation",
+      "status": "Not executed"
+    },
+    {
+      "note": "root/package README, website footer/package.html, release notes and discovery doc consistent; proposed npm/Pages URLs never claimed published",
+      "requirement": "package-discovery-and-repo-metadata",
+      "status": "Pass"
+    },
+    {
+      "note": "examples/sdk-demo uses every public SDK v2 export/method over host mock adapter; all 20 status names and 11 capability rows exercised; demo tests pass; not published",
+      "requirement": "reference-demo-package",
+      "status": "Pass"
+    },
+    {
+      "note": "no Maven/AAR publication; physical Android device evidence, coordinates/ownership/signing/license absent; no mobile publish workflow",
+      "requirement": "android-mobile-distribution",
+      "status": "Blocked"
+    },
+    {
+      "note": "no SwiftPM/CocoaPods publication; physical iOS device evidence, Apple signing/distribution ownership/license absent; no mobile publish workflow",
+      "requirement": "ios-mobile-distribution",
+      "status": "Blocked"
+    },
+    {
+      "note": "--require-publish-ready rejected for UNLICENSED/missing LICENSE; workflows require confirmation+approval vars+protected env; no push-triggered publish; no mobile publish",
+      "requirement": "negative-publication-controls",
+      "status": "Pass"
+    },
+    {
+      "note": "no secrets/model payloads in evidence logs; no vendor tokens in public headers; C ABI v1 151 unchanged",
+      "requirement": "privacy-and-header-neutrality",
+      "status": "Pass"
+    },
+    {
+      "note": "pipeline/readiness GO; public npm/Pages/GitHub Release blocked pending owner LICENSE selection + package name/scope approval + npm auth/protected env/Pages enablement",
+      "requirement": "public-release-decision",
+      "status": "NO-GO (blocked)"
+    },
+    {
+      "note": "physical Android/iOS, Expo dev build/native module, M14 simulator/emulator, R8 device validation, real mobile runtime remain Unverified",
+      "requirement": "universal-mobile-release",
+      "status": "NO-GO (blocked)"
+    }
+  ],
+  "metrics": {
+    "npm_tarball": "edgeflow-sdk-2.0.0-source.tar.gz",
+    "npm_tarball_sha256": "7f2344afdba5b737f4e9bf39d38763789df32fcc0fd813b24d38afe72e4ddc65",
+    "publishing_blockers": [
+      "license unresolved: package.json license is UNLICENSED and repository LICENSE file is missing (owner must select/add license)",
+      "owner approval + npm scope ownership confirmation pending; npm authentication not available on build host",
+      "tarball license is UNLICENSED",
+      "tarball has no LICENSE file"
+    ],
+    "site_preview_urls": [
+      "/index.html",
+      "/package.html",
+      "/assets/site.css",
+      "/assets/site.js",
+      "/sitemap.xml"
+    ],
+    "source_archive_sha256": "03359f4c01829e6dcc45b5c2783e8aaa875694701517fce7b51c87b25548e99b",
+    "website_pages": 19,
+    "website_samples": 22
+  },
+  "owner_actions_required": [
+    "confirm package name @harsimranjit2004/edgeflow-sdk and npm scope ownership",
+    "select and add repository LICENSE",
+    "approve public npm/Pages/GitHub Release visibility",
+    "set protected environment + repository variables NPM_PUBLISH_APPROVED/W15_PAGES_APPROVED/W15_RELEASE_APPROVED",
+    "configure npm trusted publishing or token before publish"
+  ],
+  "package_identity": {
+    "license": "UNLICENSED",
+    "name": "@harsimranjit2004/edgeflow-sdk",
+    "status": "proposed_not_published"
+  },
+  "permitted_claims": [
+    "W15 prepares an auditable host release pipeline: proposed npm identity @harsimranjit2004/edgeflow-sdk 2.0.0 tarball audited (README/package.json/dist JS+d.ts only), manual protected provenance publish workflow, manual Pages deploy workflow and manual draft GitHub Release workflow.",
+    "developer-website has 19 static offline pages including package.html with per-page pilot banner and missing-device-checks list, canonical/OG metadata, sitemap/robots/.nojekyll; local HTTP preview returns 200.",
+    "examples/sdk-demo is a private reference demo package exercising every public SDK v2 value/class/method over the host mock async native-module contract; demo tests pass and it is not published.",
+    "Release asset builder produces npm tarball, git-archive source, SHA256SUMS and release manifest; refuses publish-ready while license/name blockers remain; negative control detected.",
+    "README/package/website/release docs consistently label SDK v2 as a host-verified pilot, proposed/unpublished package, UNLICENSED license blocker, gated M1-M10 methods, C ABI v1 151 unchanged and missing device checks.",
+    "No npm package, GitHub Pages site, GitHub Release/tag, Maven artifact or CocoaPods/SPM artifact was published."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0029",
+  "publishing_blockers": [
+    "license unresolved: package.json license is UNLICENSED and repository LICENSE file is missing (owner must select/add license)",
+    "owner approval + npm scope ownership confirmation pending; npm authentication not available on build host",
+    "tarball license is UNLICENSED",
+    "tarball has no LICENSE file"
+  ],
+  "rollback_steps": [
+    "keep previous exact package version/checksum; npm unpublish only per registry policy or publish replacement patch with deprecation notice",
+    "draft GitHub release can be deleted; tag is immutable and never force-moved",
+    "Pages deploy can be disabled or previous commit redeployed via workflow_dispatch",
+    "manifest/runtime pins remain unchanged during rollback"
+  ],
+  "sdk_version": "2.0.0",
+  "source_revision": {
+    "commit": "ed034c50992e5395fa4da7eb673b85f414c09f45",
+    "dirty": false,
+    "status": ""
+  },
+  "unverified": [
+    "No npm publication, GitHub Pages deployment, GitHub Release/tag, Maven/CocoaPods/SPM publication or remote clean consumer resolution occurred.",
+    "Owner LICENSE selection and package-name/scope ownership confirmation are missing; npm authentication is absent.",
+    "Physical Android/iOS devices, Expo custom development build/RN native module, M14 simulator/emulator runs, R8/minification device validation, real mobile runtime and manual browser/screen-reader review remain Unverified.",
+    "GitHub Actions workflows have not executed on GitHub runners; only local YAML parse + token audit + local Python preview/asset build were performed."
+  ]
+}
