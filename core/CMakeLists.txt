@@ -4,6 +4,7 @@ set_property(CACHE EDGEFLOW_CORE_LIBRARY_TYPE PROPERTY STRINGS SHARED STATIC)
 add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/api/c_api.cpp
     src/api/c_api_buf.cpp
+    src/api/c_api_model.cpp
     src/api/c_api_predictor.cpp
     src/api/c_api_run.cpp
     src/buffer/buffer.cpp
@@ -23,6 +24,9 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/engine/version.cpp
     src/error/error.cpp
     src/execution/execution_dispatcher.cpp
+    src/model/model_manifest.cpp
+    src/model/model_registry.cpp
+    src/model/sha256.cpp
     src/predictor/predictor.cpp
     src/run/run.cpp
     src/tensor/dtype.cpp

@@ -1,10 +1,40 @@
-# W7-A01 — approved public C ABI inventory (ADR-0011). Mobile facades may call
-# only these 21 functions. scripts/check_public_abi.py fails when this list and
-# the EF_API declarations in core/include/edgeflow/*.h diverge.
+# W7-A01 / M1 — approved public C ABI inventory (ADR-0011, ADR-0018).
+# Mobile facades may call the frozen M0 set of 21 functions (ADR-0011); the
+# ef_model_* symbols below are the additive M1 model-management ABI (ADR-0018),
+# exposed to bindings only after the facade contract is approved.
+ef_buf_create
+ef_buf_data
+ef_buf_release
 ef_abi_version
 ef_version
 ef_engine_create
 ef_engine_destroy
+ef_model_manifest_digest
+ef_model_registry_create
+ef_model_registry_destroy
+ef_model_register
+ef_model_catalog_discover
+ef_model_lookup
+ef_model_list
+ef_model_import_file
+ef_model_transfer_begin
+ef_model_transfer_progress
+ef_model_transfer_status
+ef_model_transfer_complete
+ef_model_transfer_cancel
+ef_model_transfer_fail
+ef_model_transfer_release
+ef_model_activate
+ef_model_acquire_lease
+ef_model_lease_release
+ef_model_rollback
+ef_model_remove
+ef_model_cache_stats
+ef_model_cache_set_quota
+ef_model_cache_evict
+ef_model_registry_reconcile
+ef_model_check_compatible
+ef_model_discover_compatible
 ef_predictor_create
 ef_predictor_warm
 ef_predictor_input_spec
@@ -17,8 +47,5 @@ ef_run_wait
 ef_run_cancel
 ef_run_result
 ef_run_release
-ef_buf_create
-ef_buf_data
-ef_buf_release
 ef_status_string
 ef_last_error_message

@@ -89,6 +89,21 @@ const char* status_string(
         case EF_INTERNAL_ERROR:
             return "Internal error";
 
+        case EF_CONFLICT:
+            return "Conflict";
+
+        case EF_PINNED:
+            return "Pinned";
+
+        case EF_INTEGRITY:
+            return "Integrity error";
+
+        case EF_STALE:
+            return "Stale generation";
+
+        case EF_QUOTA:
+            return "Quota exceeded";
+
         default:
             return "Unknown status";
     }
