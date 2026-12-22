@@ -72,3 +72,4 @@ allowed to change as long as the milestone outcome does not.
 * [m0/w8/README.md](m0/w8/README.md) — W8 M0 Integration Gate, A01–A05.
 * [m1/README.md](m1/README.md) — M1 Model Lifecycle (A01–A08, core + public C ABI; merged to `main`).
 * [m2/README.md](m2/README.md) — M2 Trust and Integrity host/core slice (A01–A05; merged to `main`).
+* [m3/README.md](m3/README.md) — M3 Runtime Adapter host/core slice (A01–A05; merged to `main`).
