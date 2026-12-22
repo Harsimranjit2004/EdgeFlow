@@ -112,9 +112,11 @@ def main() -> int:
                 contents == allowed and sums_ok and
                 len(man.get("artifacts", [])) == 2 and all(x["name"] and x["sha256"] and x["size_bytes"] > 0 for x in man["artifacts"]) and
                 len(man.get("missing_device_checks", [])) == 7)
-            metrics["npm_tarball"] = man["artifacts"][0]["name"]
-            metrics["npm_tarball_sha256"] = man["artifacts"][0]["sha256"]
-            metrics["source_archive_sha256"] = man["artifacts"][1]["sha256"]
+            tb = next((x for x in man["artifacts"] if x["name"].endswith(".tgz") and "source" not in x["name"]), man["artifacts"][0])
+            src = next((x for x in man["artifacts"] if "source.tar.gz" in x["name"]), man["artifacts"][-1])
+            metrics["npm_tarball"] = tb["name"]
+            metrics["npm_tarball_sha256"] = tb["sha256"]
+            metrics["source_archive_sha256"] = src["sha256"]
             metrics["publishing_blockers"] = man.get("publishing_blockers", [])
             if not checks["release_assets"]: fails.append("release asset manifest/tarball audit failed")
         # negative control: publish-ready must refuse while UNLICENSED / no LICENSE
