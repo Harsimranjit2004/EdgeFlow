@@ -11,20 +11,20 @@ M14 website OK: 19 pages, 22 labeled code samples, local assets/links, accessibl
 
 
 ## W15 release asset build
-$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpytcm71op
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpnhppj55k
 exit=0
-W15 release assets written to /private/var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpytcm71op
-tarball=harsimranjit2004-edgeflow-sdk-2.0.0.tgz tarball_sha256=b88093db64ddf111cbd94c121f7a1cc9b65ab135f8b615015f6876845fe31188
+W15 release assets written to /private/var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpnhppj55k
+tarball=harsimranjit-edgeflow-sdk-2.0.0.tgz tarball_sha256=f3d701641704667e36954ca7c8beb46e03b03fb7dc7c81098c12eb176f8eadf4
 source=edgeflow-sdk-2.0.0-source.tar.gz tag=sdk-v2.0.0 tag_matches_head=False clean=True
 publish_ready=False blockers=1
-BLOCKER: npm authentication/scope ownership unconfirmed (npm whoami ENEEDAUTH); protected publish approval variables not configured
+BLOCKER: npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured
 
 
 ## Negative control publish-ready
-$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpytcm71op/neg --require-publish-ready
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpnhppj55k/neg --require-publish-ready
 exit=4
 W15 publish blockers:
- - npm authentication/scope ownership unconfirmed (npm whoami ENEEDAUTH); protected publish approval variables not configured
+ - npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured
 
 
 ## Workflow YAML parse
@@ -36,10 +36,10 @@ exit=0
 $ npm test
 exit=0
 
-> @harsimranjit2004/edgeflow-sdk-demo@1.0.0 test
+> @harsimranjit/edgeflow-sdk-demo@1.0.0 test
 > node --test test/*.test.mjs
 
-✔ reference demo exercises every SDK v2 public value/method with truthful gated rows (1.576791ms)
+✔ reference demo exercises every SDK v2 public value/method with truthful gated rows (1.588833ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -47,7 +47,7 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 60.401416
+ℹ duration_ms 56.129875
 
 
 ## Privacy scan
@@ -56,7 +56,7 @@ PASS
 ## Git revision
 $ git rev-parse HEAD
 exit=0
-da6c23b497cef65e705fdad5047b9435154e557a
+a715830382f59781bace65203ec8485b11df7a96
 
 
 ## Git status

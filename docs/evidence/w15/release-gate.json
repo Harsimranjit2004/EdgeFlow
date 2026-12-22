@@ -28,7 +28,7 @@
   },
   "failures": [],
   "gate": "w15_public_distribution",
-  "generated_utc": "2026-12-22T06:49:01Z",
+  "generated_utc": "2026-12-22T07:06:33Z",
   "matrix": [
     {
       "note": "one proposed name across public metadata; channels.json matrix; license/name/npm-auth blockers; rollback steps",
@@ -107,10 +107,10 @@
     }
   ],
   "metrics": {
-    "npm_tarball": "harsimranjit2004-edgeflow-sdk-2.0.0.tgz",
-    "npm_tarball_sha256": "b88093db64ddf111cbd94c121f7a1cc9b65ab135f8b615015f6876845fe31188",
+    "npm_tarball": "harsimranjit-edgeflow-sdk-2.0.0.tgz",
+    "npm_tarball_sha256": "f3d701641704667e36954ca7c8beb46e03b03fb7dc7c81098c12eb176f8eadf4",
     "publishing_blockers": [
-      "npm authentication/scope ownership unconfirmed (npm whoami ENEEDAUTH); protected publish approval variables not configured"
+      "npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured"
     ],
     "site_preview_urls": [
       "/index.html",
@@ -119,7 +119,7 @@
       "/assets/site.js",
       "/sitemap.xml"
     ],
-    "source_archive_sha256": "5a9b64e2bb080031fa160bf8b30c818e8c71c19d776e33317e11f1f4c5f6bdb9",
+    "source_archive_sha256": "88375983fcd97a440b1648c2176494993f51a11f44fd5a4bb599cad5c58077b6",
     "website_pages": 19,
     "website_samples": 22
   },
@@ -131,11 +131,11 @@
   ],
   "package_identity": {
     "license": "MIT",
-    "name": "@harsimranjit2004/edgeflow-sdk",
+    "name": "@harsimranjit/edgeflow-sdk",
     "status": "owner_approved_not_published"
   },
   "permitted_claims": [
-    "W15 prepares an auditable host release pipeline: proposed npm identity @harsimranjit2004/edgeflow-sdk 2.0.0 tarball audited (README/package.json/dist JS+d.ts only), manual protected provenance publish workflow, manual Pages deploy workflow and manual draft GitHub Release workflow.",
+    "W15 prepares an auditable host release pipeline: proposed npm identity @harsimranjit/edgeflow-sdk 2.0.0 tarball audited (README/package.json/dist JS+d.ts only), manual protected provenance publish workflow, manual Pages deploy workflow and manual draft GitHub Release workflow.",
     "developer-website has 19 static offline pages including package.html with per-page pilot banner and missing-device-checks list, canonical/OG metadata, sitemap/robots/.nojekyll; local HTTP preview returns 200.",
     "examples/sdk-demo is a private reference demo package exercising every public SDK v2 value/class/method over the host mock async native-module contract; demo tests pass and it is not published.",
     "Release asset builder produces npm tarball, git-archive source, SHA256SUMS and release manifest; refuses publish-ready while license/name blockers remain; negative control detected.",
@@ -145,7 +145,7 @@
   "platform": "Darwin-25.6.0-arm64-64bit",
   "policy": "ADR-0029",
   "publishing_blockers": [
-    "npm authentication/scope ownership unconfirmed (npm whoami ENEEDAUTH); protected publish approval variables not configured"
+    "npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured"
   ],
   "rollback_steps": [
     "keep previous exact package version/checksum; npm unpublish only per registry policy or publish replacement patch with deprecation notice",
@@ -155,13 +155,13 @@
   ],
   "sdk_version": "2.0.0",
   "source_revision": {
-    "commit": "da6c23b497cef65e705fdad5047b9435154e557a",
+    "commit": "a715830382f59781bace65203ec8485b11df7a96",
     "dirty": false,
     "status": ""
   },
   "unverified": [
     "No npm publication, Maven/CocoaPods/SPM publication or remote clean npm consumer resolution occurred; GitHub Pages and GitHub Release are published.",
-    "npm authentication/scope ownership confirmation is absent; protected approval variables/environments and trusted publisher are not configured.",
+    "npm publish requires 2FA OTP or trusted publisher configuration; protected approval variables/environments are not configured.",
     "Physical Android/iOS devices, Expo custom development build/RN native module, M14 simulator/emulator runs, R8/minification device validation, real mobile runtime and manual browser/screen-reader review remain Unverified.",
     "GitHub Actions deploy-pages and release-github workflows executed on GitHub runners; publish-npm remains unexecuted (no npm auth)."
   ]
