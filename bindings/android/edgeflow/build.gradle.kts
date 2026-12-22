@@ -17,6 +17,7 @@ android {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
+        // M14 SDK version tracked in bindings/release/sdk-manifest.json; C ABI v1 unchanged.
     }
 
     compileOptions {

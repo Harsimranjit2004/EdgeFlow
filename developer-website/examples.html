@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Workflow examples for C, TypeScript, Kotlin and Swift with labels.">
+<meta name="keywords" content="examples c typescript kotlin swift predict run lifecycle model">
+<title>Examples — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html" aria-current="page">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Examples</p>
+<h1>Examples</h1>
+
+<section><p class="lede">Copy-ready examples exist only for the verified M0 workflow. Advanced domain snippets are marked proposed and must not be treated as final language API.</p><h2 id="ts">TypeScript — predict via run with timeout</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — host contract tests</span><button class="copy" type="button">Copy</button></div><pre><code>const predictor = await engine.createPredictor("tinycnn");
+const run = await predictor.submit(new Float32Array([1.5, 2.25]));
+try {
+  await run.wait(5_000);          // timeout → typed TIMEOUT rejection
+  const output = await run.result(); // copied Float32Array
+  console.log(output.length);
+} finally {
+  await run.close(); // exactly once; repeated close no-op
+}</code></pre></div></section>
+<section><h2 id="kotlin">Kotlin — worker dispatch and owned output</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — Android JVM tests</span><button class="copy" type="button">Copy</button></div><pre><code>val work = Executors.newSingleThreadExecutor()
+work.execute {
+    val result = predictor.predict(floatArrayOf(1f, 2f))
+    if (result is EdgeFlowResult.Success) {
+        val output: FloatArray = result.value // copied before native buffer released
+        println(output.size)
+    }
+}</code></pre></div></section>
+<section><h2 id="swift">Swift — result survives predictor close</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — Swift host tests</span><button class="copy" type="button">Copy</button></div><pre><code>let output: [Float]
+switch predictor.predict(input: [1, 2, 3, 4]) {
+case .success(let values): output = values
+case .failure(let error): throw error
+}
+predictor.close()
+// output is a Swift copy; still valid after predictor.close()</code></pre></div></section>
+<section><h2 id="c">C — engine lifecycle and error message</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — clean C consumer</span><button class="copy" type="button">Copy</button></div><pre><code>ef_engine_t* engine = NULL;
+ef_status_t st = ef_engine_create(&amp;cfg, &amp;engine);
+if (st != EF_OK) {
+    fprintf(stderr, "engine create failed: %s (%s)
+",
+            ef_status_string(st), ef_last_error_message());
+}</code></pre></div></section>
+<section><h2 id="models">Advanced model/trust/pipeline/stream examples</h2><div class="sample"><div class="sample-head"><span class="badge proposed">Proposed — native C ABI shipped, language facade gated</span><button class="copy" type="button">Copy</button></div><pre><code>// Not a copy/paste-ready app facade. See docs/curriculum/m1..m10 and
+// core/include/edgeflow/*.h for verified C ABI contracts and tests.
+// Language binding exposure is reported as gated in SDK v2 capability rows.</code></pre></div><p>See <a href="api-surface.html">API Surface</a> for the exact M0 workflow methods and gated domains. The C ABI remains available to native integrators with the ownership rules in <a href="theory-abi-ownership.html">ABI &amp; Ownership</a>.</p></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

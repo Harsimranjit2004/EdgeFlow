@@ -36,3 +36,10 @@ runs never substitute for physical-device memory, thermal or backend behaviour.
 * **React Native / Expo development build** — host tests pass; no dev build produced.
 * **Maven / CocoaPods / npm publication** — artifacts are local (AAR, generated
   xcframework, private TS package).
+
+## M14 SDK v2 update (2026-12-22, ADR-0028)
+* SDK surface 2.0.0 (`edgeflow.sdk.surface.v2`); C ABI v1 remains **151** additive exports (was 21 in W7).
+* Android: JVM tests pass incl. M14 SDK tests; AAR assembled; arm64/x86_64 core ELF export 151 `ef_*` (rebuilt via NDK 27.1.12297006). Physical device **Unverified**.
+* iOS: Swift host tests 22/22; xcframework rebuilt (macos-arm64, ios-arm64-simulator, ios-arm64) with 151 symbols each. Physical device/M14 simulator **Unverified**.
+* React Native: 19/19 host tests; npm pack tarball produced; SDK info/capability report + additive status names. Expo dev build/native module/device **Unverified**.
+* M1–M10 language facade methods are **gated** in SDK v2; only M0 workflow is exposed in callable facades. Website `developer-website/` (18 pages) and CLI `edgeflow_cli` shipped host-verified.

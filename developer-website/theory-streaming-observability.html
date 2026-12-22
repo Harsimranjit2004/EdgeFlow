@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bounded packet rings, GAP/EOS provenance, privacy-safe telemetry.">
+<meta name="keywords" content="theory streaming observability telemetry packets gap eos rings tokens">
+<title>Streaming &amp; Observability — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html" aria-current="page">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Streaming &amp; Observability</p>
+<h1>Streaming &amp; Observability</h1>
+
+<section><p class="lede">M10 streaming is a modality-neutral bounded data plane over M5/M6; M7 telemetry is one-way, closed-schema and disabled by default. Neither invents time or payloads.</p><h2 id="packets">Packet and clock provenance</h2><ul><li>Separate stream/source/edge/clock identities, generation, source sequence, source timestamp and clock.</li><li>Optional monotonic mapping records method, offset, uncertainty and age. Unmapped timestamps are flagged <code>TIMESTAMP_UNAVAILABLE</code> with <code>mapped=0</code>; nothing is fabricated.</li><li>Sequence gaps are preserved in GAP metadata (<code>gap_start_sequence</code>, <code>gap_count</code>); duplicates and out-of-order packets reject explicitly.</li><li>Each payload is an EdgeFlow-owned token (<code>payload_token</code>) — never an untracked raw pointer — released exactly once.</li></ul></section>
+<section><h2 id="rings">Bounded rings and backpressure</h2><table><thead><tr><th>Policy</th><th>Full behavior</th><th>Counter</th></tr></thead><tbody><tr><td>latest-only</td><td>Evict oldest unconsumed; deliver newest with GAP</td><td><code>dropped_packets</code>, <code>dropped_bytes</code>, <code>gap_*</code></td></tr><tr><td>preserve-all/reject-new</td><td>Reject new packet explicitly</td><td><code>rejected_packets</code></td></tr><tr><td>block-if-allowed</td><td>Only when producer is declared allowed to block; otherwise config rejected</td><td>bounded wait / state error</td></tr></tbody></table><p>Item and byte capacity include slot overhead; high-water marks and ownership counters are bounded. Processor poll drives a compiled M6 plan through the M5 scheduler with no per-stream worker pool.</p></section>
+<section><h2 id="telemetry">Observability boundaries</h2><ul><li>Closed schema v1 with fixed event/reason codes and typed fixed fields only; no raw inputs, outputs, tensors, prompts, embeddings, paths or user identifiers.</li><li>Disabled by default with early-return hooks; bounded ring overwrite-oldest with explicit drop/overflow/sampling counters.</li><li>Pull export only — no callbacks into inference owners, no network calls, no blocking decisions.</li><li>Histograms report p50/p95 upper bounds only with ≥20 samples and provenance labels; small samples warn explicitly.</li></ul></section>
+<section><h2 id="example">Stream usage example</h2><div class="sample"><div class="sample-head"><span class="badge proposed">Proposed — M10 language facade gated; C ABI verified host-side</span><button class="copy" type="button">Copy</button></div><pre><code>// M10 C ABI is shipped and host-tested; language SDK facade binding is gated.
+// Never call stream methods from a platform camera callback while holding UI locks.
+// See core/include/edgeflow/ef_stream.h and the M10 gate evidence.</code></pre></div></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

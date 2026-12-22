@@ -25,6 +25,79 @@ object EdgeFlowStatus {
     const val TIMEOUT = 9
     const val RUNTIME_ERROR = 10
     const val INTERNAL_ERROR = 11
+    const val CONFLICT = 12
+    const val PINNED = 13
+    const val INTEGRITY = 14
+    const val STALE = 15
+    const val QUOTA = 16
+    const val UNTRUSTED = 17
+    const val ARCHIVE_REJECTED = 18
+    const val BUSY = 19
+}
+
+/** M14-A01 canonical SDK surface v2 (separate from C ABI v1 and native runtime version). */
+const val EDGEFLOW_SDK_VERSION = "2.0.0"
+const val EDGEFLOW_SURFACE_VERSION = "edgeflow.sdk.surface.v2"
+const val EDGEFLOW_ABI_VERSION_NUMBER = 1
+
+data class SdkInfo(
+    val sdkVersion: String,
+    val abiVersion: Int,
+    val surfaceVersion: String,
+)
+
+data class SdkCapability(
+    val domain: String,
+    val milestone: String,
+    val status: String,
+    val cAbi: String,
+    val binding: String,
+    val note: String,
+)
+
+object EdgeFlowSdk {
+    val sdkVersion: String = EDGEFLOW_SDK_VERSION
+    val surfaceVersion: String = EDGEFLOW_SURFACE_VERSION
+    val sdkInfo: SdkInfo = SdkInfo(EDGEFLOW_SDK_VERSION, EDGEFLOW_ABI_VERSION_NUMBER, EDGEFLOW_SURFACE_VERSION)
+
+    /** M0 is exposed in facade v2; M1-M10 C ABI is shipped but language exposure is gated. */
+    fun statusName(code: Int): String = when (code) {
+        EdgeFlowStatus.OK -> "ok"
+        EdgeFlowStatus.INVALID_ARGUMENT -> "invalid_argument"
+        EdgeFlowStatus.INVALID_HANDLE -> "invalid_handle"
+        EdgeFlowStatus.OUT_OF_MEMORY -> "out_of_memory"
+        EdgeFlowStatus.NOT_FOUND -> "not_found"
+        EdgeFlowStatus.NOT_SUPPORTED -> "not_supported"
+        EdgeFlowStatus.INVALID_STATE -> "invalid_state"
+        EdgeFlowStatus.RESOURCE_EXHAUSTED -> "resource_exhausted"
+        EdgeFlowStatus.CANCELLED -> "cancelled"
+        EdgeFlowStatus.TIMEOUT -> "timeout"
+        EdgeFlowStatus.RUNTIME_ERROR -> "runtime_error"
+        EdgeFlowStatus.INTERNAL_ERROR -> "internal_error"
+        EdgeFlowStatus.CONFLICT -> "conflict"
+        EdgeFlowStatus.PINNED -> "pinned"
+        EdgeFlowStatus.INTEGRITY -> "integrity"
+        EdgeFlowStatus.STALE -> "stale"
+        EdgeFlowStatus.QUOTA -> "quota"
+        EdgeFlowStatus.UNTRUSTED -> "untrusted"
+        EdgeFlowStatus.ARCHIVE_REJECTED -> "archive_rejected"
+        EdgeFlowStatus.BUSY -> "busy"
+        else -> "status_$code"
+    }
+
+    val capabilityReport: List<SdkCapability> = listOf(
+        SdkCapability("core", "M0", "verified", "verified", "verified", "Curated engine/predictor/run/buffer workflow."),
+        SdkCapability("models", "M1", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("trust", "M2", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("runtime", "M3", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("sessions", "M4", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("scheduler", "M5", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("pipeline", "M6", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("telemetry", "M7", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("contracts_predictor", "M8", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("reliability", "M9", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+        SdkCapability("streaming", "M10", "gated", "verified", "gated", "Native C ABI shipped; language facade deferred."),
+    )
 }
 
 data class EdgeFlowError(

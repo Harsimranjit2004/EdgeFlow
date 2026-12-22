@@ -1,0 +1,5 @@
+# M14-A04 — React Native TypeScript and Expo
+**Status:** host verified; custom development build/device Unverified (ADR-0028)
+- `@edgeflow/react-native` 2.0.0 exports `SDK_VERSION`, `SURFACE_VERSION`, `ABI_VERSION`, `CAPABILITY_REPORT`, `SdkInfo`/`SdkCapability`, status codes 12–19/name map and `EdgeFlowFacade.sdkInfo`/`sdkVersion`/`capabilityReport()`.
+- Async-only native module contract preserved: every native method returns a Promise, handles stay private numeric tokens, outputs copied into new `Float32Array`, repeated close local no-op, closed wrappers reject locally; typed error mapping covers additive statuses without empty success.
+- Host `npm test` passes 19/19 and `npm pack` produces the local tarball (checksum in evidence). Expo Go is not supported for custom native modules; custom development build/prebuild, RN native module target (TurboModule vs legacy bridge is proposed), unmount/hot-reload on device, emulator and device runs remain Unverified — no dev build was produced.

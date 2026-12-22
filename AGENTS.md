@@ -42,7 +42,7 @@ M6 4 + M7 9 + M8 20 + M9 12 + M10 18 additive functions), M2 gate `python3 scrip
 `python3 scripts/run_m3_runtime_gate.py` PASS, M4 gate `python3 scripts/run_m4_session_gate.py` PASS,
 M5 gate `python3 scripts/run_m5_scheduler_gate.py` PASS, M6 gate `python3 scripts/run_m6_pipeline_gate.py`
 PASS, M7 gate `python3 scripts/run_m7_telemetry_gate.py` PASS, M8 gate
-`python3 scripts/run_m8_contract_gate.py` PASS, M9 gate `python3 scripts/run_m9_reliability_gate.py` PASS, M10 gate `python3 scripts/run_m10_stream_gate.py` PASS.
+`python3 scripts/run_m8_contract_gate.py` PASS, M9 gate `python3 scripts/run_m9_reliability_gate.py` PASS, M10 gate `python3 scripts/run_m10_stream_gate.py` PASS, M14 release gate `python3 scripts/run_m14_release_gate.py` PASS (host-limited SDK v2 slice; physical device/expo dev build/registry Unverified; universal mobile release NO-GO).
 **M1 model management** lives in
 `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp` (5 additive
 status codes; facades remain on the frozen 21-function M0 boundary; multi-artifact install
@@ -126,8 +126,14 @@ publication; host fixture signals only; device thermal/pressure Unverified) with
 (modality-neutral packet/clock/GAP/EOS/lifecycle/generation, bounded per-edge rings latest-only/preserve/block
 with exact drop/ownership metrics, EdgeFlow-owned payload tokens release-once, bounded stream processor driving
 M6 plans via M5 scheduler; host fixture source only; physical camera/native buffer/zero-copy Unverified) with
-pages in `docs/curriculum/m10/` and gate evidence in `docs/m10/` + `docs/evidence/m10/`. Remaining host-side
-follow-ups are documented scope notes (mobile binding/facade exposure of M1–M10 APIs, multi-artifact
+pages in `docs/curriculum/m10/` and gate evidence in `docs/m10/` + `docs/evidence/m10/`. **M14 SDK v2**
+lives in `bindings/contract/public-surface.v2.json`, `bindings/release/sdk-manifest.json`, updated
+Android/iOS/React Native 2.0.0 facades (status codes 0–19, `EdgeFlowSdk` info/capability report; M1–M10
+language methods gated), `core/tools/edgeflow_cli.cpp` (`edgeflow.cli.v1`), `developer-website/` (18
+offline pages, 21 labeled samples) and `scripts/run_m14_release_gate.py` + `docs/evidence/m14/` (ADR-0028;
+physical Android/iOS device, Expo dev build/native module, registry publication and manual website
+review remain Unverified; universal mobile release NO-GO). Remaining host-side follow-ups are documented
+scope notes (mobile binding/facade exposure of M1–M10 APIs, multi-artifact
 install, compressed archives, operator inventory extraction, large-model arena sizing, physical
 Android G13/G15); the FaceMesh example lives in `examples/facemesh-rn-app/`
 (`docs/examples/face-mesh.md`).

@@ -1,0 +1,5 @@
+# M14-A02 — Android Kotlin Binding and Package
+**Status:** host verified; physical device Unverified (ADR-0028)
+- Kotlin package `dev.edgeflow.android` 2.0.0 adds status codes 12–19, `EdgeFlowSdk.sdkInfo`/`capabilityReport`/`statusName`, keeping typed results, closeable wrappers, caller-supplied `Executor` dispatch and fakeable JNI bridge; no C++/ExecuTorch types exposed.
+- Host JVM unit tests pass (16 contract tests + M14 SDK tests) via Gradle 9.6.0/JDK 17; `:edgeflow:assembleDebug` produces `edgeflow-debug.aar`. Native libs rebuilt via `build-native.sh` for arm64-v8a/x86_64 using NDK 27.1.12297006; fixed Android build issues (JNI CMake now enables C for vendored TweetNaCl; `std::min<uint64_t>` portability) and verified arm64 `libedgeflow.so` exports all 151 `ef_*` symbols.
+- `EdgeFlowSdk.statusName` mirrors canonical names; JNI calls `ef_status_string` from rebuilt core so additive status strings resolve. R8 consumer rules exist; clean consumer Gradle project, minification, ABI binary load failure on device and Android device golden tests remain Unverified (host JVM/AAR only).

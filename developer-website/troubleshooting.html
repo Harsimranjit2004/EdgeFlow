@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Typed failures, load errors, stale handles and platform fixes.">
+<meta name="keywords" content="troubleshooting errors load error expo go stale handle timeout device">
+<title>Troubleshooting — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html" aria-current="page">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Troubleshooting</p>
+<h1>Troubleshooting</h1>
+
+<section><p class="lede">Start with the typed error: status code, canonical status name, message. Never swallow failures into empty results.</p><h2 id="common">Common failures</h2><table><thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>NOT_SUPPORTED</code> from <code>createEdgeFlow()</code></td><td>Running in Expo Go or missing native module / ABI binary</td><td>Create a custom development build; verify package native libs for ABI (arm64-v8a / x86_64)</td></tr>
+<tr><td><code>INVALID_HANDLE</code> “engine/predictor/run is closed”</td><td>Wrapper closed, double use after close</td><td>Do not reuse closed wrappers; close exactly once in reverse order</td></tr>
+<tr><td><code>NOT_FOUND</code> on <code>createPredictor</code></td><td>Standalone mobile core has no runtime registered / model not installed</td><td>Link a runtime adapter and install a trusted model; host adapter is not a device runtime claim</td></tr>
+<tr><td><code>TIMEOUT</code> from <code>run.wait</code></td><td>Bounded wait expired or cancellation requested</td><td>Treat as failure, cancel/release run, retry only bounded idempotent operations via M9 policy</td></tr>
+<tr><td>CLI exit 3</td><td>Manifest malformed, non-canonical ordering, unknown critical key</td><td>Regenerate the canonical manifest with core; keep <code>opt.*</code> extensions out of canonical bytes</td></tr>
+<tr><td>CLI exit 4</td><td>Artifact size or SHA-256 mismatch</td><td>Re-export/re-file the artifact; do not bypass integrity</td></tr>
+<tr><td>CLI exit 5</td><td>Multi-artifact manifest with <code>--require-installable</code></td><td>M1 supports single-artifact install; split or adjust manifest</td></tr>
+<tr><td>Framework module missing <code>edgeflow/ef_model.h</code></td><td>Old xcframework headers/mixed include roots</td><td>Rebuild xcframework with current headers via <code>bindings/ios/build-frameworks.sh</code></td></tr>
+</tbody></table></section>
+<section><h2 id="typed">Typed error example</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — contract behavior</span><button class="copy" type="button">Copy</button></div><pre><code>// Always branch on the typed status; success clears core last-error.
+try {
+  const out = await predictor.predict(input);
+  void out;
+} catch (error) {
+  if (error instanceof EdgeFlowError) {
+    console.error(error.status, error.statusName, error.message);
+  }
+}</code></pre></div></section>
+<section><h2 id="support">When to collect diagnostics</h2><ol><li>Record SDK version, C ABI version, platform/ABI, package checksum and runtime pin (never secrets/model payloads).</li><li>Capture CLI JSON report with schema <code>edgeflow.cli.v1</code>.</li><li>For stream/reliability issues, capture bounded IDs/reason codes and counters; never capture raw frames or inputs.</li><li>If a claim depends on physical hardware, mark it Unverified until device evidence exists.</li></ol></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="EdgeFlow SDK v2 — on-device ML orchestration for mobile apps.">
+<meta name="keywords" content="overview quickstart architecture ownership async models runtime errors streaming">
+<title>Overview — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html" aria-current="page">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Overview</p>
+
+<section class="hero">
+  <p class="eyebrow">EdgeFlow SDK v2 · M14</p>
+  <h1>One native core. Thin typed facades. Honest evidence.</h1>
+  <p class="lede">EdgeFlow orchestrates on-device ML on mobile over a stable additive C ABI (v1, 151 exports). M14 ships the SDK surface contract, Android/iOS/React Native facades, manifest CLI, release gates and this offline website — with device-only claims clearly marked <strong>Unverified</strong>.</p>
+  <div class="hero-actions"><a class="btn primary" href="quickstart.html">Start the quickstart</a><a class="btn" href="theory-architecture.html">Read architecture theory</a></div>
+</section>
+<section>
+  <h2>What is verified in this repository</h2>
+  <div class="grid" id="feature-grid">
+    <article class="card"><span class="badge verified">Verified host</span><h3>SDK surface parity</h3><p>Canonical <code>edgeflow.sdk.surface.v2</code> audits all 151 C exports across M0–M10 and checks status codes and capability rows in TypeScript, Kotlin and Swift.</p><a href="api-surface.html">Surface map →</a></article>
+    <article class="card"><span class="badge verified">Verified host</span><h3>M0 workflow facades</h3><p>Engine → predictor → run → owned output with exactly-once close, typed errors and async dispatch tested on Android JVM, macOS Swift and Node.</p><a href="examples.html">Examples →</a></article>
+    <article class="card"><span class="badge verified">Verified host</span><h3>Manifest CLI</h3><p><code>edgeflow-cli</code> reuses the core canonical manifest parser/digest. JSON schema v1, stable exit codes, integrity separated from authenticity.</p><a href="cli.html">CLI guide →</a></article>
+    <article class="card"><span class="badge verified">Verified host</span><h3>Packaging &amp; gates</h3><p>iOS xcframework slices expose 151 C symbols; Android AAR packages native libs; npm tests pass. Device matrices stay Unverified.</p><a href="compatibility.html">Compatibility →</a></article>
+    <article class="card"><span class="badge proposed">Proposed / gated</span><h3>M1–M10 language APIs</h3><p>Model, trust, runtime, session, scheduler, pipeline, telemetry, contract, reliability and stream C ABIs are shipped and gated host-side. Language facade methods stay <strong>gated</strong> until bound and device-verified.</p><a href="api-surface.html#capabilities">Capability rows →</a></article>
+    <article class="card"><span class="badge unverified">Unverified</span><h3>Physical devices</h3><p>No physical Android or iOS device was attached for M14. Simulator/emulator and host tests are not device evidence.</p><a href="compatibility.html#matrix">Support matrix →</a></article>
+  </div>
+</section>
+<section class="split">
+  <div><h2>Why the C ABI is not the app API</h2><p>The C ABI is the stable low-level boundary (opaque tokens, caller-owned structs, no exceptions, no public C++). App developers should not mirror 151 functions one-for-one. The SDK v2 facade curates: <code>EdgeFlowEngine</code>, <code>EdgeFlowPredictor</code>, <code>EdgeFlowRun</code>, typed errors and diagnostics. Advanced domains are audited, reported as gated, and never advertised as callable until bound.</p><p><a href="theory-architecture.html">Read the boundary theory →</a></p></div>
+  <div><h2>Start here</h2><ol class="path"><li><a href="quickstart.html">Quickstart</a> — clean development build setup</li><li><a href="theory-abi-ownership.html">ABI &amp; ownership</a> — handles, buffers, release rules</li><li><a href="theory-model-identity.html">Model identity</a> — exact pins, trust, versions</li><li><a href="cli.html">CLI</a> — inspect and validate manifests in CI</li><li><a href="compatibility.html">Compatibility</a> — what is verified vs unverified</li></ol></div>
+</section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -928,7 +928,7 @@ RunOutcome PipelineRun::execute() {
             if (now3 >= deadline) wait_timeout = 1;
             else wait_timeout = std::min(wait_timeout, deadline - now3);
         }
-        if (cancel_requested_.load()) wait_timeout = std::min(wait_timeout, 1'000'000ull);
+        if (cancel_requested_.load()) wait_timeout = std::min<uint64_t>(wait_timeout, 1'000'000ull);
         const std::vector<SchedulerTaskCompletion> completions =
             options_.scheduler->wait_completions(wait_timeout);
         max_live_observed = std::max(max_live_observed, router.live_bytes());

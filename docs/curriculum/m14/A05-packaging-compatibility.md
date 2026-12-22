@@ -1,0 +1,5 @@
+# M14-A05 — Native Packaging and Version Compatibility
+**Status:** host packaging/provenance verified; registry publication Unverified (ADR-0028)
+- `bindings/release/sdk-manifest.json` pins SDK 2.0.0 / C ABI v1 151, schema versions, toolchains (Gradle/AGP/JDK/NDK/CMake/min&compile SDK; Xcode/Swift/iOS/macOS; Node/npm/TS/RN peer), host ExecuTorch 1.5.0 commit `985c1cec`, standalone mobile core mode and local/private distribution.
+- Gate computes checksums for Android AAR, three xcframework slice binaries and npm tarball; verifies AAR contains `libedgeflow.so`/`libedgeflow_jni.so`, arm64 core ELF exports 151 `ef_*`, each xcframework slice exports 151; public headers remain runtime-neutral and compile C11/C++17.
+- Compatibility/rollback/upgrade policy: additive-only within SDK v2, independent runtime/package versioning, reinstall previous exact version with unchanged manifest/runtime pins, known-bad/yanked recorded in release notes, missing slice/ABI/checksum/dep conflict fails that row clearly. Maven/CocoaPods/npm publication, clean remote consumer resolution, symbol stripping/R8 and SBOM generation for a published artifact are not done/Unverified.

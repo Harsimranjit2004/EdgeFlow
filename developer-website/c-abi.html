@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The stable v1 low-level boundary: 151 additive exports across M0–M10.">
+<meta name="keywords" content="c abi headers inventory status ownership model runtime session scheduler pipeline telemetry contract reliability stream">
+<title>C ABI — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html" aria-current="page">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / C ABI</p>
+<h1>C ABI</h1>
+
+<section><p class="lede">The C ABI is the product boundary: C11 and C++17 clean public headers, 151 additive exports across M0–M10, ABI v1 unchanged. Language facades call only approved exports and never expose internal or vendor types.</p><h2 id="headers">Public headers and domains</h2><table><thead><tr><th>Header</th><th>Milestone</th><th>Exports</th><th>App-facing status</th></tr></thead><tbody>
+<tr><td><code>ef_core.h</code>, <code>ef_engine.h</code>, <code>ef_predictor.h</code>, <code>ef_run.h</code>, <code>ef_buf.h</code></td><td>M0</td><td>21</td><td><span class="badge verified">Facade v2 verified</span></td></tr>
+<tr><td><code>ef_model.h</code></td><td>M1</td><td>26</td><td><span class="badge proposed">Gated in language facade</span></td></tr>
+<tr><td><code>ef_trust.h</code> (+ signed import)</td><td>M2</td><td>10</td><td><span class="badge proposed">Gated</span></td></tr>
+<tr><td><code>ef_runtime.h</code></td><td>M3</td><td>6</td><td><span class="badge proposed">Gated</span></td></tr>
+<tr><td><code>ef_session.h</code></td><td>M4</td><td>16</td><td><span class="badge proposed">Gated</span></td></tr>
+<tr><td><code>ef_scheduler.h</code></td><td>M5</td><td>9</td><td><span class="badge proposed">Gated</span></td></tr>
+<tr><td><code>ef_pipeline.h</code></td><td>M6</td><td>4</td><td><span class="badge proposed">Gated</span></td></tr>
+<tr><td><code>ef_telemetry.h</code></td><td>M7</td><td>9</td><td><span class="badge proposed">Gated</span></td></tr>
+<tr><td><code>ef_contract.h</code></td><td>M8</td><td>20</td><td><span class="badge proposed">Gated</span></td></tr>
+<tr><td><code>ef_reliability.h</code></td><td>M9</td><td>12</td><td><span class="badge proposed">Gated</span></td></tr>
+<tr><td><code>ef_stream.h</code></td><td>M10</td><td>18</td><td><span class="badge proposed">Gated</span></td></tr>
+</tbody></table><p>Inventory check: <code>python3 scripts/check_public_abi.py</code> → 151 approved functions match headers.</p></section>
+<section><h2 id="example">Minimal C consumer</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — clean C consumer compile/run in M14 gate</span><button class="copy" type="button">Copy</button></div><pre><code>#include &lt;edgeflow/edgeflow.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    printf("abi=%u version=%s busy=%s
+", ef_abi_version(), ef_version(),
+           ef_status_string(EF_BUSY));
+    ef_engine_t* engine = NULL;
+    ef_engine_config_t cfg = {0};
+    cfg.struct_size = sizeof cfg;
+    cfg.struct_version = EF_ENGINE_CONFIG_VERSION;
+    cfg.max_sessions = 2;
+    cfg.storage_root = "models";
+    if (ef_engine_create(&amp;cfg, &amp;engine) != EF_OK) {
+        fprintf(stderr, "%s
+", ef_last_error_message());
+        return 1;
+    }
+    ef_engine_destroy(engine);
+    return 0;
+}</code></pre></div></section>
+<section><h2 id="rules">Rules for native callers</h2><ul><li>Initialize <code>struct_size</code> and <code>struct_version</code> on every versioned struct.</li><li>Handles are tokens; never dereference them. Destroy/release exactly once.</li><li>Inputs are borrowed for the call; outputs are EdgeFlow-owned and released by the caller.</li><li>Every export clears the last error on success; check the returned status, not stale messages.</li><li>No exception crosses the ABI; no public C++ ABI or vendor types.</li></ul></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

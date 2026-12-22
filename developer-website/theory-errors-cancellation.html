@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Stable status codes, typed errors, bounded cancellation.">
+<meta name="keywords" content="theory errors cancellation status codes timeout retry breaker">
+<title>Errors &amp; Cancellation — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html" aria-current="page">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Errors &amp; Cancellation</p>
+<h1>Errors &amp; Cancellation</h1>
+
+<section><p class="lede">Every failure has a stable numeric status, canonical name and typed error object. Facades never convert failure to an empty success, and never leak private paths or model payloads in messages.</p><h2 id="status">Status codes (C ABI v1, 0–19)</h2><table><thead><tr><th>Code</th><th>Name</th><th>Typical meaning</th></tr></thead><tbody>
+<tr><td>0</td><td>OK</td><td>Success; clears last error</td></tr><tr><td>1–11</td><td>INVALID_ARGUMENT … INTERNAL_ERROR</td><td>M0 core set: validation, handles, memory, state, timeout, runtime</td></tr>
+<tr><td>12</td><td>CONFLICT</td><td>M1 duplicate/conflicting registration</td></tr><tr><td>13</td><td>PINNED</td><td>M1 le pinned against removal/eviction</td></tr><tr><td>14</td><td>INTEGRITY</td><td>M2 digest/size mismatch</td></tr><tr><td>15</td><td>STALE</td><td>M1/M2/M3 stale generation/epoch/snapshot</td></tr><tr><td>16</td><td>QUOTA</td><td>M1/M4/M5/M6/M9 bounded resource/attempt scope</td></tr><tr><td>17</td><td>UNTRUSTED</td><td>M2 trust verification failed</td></tr><tr><td>18</td><td>ARCHIVE_REJECTED</td><td>M2 hardened TAR rejection</td></tr><tr><td>19</td><td>BUSY</td><td>M4 session/lease concurrency bound</td></tr></tbody></table></section>
+<section><h2 id="typed">Typed error mapping</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — TypeScript / Kotlin / Swift contract</span><button class="copy" type="button">Copy</button></div><pre><code>// TypeScript
+try { await facade.createEngine({ maxSessions: 1, storageRoot: "x" }); }
+catch (e) { if (e instanceof EdgeFlowError) console.log(e.status, e.statusName, e.message); }
+
+// Kotlin
+when (val result = EdgeFlow.engine(4, "models")) {
+    is EdgeFlowResult.Success -&gt; { /* use value */ }
+    is EdgeFlowResult.Failure -&gt; println("${result.error.status} ${result.error.statusName}")
+}
+
+// Swift
+switch EdgeFlow.engine(maxSessions: 4, storageRoot: "models") {
+case .success(let engine): break
+case .failure(let error): print(error.status, error.statusName, error.message)
+}</code></pre></div><p>Local wrapper errors (closed handle, missing native module) use the same status codes and names as native errors. A native rejection payload is mapped to <code>EdgeFlowError</code>; an unknown payload becomes <code>INTERNAL_ERROR</code>, never a silent success.</p></section>
+<section><h2 id="cancel">Cancellation and retries</h2><ul><li><code>run.cancel()</code> requests cancellation where C ABI semantics support it; queued cancellation is immediate, running cancellation is cooperative.</li><li>Waiting with a timeout is bounded; expiry returns <code>TIMEOUT</code>.</li><li>M9 retry decisions are bounded (attempts 1–8, deterministic capped backoff, deadline/budget guards) and never retry non-idempotent or fatal failures.</li><li>Cancellation never mutates unrelated shared state; stale callbacks are suppressed.</li><li>Call <code>close()</code> in <code>finally</code> blocks; a closed wrapper returns <code>INVALID_HANDLE</code> locally.</li></ul></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

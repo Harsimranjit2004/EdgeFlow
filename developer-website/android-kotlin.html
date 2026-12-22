@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="JVM facade over JNI with closeable wrappers and executors.">
+<meta name="keywords" content="android kotlin jni gradle aar executor lifecycle r8">
+<title>Android / Kotlin — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html" aria-current="page">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Android / Kotlin</p>
+<h1>Android / Kotlin</h1>
+
+<section><p class="lede">The Android library packages the standalone EdgeFlow core + JNI bridge and a thin Kotlin facade. No ExecuTorch or C++ types cross into app code.</p><h2 id="package">Package layout</h2><table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td><code>bindings/android/edgeflow/src/main/java/dev/edgeflow/android/EdgeFlow.kt</code></td><td>Public facade: status codes, typed results, engine/predictor/run wrappers, SDK v2 constants &amp; capability report</td></tr><tr><td><code>NativeBinding.kt</code></td><td>Internal JNI declarations; fakeable bridge for JVM tests</td></tr><tr><td><code>src/main/cpp/edgeflow_jni.cpp</code></td><td>Thin JNI transport mapping only approved <code>ef_*</code> functions</td></tr><tr><td><code>build-native.sh</code></td><td>Builds core + JNI with Android NDK for arm64-v8a / x86_64</td></tr><tr><td><code>EdgeFlowFacadeTest.kt</code>, <code>EdgeFlowSdkTest.kt</code></td><td>JVM unit tests (fake bridge) incl. M14 surface parity</td></tr></tbody></table></section>
+<section><h2 id="usage">Usage (verified M0 workflow)</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — Android JVM host tests</span><button class="copy" type="button">Copy</button></div><pre><code>when (val engineResult = EdgeFlow.engine(maxSessions = 4, storageRoot = "models")) {
+    is EdgeFlowResult.Success -&gt; {
+        val engine = engineResult.value
+        try {
+            val predictorResult = engine.createPredictor("tinycnn")
+            if (predictorResult is EdgeFlowResult.Success) {
+                val predictor = predictorResult.value
+                try {
+                    predictor.warm()
+                    val output = predictor.predict(floatArrayOf(1f, 2f))
+                } finally { predictor.close() }
+            }
+        } finally { engine.close() }
+    }
+    is EdgeFlowResult.Failure -&gt; println(engineResult.error.statusName)
+}
+
+// Async: supply executors; never call predict on the Android main thread.
+engine.createPredictorAsync("tinycnn", work, callback) { result -&gt; /* callback executor */ }</code></pre></div></section>
+<section><h2 id="toolchain">Toolchain and constraints</h2><ul><li>minSdk 26, compileSdk 36, JDK 17, Gradle 9.6.0, AGP 9.5.1, NDK 27.1.12297006.</li><li>Supported packaged ABIs: arm64-v8a and x86_64; 32-bit ABIs are not packaged or verified.</li><li>R8/consumer rules preserve JNI method names; see <code>consumer-rules.pro</code>.</li><li>Minification, dependency conflicts and native library load failure must be tested in a clean consumer app; native load failure maps to <code>NOT_SUPPORTED</code> with an actionable message.</li><li>File I/O and model loading run on caller-supplied worker executors.</li></ul><p><span class="badge unverified">Unverified</span> Physical Android device, thermal/memory, real runtime model inference; emulator runs from W8 are not M14 device evidence.</p></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

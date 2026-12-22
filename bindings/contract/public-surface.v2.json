@@ -1,0 +1,620 @@
+{
+  "abi_export_count": 151,
+  "abi_status": "v1 unchanged (additive symbol growth only)",
+  "abi_version": 1,
+  "async": {
+    "host_tests": "Android: caller-supplied Executor; iOS: DispatchQueue async wrappers; React Native: every native method returns Promise.",
+    "rule": "All long operations (engine creation, predictor create/warm/predict/run wait, future M1-M10 domain work) run on caller-supplied executors / native workers or async native module workers, never on JS/UI threads. Sync methods are documented worker-thread-only. Cancellation maps to EF_CANCELLED/EF_TIMEOUT only where C ABI semantics exist."
+  },
+  "binary_scope": "No public C++ ABI; C ABI remains low-level stable boundary. Flutter/Unity/Python are not M14 SDK targets.",
+  "decision": "M14 facade v2 keeps the curated high-level M0 workflow and adds SDK info/capability diagnostics; M1-M10 additive C ABI exports are audited and exposed as gated capability rows, not advertised as language methods until native binding and device evidence exist.",
+  "domains": [
+    {
+      "binding": "verified",
+      "c_abi": "verified",
+      "domain": "core",
+      "milestone": "M0",
+      "note": "M0 workflow facade verified in host Android JVM, iOS Swift/macOS and React Native host tests; promoted in M14 facade v2.",
+      "noun": "EdgeFlowEngine, EdgeFlowPredictor, EdgeFlowRun, Buffer",
+      "status": "verified"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "models",
+      "milestone": "M1",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Model registry/manifest/transfer/activation/lease/cache/compat",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "trust",
+      "milestone": "M2",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Trust store, Ed25519, signed manifest import, file integrity",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "runtime",
+      "milestone": "M3",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Capability probe/snapshot/staleness, exact model resolution",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "sessions",
+      "milestone": "M4",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Session manager/leases/execution/resource governor/quarantine",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "scheduler",
+      "milestone": "M5",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Global scheduler admission/tasks/cancellation/stats",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "pipeline",
+      "milestone": "M6",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Model-call DAG compile/digest/execute",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "telemetry",
+      "milestone": "M7",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Closed-schema privacy-safe telemetry snapshot/report/export",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "contracts_predictor",
+      "milestone": "M8",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Typed contracts/four-layer validation/operations/predictor resolution",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "reliability",
+      "milestone": "M9",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Failure taxonomy/retries/breakers/fallback/adaptive/replay",
+      "status": "gated"
+    },
+    {
+      "binding": "gated",
+      "c_abi": "verified",
+      "domain": "streaming",
+      "milestone": "M10",
+      "note": "Additive C ABI shipped and host-gated; language facade binding deferred until native binding and device evidence exist (never callable as available).",
+      "noun": "Packets/clocks/GAP/EOS/bounded rings/token ownership/processor",
+      "status": "gated"
+    }
+  ],
+  "errors": {
+    "codes": [
+      {
+        "c_name": "OK",
+        "code": 0,
+        "kotlin_const": "OK",
+        "swift_const": "ok",
+        "ts_key": "ok",
+        "ts_name": "ok"
+      },
+      {
+        "c_name": "INVALID_ARGUMENT",
+        "code": 1,
+        "kotlin_const": "INVALID_ARGUMENT",
+        "swift_const": "invalidArgument",
+        "ts_key": "invalidArgument",
+        "ts_name": "invalid_argument"
+      },
+      {
+        "c_name": "INVALID_HANDLE",
+        "code": 2,
+        "kotlin_const": "INVALID_HANDLE",
+        "swift_const": "invalidHandle",
+        "ts_key": "invalidHandle",
+        "ts_name": "invalid_handle"
+      },
+      {
+        "c_name": "OUT_OF_MEMORY",
+        "code": 3,
+        "kotlin_const": "OUT_OF_MEMORY",
+        "swift_const": "outOfMemory",
+        "ts_key": "outOfMemory",
+        "ts_name": "out_of_memory"
+      },
+      {
+        "c_name": "NOT_FOUND",
+        "code": 4,
+        "kotlin_const": "NOT_FOUND",
+        "swift_const": "notFound",
+        "ts_key": "notFound",
+        "ts_name": "not_found"
+      },
+      {
+        "c_name": "NOT_SUPPORTED",
+        "code": 5,
+        "kotlin_const": "NOT_SUPPORTED",
+        "swift_const": "notSupported",
+        "ts_key": "notSupported",
+        "ts_name": "not_supported"
+      },
+      {
+        "c_name": "INVALID_STATE",
+        "code": 6,
+        "kotlin_const": "INVALID_STATE",
+        "swift_const": "invalidState",
+        "ts_key": "invalidState",
+        "ts_name": "invalid_state"
+      },
+      {
+        "c_name": "RESOURCE_EXHAUSTED",
+        "code": 7,
+        "kotlin_const": "RESOURCE_EXHAUSTED",
+        "swift_const": "resourceExhausted",
+        "ts_key": "resourceExhausted",
+        "ts_name": "resource_exhausted"
+      },
+      {
+        "c_name": "CANCELLED",
+        "code": 8,
+        "kotlin_const": "CANCELLED",
+        "swift_const": "cancelled",
+        "ts_key": "cancelled",
+        "ts_name": "cancelled"
+      },
+      {
+        "c_name": "TIMEOUT",
+        "code": 9,
+        "kotlin_const": "TIMEOUT",
+        "swift_const": "timeout",
+        "ts_key": "timeout",
+        "ts_name": "timeout"
+      },
+      {
+        "c_name": "RUNTIME_ERROR",
+        "code": 10,
+        "kotlin_const": "RUNTIME_ERROR",
+        "swift_const": "runtimeError",
+        "ts_key": "runtimeError",
+        "ts_name": "runtime_error"
+      },
+      {
+        "c_name": "INTERNAL_ERROR",
+        "code": 11,
+        "kotlin_const": "INTERNAL_ERROR",
+        "swift_const": "internalError",
+        "ts_key": "internalError",
+        "ts_name": "internal_error"
+      },
+      {
+        "c_name": "CONFLICT",
+        "code": 12,
+        "kotlin_const": "CONFLICT",
+        "swift_const": "conflict",
+        "ts_key": "conflict",
+        "ts_name": "conflict"
+      },
+      {
+        "c_name": "PINNED",
+        "code": 13,
+        "kotlin_const": "PINNED",
+        "swift_const": "pinned",
+        "ts_key": "pinned",
+        "ts_name": "pinned"
+      },
+      {
+        "c_name": "INTEGRITY",
+        "code": 14,
+        "kotlin_const": "INTEGRITY",
+        "swift_const": "integrity",
+        "ts_key": "integrity",
+        "ts_name": "integrity"
+      },
+      {
+        "c_name": "STALE",
+        "code": 15,
+        "kotlin_const": "STALE",
+        "swift_const": "stale",
+        "ts_key": "stale",
+        "ts_name": "stale"
+      },
+      {
+        "c_name": "QUOTA",
+        "code": 16,
+        "kotlin_const": "QUOTA",
+        "swift_const": "quota",
+        "ts_key": "quota",
+        "ts_name": "quota"
+      },
+      {
+        "c_name": "UNTRUSTED",
+        "code": 17,
+        "kotlin_const": "UNTRUSTED",
+        "swift_const": "untrusted",
+        "ts_key": "untrusted",
+        "ts_name": "untrusted"
+      },
+      {
+        "c_name": "ARCHIVE_REJECTED",
+        "code": 18,
+        "kotlin_const": "ARCHIVE_REJECTED",
+        "swift_const": "archiveRejected",
+        "ts_key": "archiveRejected",
+        "ts_name": "archive_rejected"
+      },
+      {
+        "c_name": "BUSY",
+        "code": 19,
+        "kotlin_const": "BUSY",
+        "swift_const": "busy",
+        "ts_key": "busy",
+        "ts_name": "busy"
+      }
+    ],
+    "mapping_rule": "Routine failures become typed EdgeFlowError/EdgeFlowResult.Failure/typed JS rejection; no exception crosses JNI; no empty-success conversion; no private paths or payloads in messages.",
+    "taxonomy": [
+      "invalid_argument",
+      "not_found",
+      "invalid_state",
+      "not_supported",
+      "cancelled",
+      "timeout",
+      "resource_exhausted",
+      "out_of_memory",
+      "runtime_error",
+      "internal_error",
+      "conflict",
+      "pinned",
+      "integrity",
+      "stale",
+      "quota",
+      "untrusted",
+      "archive_rejected",
+      "busy"
+    ]
+  },
+  "evidence_status": {
+    "device": "Unverified: no physical Android/iOS device evidence for M14 packages; Android JVM/iOS macOS-simulator rows are host evidence only",
+    "host": "verified by M14 release gate",
+    "zero_copy": "not claimed"
+  },
+  "exports_by_domain": {
+    "contracts_predictor": {
+      "exports": [
+        "ef_contract_validate",
+        "ef_contract_digest",
+        "ef_contract_serialize",
+        "ef_contract_deserialize",
+        "ef_contract_validate_runtime",
+        "ef_contract_validate_values",
+        "ef_contract_validate_outputs",
+        "ef_operation_list",
+        "ef_operation_describe",
+        "ef_operation_execute",
+        "ef_predictor_registry_create",
+        "ef_predictor_registry_destroy",
+        "ef_predictor_registry_register_provider",
+        "ef_predictor_registry_register_spec",
+        "ef_predictor_registry_lookup",
+        "ef_predictor_registry_list",
+        "ef_predictor_resolve",
+        "ef_predictor_create_from_resolution",
+        "ef_predictor_spec_serialize",
+        "ef_predictor_spec_deserialize"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M8"
+    },
+    "core": {
+      "exports": [
+        "ef_buf_create",
+        "ef_buf_data",
+        "ef_buf_release",
+        "ef_abi_version",
+        "ef_version",
+        "ef_engine_create",
+        "ef_engine_destroy",
+        "ef_predictor_create",
+        "ef_predictor_warm",
+        "ef_predictor_input_spec",
+        "ef_predictor_output_spec",
+        "ef_predictor_predict",
+        "ef_predictor_destroy",
+        "ef_predictor_submit",
+        "ef_run_poll",
+        "ef_run_wait",
+        "ef_run_cancel",
+        "ef_run_result",
+        "ef_run_release",
+        "ef_status_string",
+        "ef_last_error_message"
+      ],
+      "exposed_in_binding": true,
+      "milestone": "M0"
+    },
+    "models": {
+      "exports": [
+        "ef_model_manifest_digest",
+        "ef_model_registry_create",
+        "ef_model_registry_destroy",
+        "ef_model_register",
+        "ef_model_catalog_discover",
+        "ef_model_lookup",
+        "ef_model_list",
+        "ef_model_import_file",
+        "ef_model_transfer_begin",
+        "ef_model_transfer_progress",
+        "ef_model_transfer_status",
+        "ef_model_transfer_complete",
+        "ef_model_transfer_cancel",
+        "ef_model_transfer_fail",
+        "ef_model_transfer_release",
+        "ef_model_activate",
+        "ef_model_acquire_lease",
+        "ef_model_lease_release",
+        "ef_model_rollback",
+        "ef_model_remove",
+        "ef_model_cache_stats",
+        "ef_model_cache_set_quota",
+        "ef_model_cache_evict",
+        "ef_model_registry_reconcile",
+        "ef_model_check_compatible",
+        "ef_model_discover_compatible"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M1"
+    },
+    "pipeline": {
+      "exports": [
+        "ef_pipeline_compile",
+        "ef_pipeline_plan_digest",
+        "ef_pipeline_plan_destroy",
+        "ef_pipeline_run"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M6"
+    },
+    "reliability": {
+      "exports": [
+        "ef_failure_classify",
+        "ef_retry_decide",
+        "ef_reliability_engine_create",
+        "ef_reliability_engine_destroy",
+        "ef_reliability_engine_allow",
+        "ef_reliability_engine_record",
+        "ef_reliability_engine_get_breaker",
+        "ef_reliability_engine_reset_breaker",
+        "ef_fallback_decide",
+        "ef_fallback_recovery_decide",
+        "ef_adaptive_evaluate",
+        "ef_reliability_publish_attempt"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M9"
+    },
+    "runtime": {
+      "exports": [
+        "ef_runtime_probe_capabilities",
+        "ef_runtime_capabilities_finalize",
+        "ef_runtime_capabilities_serialize",
+        "ef_runtime_capabilities_is_stale",
+        "ef_runtime_resolve_model",
+        "ef_runtime_predictor_create"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M3"
+    },
+    "scheduler": {
+      "exports": [
+        "ef_scheduler_create",
+        "ef_scheduler_destroy",
+        "ef_scheduler_submit",
+        "ef_scheduler_cancel",
+        "ef_scheduler_task_wait",
+        "ef_scheduler_task_status",
+        "ef_scheduler_task_take_output",
+        "ef_scheduler_task_release",
+        "ef_scheduler_get_stats"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M5"
+    },
+    "sessions": {
+      "exports": [
+        "ef_session_manager_create",
+        "ef_session_manager_destroy",
+        "ef_session_manager_shutdown",
+        "ef_session_manager_apply_memory_pressure",
+        "ef_session_manager_get_stats",
+        "ef_session_open",
+        "ef_session_release",
+        "ef_session_get_info",
+        "ef_session_input_spec",
+        "ef_session_output_spec",
+        "ef_session_close",
+        "ef_session_quarantine",
+        "ef_session_lease_acquire",
+        "ef_session_lease_release",
+        "ef_session_lease_execute",
+        "ef_session_execute"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M4"
+    },
+    "streaming": {
+      "exports": [
+        "ef_stream_create",
+        "ef_stream_destroy",
+        "ef_stream_source_command",
+        "ef_stream_source_event",
+        "ef_stream_source_state",
+        "ef_stream_push",
+        "ef_stream_pop",
+        "ef_stream_payload_view",
+        "ef_stream_packet_release",
+        "ef_stream_packet_serialize",
+        "ef_stream_packet_deserialize",
+        "ef_stream_edge_stats",
+        "ef_stream_edge_drain",
+        "ef_stream_processor_create",
+        "ef_stream_processor_destroy",
+        "ef_stream_process_poll",
+        "ef_stream_result_pop",
+        "ef_stream_processor_stats_get"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M10"
+    },
+    "telemetry": {
+      "exports": [
+        "ef_telemetry_configure",
+        "ef_telemetry_destroy",
+        "ef_telemetry_validate_event",
+        "ef_telemetry_emit",
+        "ef_telemetry_snapshot",
+        "ef_telemetry_report",
+        "ef_telemetry_inspect",
+        "ef_telemetry_inspect_run",
+        "ef_telemetry_export_pull"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M7"
+    },
+    "trust": {
+      "exports": [
+        "ef_trust_signed_payload",
+        "ef_trust_verify_ed25519",
+        "ef_trust_store_create",
+        "ef_trust_store_destroy",
+        "ef_trust_store_update_roots",
+        "ef_trust_store_reset_state",
+        "ef_trust_store_get_state",
+        "ef_trust_verify_manifest",
+        "ef_integrity_verify_file",
+        "ef_model_import_signed"
+      ],
+      "exposed_in_binding": false,
+      "milestone": "M2"
+    }
+  },
+  "facade_methods": [
+    {
+      "maps": "ef_abi_version",
+      "name": "abiVersion",
+      "tested": true
+    },
+    {
+      "maps": "ef_version",
+      "name": "version",
+      "tested": true
+    },
+    {
+      "maps": "static loader state",
+      "name": "loadError/isAvailable",
+      "tested": true
+    },
+    {
+      "maps": "ef_engine_create",
+      "name": "createEngine",
+      "tested": true
+    },
+    {
+      "maps": "ef_engine_destroy",
+      "name": "engine.close",
+      "tested": true
+    },
+    {
+      "maps": "ef_predictor_create",
+      "name": "createPredictor",
+      "tested": true
+    },
+    {
+      "maps": "ef_predictor_input_spec/ef_predictor_output_spec",
+      "name": "predictorSpecs",
+      "tested": true
+    },
+    {
+      "maps": "ef_predictor_warm",
+      "name": "warm",
+      "tested": true
+    },
+    {
+      "maps": "ef_predictor_predict (+ef_buf_data/release)",
+      "name": "predict",
+      "tested": true
+    },
+    {
+      "maps": "ef_predictor_submit",
+      "name": "submit",
+      "tested": true
+    },
+    {
+      "maps": "ef_run_poll/ef_run_wait/ef_run_cancel/ef_run_result/ef_run_release",
+      "name": "run poll/wait/cancel/result/release",
+      "tested": true
+    },
+    {
+      "maps": "canonical surface local constant",
+      "name": "sdkVersion",
+      "tested": true
+    },
+    {
+      "maps": "canonical surface local constants; no hidden policy",
+      "name": "capabilityReport",
+      "tested": true
+    }
+  ],
+  "nouns": [
+    "EdgeFlowEngine",
+    "EdgeFlowPredictor",
+    "EdgeFlowRun",
+    "Buffer",
+    "SdkInfo",
+    "SdkCapability",
+    "CapabilityReport",
+    "EdgeFlowError",
+    "EdgeFlowResult"
+  ],
+  "out_of_scope": [
+    "M11 reference workloads",
+    "M12 second workload",
+    "M13 additional runtime adapters",
+    "public C++ ABI",
+    "raw pointers across language boundary",
+    "Flutter/Unity/Python SDK targets",
+    "Expo Go custom native modules"
+  ],
+  "ownership": {
+    "handles": "Opaque tokens are private to closeable wrappers; never native pointers; close releases exactly once; double close local no-op; calls after close return INVALID_HANDLE locally.",
+    "outputs": "Predictor predict/run results copy into owned language arrays/Float32Array before ef_buf_release; closing predictor does not invalidate returned copied outputs.",
+    "shutdown": "Process shutdown closes runs, predictors, then engine; no native static state is shared across engines."
+  },
+  "sdk_version": "2.0.0",
+  "semver": {
+    "c_abi": "1",
+    "facade_policy": "additive-only within v2; deprecated methods require one minor cycle and docs; native runtime package version is independent and pinned in bindings/release/sdk-manifest.json",
+    "sdk": "2.0.0"
+  },
+  "surface": "edgeflow.sdk.surface.v2"
+}

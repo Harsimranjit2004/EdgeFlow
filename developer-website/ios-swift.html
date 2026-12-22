@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SwiftPM package over the static CEdgeFlow xcframework.">
+<meta name="keywords" content="ios swift xcframework swiftpm dispatch queue lifecycle main actor">
+<title>iOS / Swift — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html" aria-current="page">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / iOS / Swift</p>
+<h1>iOS / Swift</h1>
+
+<section><p class="lede">The Swift package exposes typed values, closeable wrappers and async dispatch over the static <code>CEdgeFlow.xcframework</code>. No C++ or vendor types appear in Swift.</p><h2 id="package">Package layout</h2><table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td><code>Sources/EdgeFlow/EdgeFlow.swift</code></td><td>Facade, status constants 0–19, <code>EdgeFlowSdk</code>, typed errors/results</td></tr><tr><td><code>Tests/EdgeFlowTests/</code></td><td>22 host tests incl. real C ABI status strings and M14 surface parity</td></tr><tr><td><code>Artifacts/CEdgeFlow.xcframework</code></td><td>Generated macOS arm64, iOS simulator arm64, iOS device arm64 static frameworks (151 <code>ef_*</code> symbols)</td></tr><tr><td><code>build-frameworks.sh</code></td><td>Reproducible standalone-core framework builder</td></tr></tbody></table></section>
+<section><h2 id="usage">Usage (verified M0 workflow)</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — Swift host tests</span><button class="copy" type="button">Copy</button></div><pre><code>switch EdgeFlow.engine(maxSessions: 4, storageRoot: "models") {
+case .failure(let error):
+    print(error.statusName, error.message)
+case .success(let engine):
+    defer { engine.close() }
+    if case .success(let predictor) = engine.createPredictor(modelName: "tinycnn") {
+        defer { predictor.close() }
+        _ = predictor.warm()
+        let result = predictor.predict(input: [1, 2])
+        if case .success(let output) = result { print(output) } // copied [Float]
+    }
+}
+
+// Async wrapper uses caller-supplied DispatchQueues.
+predictor.predictAsync(input: [1, 2], work: workQueue, callback: callbackQueue) { result in
+    // callbackQueue delivery; no hidden scheduler in EdgeFlow
+}</code></pre></div></section>
+<section><h2 id="platform">Lifecycle &amp; packaging notes</h2><ul><li>Minimum iOS 16 / macOS 13; Xcode 27.3, Swift 6.4.4 (Swift 5 language mode).</li><li>Outputs are copied into Swift arrays before <code>ef_buf_release</code>; closing a predictor does not invalidate a returned result.</li><li>Explicit <code>close()</code> is primary; deinit fallback releases once if the caller forgets.</li><li>No raw native pointers escape to Swift; handles are opaque <code>OpaquePointer</code> values kept private by wrappers.</li><li>Simulator and device evidence must be reported separately; no simulator-as-device claim.</li></ul><p><span class="badge unverified">Unverified</span> Physical iPhone run, real ExecuTorch runtime in package, backend/accelerator claims, and device performance; M14 host tests exercise contract and real C ABI status strings only.</p></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

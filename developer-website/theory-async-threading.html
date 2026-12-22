@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Keep JS and UI threads responsive with caller-owned dispatching.">
+<meta name="keywords" content="theory async threading executors promises queues cancellation ui thread">
+<title>Async &amp; Threading — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html" aria-current="page">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Async &amp; Threading</p>
+<h1>Async &amp; Threading</h1>
+
+<section><p class="lede">Long operations must never block the JS thread, Android main thread or iOS main actor. M14 facades do not create hidden schedulers; callers supply workers or use the async native method that returns a Promise.</p><h2 id="matrix">Async contract by language</h2><table><thead><tr><th>Language</th><th>Long operation dispatch</th><th>Result delivery</th><th>Cancellation</th></tr></thead><tbody><tr><td>React Native / TS</td><td>Native module worker; every method returns a Promise</td><td>Promise resolve/reject with copied values or typed errors</td><td><code>run.cancel()</code> where C ABI supports; timeout is a rejection</td></tr><tr><td>Android / Kotlin</td><td>Caller-supplied <code>Executor</code> work + callback executors</td><td>Callback on supplied executor</td><td><code>cancel()</code>; local closed checks</td></tr><tr><td>iOS / Swift</td><td>Caller-supplied <code>DispatchQueue</code> work + callback queue</td><td>Callback dispatched to callback queue</td><td><code>cancel()</code>; async wrapper never traps</td></tr><tr><td>C ABI</td><td>Caller thread or async run polling/wait</td><td>Caller polls/waits/release</td><td><code>ef_run_cancel</code>; unsupported native cancel stays explicit</td></tr></tbody></table></section>
+<section><h2 id="example">Caller-owned dispatch</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — Kotlin host test contract</span><button class="copy" type="button">Copy</button></div><pre><code>val work = Executors.newSingleThreadExecutor()
+val callback = Executors.newSingleThreadExecutor()
+engine.createPredictorAsync("tinycnn", work, callback) { result -&gt;
+    when (result) {
+        is EdgeFlowResult.Success -&gt; { /* use predictor on a worker, close in finally */ }
+        is EdgeFlowResult.Failure -&gt; { /* typed error.status / statusName / message */ }
+    }
+}</code></pre></div><div class="sample"><div class="sample-head"><span class="badge verified">Verified — Swift async wrapper</span><button class="copy" type="button">Copy</button></div><pre><code>let work = DispatchQueue(label: "edgeflow.work")
+let callback = DispatchQueue(label: "edgeflow.callback")
+predictor.predictAsync(input: [1, 2], work: work, callback: callback) { result in
+    // delivered on callback queue; no hidden scheduler inside EdgeFlow
+}</code></pre></div></section>
+<section><h2 id="races">Race rules</h2><ul><li>Closing a wrapper while a call is in flight is a last-error race; the C ABI rejects stale handles, and wrappers must not reuse closed handles.</li><li>Results already copied into Swift/Kotlin/JS values remain valid after close.</li><li>Run timeout returns <code>TIMEOUT</code> — it is a failure, never an empty success or a fake completed state.</li><li>Future M1–M10 language bindings must preserve the same worker rule; they are gated in SDK v2 until implemented and tested.</li></ul></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

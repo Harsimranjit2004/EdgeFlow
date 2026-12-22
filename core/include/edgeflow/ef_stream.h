@@ -11,13 +11,13 @@
 #ifndef EDGEFLOW_EF_STREAM_H
 #define EDGEFLOW_EF_STREAM_H
 
-#include "edgeflow/ef_buf.h"
-#include "edgeflow/ef_contract.h"
-#include "edgeflow/ef_model.h"
-#include "edgeflow/ef_pipeline.h"
-#include "edgeflow/ef_scheduler.h"
-#include "edgeflow/ef_status.h"
-#include "edgeflow/ef_types.h"
+#include "ef_buf.h"
+#include "ef_contract.h"
+#include "ef_model.h"
+#include "ef_pipeline.h"
+#include "ef_scheduler.h"
+#include "ef_status.h"
+#include "ef_types.h"
 
 #include <stddef.h>
 #include <stdint.h>

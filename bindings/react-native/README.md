@@ -61,3 +61,6 @@ device in this environment; the native module implementation (turbomodule
 codegen or legacy bridge over the Kotlin/Swift facades) and example app are
 proposed for a follow-up build. See `docs/mobile/support-matrix.md` and
 `docs/mobile/w7-w8-handoff.md`.
+
+## M14 SDK v2
+Version 2.0.0 adds status codes 12–19, `SDK_VERSION`, `CAPABILITY_REPORT`, `sdkInfo`/`capabilityReport()`; host tests 19/19. M1–M10 language surfaces are gated rows. Expo dev build/device remain Unverified.

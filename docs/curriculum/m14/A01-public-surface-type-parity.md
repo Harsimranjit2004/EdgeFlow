@@ -1,0 +1,5 @@
+# M14-A01 — Public Surface and Type Parity
+**Status:** done host (ADR-0028) · **Checker:** `scripts/check_m14_surface.py`
+- Baseline correction: current C ABI is **151 additive exports** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 + M5 9 + M6 4 + M7 9 + M8 20 + M9 12 + M10 18), not 63. `bindings/contract/public-surface.v2.json` assigns every export exactly once and matches `docs/mobile/abi-inventory.txt` + headers.
+- Facade versioning decision: SDK `2.0.0` (`edgeflow.sdk.surface.v2`) separate from C ABI v1 and native runtime package version. Curated facade keeps M0 engine/predictor/run/buffer workflow and adds `sdkInfo`/`capabilityReport`; M1–M10 language methods are gated rows (`c_abi=verified`, `binding=gated`), never advertised callable. No M11–M13, public C++ ABI, raw pointers, or Flutter/Unity/Python SDK targets.
+- Canonical types/errors: status codes 0–19 with C/TS/Kotlin/Swift naming parity; typed errors; ownership/lifecycle/async/shutdown rules recorded; each facade method maps to shipped C export/constants and tests.

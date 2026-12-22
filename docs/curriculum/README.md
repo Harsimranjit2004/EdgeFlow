@@ -80,3 +80,4 @@ allowed to change as long as the milestone outcome does not.
 * [m8/README.md](m8/README.md) — M8 Contracts + Predictor host/core slice (A01–A05; merged to `main`).
 * [m9/README.md](m9/README.md) — M9 Reliability and Adaptive Behavior host/core slice (A01–A05; merged to `main`).
 * [m10/README.md](m10/README.md) — M10 Streaming host/core slice (A01–A06; merged to `main`).
+* [m14/README.md](m14/README.md) — M14 Full SDK host-verified pilot slice (A01–A08; website `developer-website/`).

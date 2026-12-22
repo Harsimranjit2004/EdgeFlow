@@ -20,6 +20,59 @@ public enum EdgeFlowStatus {
     public static let timeout: Int32 = 9
     public static let runtimeError: Int32 = 10
     public static let internalError: Int32 = 11
+    public static let conflict: Int32 = 12
+    public static let pinned: Int32 = 13
+    public static let integrity: Int32 = 14
+    public static let stale: Int32 = 15
+    public static let quota: Int32 = 16
+    public static let untrusted: Int32 = 17
+    public static let archiveRejected: Int32 = 18
+    public static let busy: Int32 = 19
+}
+
+/// M14-A01 canonical SDK surface v2 (separate from C ABI v1 and native runtime version).
+public let EDGEFLOW_SDK_VERSION = "2.0.0"
+public let EDGEFLOW_SURFACE_VERSION = "edgeflow.sdk.surface.v2"
+public let EDGEFLOW_ABI_VERSION_NUMBER: UInt32 = 1
+
+public struct SdkInfo: Equatable {
+    public let sdkVersion: String
+    public let abiVersion: UInt32
+    public let surfaceVersion: String
+}
+
+public struct SdkCapability: Equatable {
+    public let domain: String
+    public let milestone: String
+    public let status: String
+    public let cAbi: String
+    public let binding: String
+    public let note: String
+}
+
+public enum EdgeFlowSdk {
+    public static let sdkVersion = EDGEFLOW_SDK_VERSION
+    public static let surfaceVersion = EDGEFLOW_SURFACE_VERSION
+    public static let sdkInfo = SdkInfo(
+        sdkVersion: EDGEFLOW_SDK_VERSION,
+        abiVersion: EDGEFLOW_ABI_VERSION_NUMBER,
+        surfaceVersion: EDGEFLOW_SURFACE_VERSION
+    )
+    /// Canonical capability matrix: M0 is exposed in facade v2; M1–M10 C ABI is
+    /// shipped but language binding exposure is gated pending device evidence.
+    public static let capabilityReport: [SdkCapability] = [
+        SdkCapability(domain: "core", milestone: "M0", status: "verified", cAbi: "verified", binding: "verified", note: "Curated engine/predictor/run/buffer workflow."),
+        SdkCapability(domain: "models", milestone: "M1", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "trust", milestone: "M2", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "runtime", milestone: "M3", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "sessions", milestone: "M4", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "scheduler", milestone: "M5", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "pipeline", milestone: "M6", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "telemetry", milestone: "M7", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "contracts_predictor", milestone: "M8", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "reliability", milestone: "M9", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+        SdkCapability(domain: "streaming", milestone: "M10", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred."),
+    ]
 }
 
 public struct EdgeFlowError: Error, Equatable, LocalizedError {
