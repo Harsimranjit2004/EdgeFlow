@@ -89,6 +89,9 @@ const char* admission_outcome_name(AdmissionOutcome outcome) noexcept;
 const char* admission_reason_name(AdmissionReason reason) noexcept;
 std::string describe(const AdmissionDecision& decision);
 
+// Internal stable ledger id created when a reservation token is committed.
+std::string reservation_resource_id(std::uint64_t token_id);
+
 class ResourceGovernor;
 
 // Move-only reservation handle: copying would duplicate release rights. The

@@ -11,5 +11,6 @@
 #include "ef_model.h"
 #include "ef_trust.h"
 #include "ef_runtime.h"
+#include "ef_session.h"
 
 #endif

@@ -7,6 +7,7 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/api/c_api_model.cpp
     src/api/c_api_trust.cpp
     src/api/c_api_runtime.cpp
+    src/api/c_api_session.cpp
     src/api/c_api_predictor.cpp
     src/api/c_api_run.cpp
     src/adapter/runtime_provider.cpp
@@ -34,6 +35,8 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/predictor/predictor.cpp
     src/run/run.cpp
     src/runtime/runtime_capabilities.cpp
+    src/session/session_manager.cpp
+    src/session/session_tokens.cpp
     src/tensor/dtype.cpp
     src/tensor/tensor_validation.cpp
     src/trust/ed25519.cpp

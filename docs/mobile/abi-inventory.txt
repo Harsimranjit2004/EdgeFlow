@@ -5,6 +5,8 @@
 # ef_runtime_* symbols are the additive M3 runtime-adapter ABI (ADR-0020); they
 # are runtime-neutral (no ExecuTorch types or headers in public headers) and do
 # not change the frozen 21-function M0 facade boundary.
+# ef_session_* symbols are the additive M4 sessions-and-leases ABI (ADR-0021);
+# runtime-neutral, no ExecuTorch types, frozen M0 facade boundary unchanged.
 ef_buf_create
 ef_buf_data
 ef_buf_release
@@ -68,3 +70,19 @@ ef_runtime_capabilities_serialize
 ef_runtime_capabilities_is_stale
 ef_runtime_resolve_model
 ef_runtime_predictor_create
+ef_session_manager_create
+ef_session_manager_destroy
+ef_session_manager_shutdown
+ef_session_manager_apply_memory_pressure
+ef_session_manager_get_stats
+ef_session_open
+ef_session_release
+ef_session_get_info
+ef_session_input_spec
+ef_session_output_spec
+ef_session_close
+ef_session_quarantine
+ef_session_lease_acquire
+ef_session_lease_release
+ef_session_lease_execute
+ef_session_execute

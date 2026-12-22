@@ -20,6 +20,10 @@ std::string token_resource_id(std::uint64_t token_id) {
 
 }  // namespace
 
+std::string reservation_resource_id(std::uint64_t token_id) {
+    return token_resource_id(token_id);
+}
+
 const char* admission_outcome_name(AdmissionOutcome outcome) noexcept {
     switch (outcome) {
         case AdmissionOutcome::Admitted:

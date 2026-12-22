@@ -110,6 +110,9 @@ const char* status_string(
         case EF_ARCHIVE_REJECTED:
             return "Archive rejected";
 
+        case EF_BUSY:
+            return "Busy";
+
         default:
             return "Unknown status";
     }

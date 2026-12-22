@@ -32,6 +32,8 @@ enum {
     /* M2 trust & integrity: additive trailing codes (ADR-0019). */
     EF_UNTRUSTED            = 17,
     EF_ARCHIVE_REJECTED     = 18,
+    /* M4 sessions & leases: additive trailing code (ADR-0021). */
+    EF_BUSY                 = 19,
     EF_ERROR_INVALID_ARGUMENT = EF_INVALID_ARGUMENT,
     EF_ERROR_OUT_OF_MEMORY = EF_OUT_OF_MEMORY
 };
