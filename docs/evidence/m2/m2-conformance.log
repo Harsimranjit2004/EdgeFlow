@@ -2,7 +2,7 @@
 $ build/edgeflow_trust_integrity_test
 exit=0
 TRUST_METRIC large_integrity_bytes=16777216
-TRUST_METRIC large_integrity_ms=184.411
+TRUST_METRIC large_integrity_ms=188.372
 TRUST INTEGRITY UNIT OK: ed25519, trust roots/rotation/freshness, integrity, archive hardening
 
 
@@ -55,29 +55,29 @@ $ ctest --test-dir build --output-on-failure
 exit=0
 Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
       Start  1: NumericalParityUnitTests
- 1/50 Test  #1: NumericalParityUnitTests .........................   Passed    0.32 sec
+ 1/50 Test  #1: NumericalParityUnitTests .........................   Passed    0.28 sec
       Start  2: FixtureVerificationUnitTests
- 2/50 Test  #2: FixtureVerificationUnitTests .....................   Passed    0.08 sec
+ 2/50 Test  #2: FixtureVerificationUnitTests .....................   Passed    0.09 sec
       Start  3: MobileAbiInventoryTest
  3/50 Test  #3: MobileAbiInventoryTest ...........................   Passed    0.01 sec
       Start  4: MobileConformanceContractTest
  4/50 Test  #4: MobileConformanceContractTest ....................   Passed    0.01 sec
       Start  5: TinyCNNNumericalParity
- 5/50 Test  #5: TinyCNNNumericalParity ...........................   Passed    1.86 sec
+ 5/50 Test  #5: TinyCNNNumericalParity ...........................   Passed    1.81 sec
       Start  6: InputBindingNegativeTests
- 6/50 Test  #6: InputBindingNegativeTests ........................   Passed    0.03 sec
+ 6/50 Test  #6: InputBindingNegativeTests ........................   Passed    0.02 sec
       Start  7: NativeLifecycleSmoke
- 7/50 Test  #7: NativeLifecycleSmoke .............................   Passed    0.11 sec
+ 7/50 Test  #7: NativeLifecycleSmoke .............................   Passed    0.04 sec
       Start  8: EdgeFlowExecuTorchAdapterTest
- 8/50 Test  #8: EdgeFlowExecuTorchAdapterTest ....................   Passed   15.10 sec
+ 8/50 Test  #8: EdgeFlowExecuTorchAdapterTest ....................   Passed   14.36 sec
       Start  9: EdgeFlowPredictorExecutorchAbiTest
- 9/50 Test  #9: EdgeFlowPredictorExecutorchAbiTest ...............   Passed    0.36 sec
+ 9/50 Test  #9: EdgeFlowPredictorExecutorchAbiTest ...............   Passed    0.38 sec
       Start 10: EdgeFlowM0HostE2eTest
-10/50 Test #10: EdgeFlowM0HostE2eTest ............................   Passed   13.94 sec
+10/50 Test #10: EdgeFlowM0HostE2eTest ............................   Passed   13.84 sec
       Start 11: EdgeFlowM0LifecycleCountersTest
-11/50 Test #11: EdgeFlowM0LifecycleCountersTest ..................   Passed   13.00 sec
+11/50 Test #11: EdgeFlowM0LifecycleCountersTest ..................   Passed   12.56 sec
       Start 12: EdgeFlowFaceMeshE2eTest
-12/50 Test #12: EdgeFlowFaceMeshE2eTest ..........................   Passed    7.23 sec
+12/50 Test #12: EdgeFlowFaceMeshE2eTest ..........................   Passed    7.29 sec
       Start 13: EdgeFlowExecuTorchCapabilitiesTest
 13/50 Test #13: EdgeFlowExecuTorchCapabilitiesTest ...............   Passed    0.01 sec
       Start 14: EdgeFlowCompatibilityMatrixTest
@@ -97,7 +97,7 @@ Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
       Start 21: EdgeFlowTensorLayoutTest
 21/50 Test #21: EdgeFlowTensorLayoutTest .........................   Passed    0.00 sec
       Start 22: EdgeFlowModelLifecycleTest
-22/50 Test #22: EdgeFlowModelLifecycleTest .......................   Passed    0.04 sec
+22/50 Test #22: EdgeFlowModelLifecycleTest .......................   Passed    0.03 sec
       Start 23: EdgeFlowTrustIntegrityTest
 23/50 Test #23: EdgeFlowTrustIntegrityTest .......................   Passed    0.66 sec
       Start 24: EdgeFlowTrustAbiTest
@@ -105,7 +105,7 @@ Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
       Start 25: EdgeFlowModelAbiTest
 25/50 Test #25: EdgeFlowModelAbiTest .............................   Passed    0.01 sec
       Start 26: EdgeFlowDtypeTest
-26/50 Test #26: EdgeFlowDtypeTest ................................   Passed    0.01 sec
+26/50 Test #26: EdgeFlowDtypeTest ................................   Passed    0.00 sec
       Start 27: EdgeFlowTensorSpecTest
 27/50 Test #27: EdgeFlowTensorSpecTest ...........................   Passed    0.00 sec
       Start 28: EdgeFlowTensorValidationTest
@@ -113,7 +113,7 @@ Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
       Start 29: EdgeFlowErrorUnitTest
 29/50 Test #29: EdgeFlowErrorUnitTest ............................   Passed    0.00 sec
       Start 30: EdgeFlowHandleTableTest
-30/50 Test #30: EdgeFlowHandleTableTest ..........................   Passed    0.08 sec
+30/50 Test #30: EdgeFlowHandleTableTest ..........................   Passed    0.01 sec
       Start 31: EdgeFlowEngineConfigTest
 31/50 Test #31: EdgeFlowEngineConfigTest .........................   Passed    0.00 sec
       Start 32: EdgeFlowEngineLifecycleTest
@@ -121,7 +121,7 @@ Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
       Start 33: EdgeFlowBufferAbiTest
 33/50 Test #33: EdgeFlowBufferAbiTest ............................   Passed    0.00 sec
       Start 34: EdgeFlowPredictorUnitTest
-34/50 Test #34: EdgeFlowPredictorUnitTest ........................   Passed    0.01 sec
+34/50 Test #34: EdgeFlowPredictorUnitTest ........................   Passed    0.00 sec
       Start 35: EdgeFlowPredictorAbiTest
 35/50 Test #35: EdgeFlowPredictorAbiTest .........................   Passed    0.00 sec
       Start 36: EdgeFlowRunUnitTest
@@ -158,14 +158,14 @@ Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
 100% tests passed, 0 tests failed out of 50
 
 Label Time Summary:
-conformance        =  21.86 sec*proc (14 tests)
-core               =   1.18 sec*proc (35 tests)
-integration        =  30.13 sec*proc (6 tests)
-python             =   2.42 sec*proc (7 tests)
-requires-et        =  51.67 sec*proc (11 tests)
-requires-model     =  51.66 sec*proc (9 tests)
-requires-python    =   2.42 sec*proc (7 tests)
-unit               =   1.28 sec*proc (30 tests)
+conformance        =  21.83 sec*proc (14 tests)
+core               =   1.09 sec*proc (35 tests)
+integration        =  28.83 sec*proc (6 tests)
+python             =   2.27 sec*proc (7 tests)
+requires-et        =  50.34 sec*proc (11 tests)
+requires-model     =  50.33 sec*proc (9 tests)
+requires-python    =   2.27 sec*proc (7 tests)
+unit               =   1.17 sec*proc (30 tests)
 
-Total Test time (real) =  53.29 sec
+Total Test time (real) =  51.82 sec
 

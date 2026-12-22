@@ -193,7 +193,7 @@ def main() -> int:
     # when deciding whether the tested source tree was dirty.
     filtered_status = "\n".join(
         line for line in git_status.splitlines()
-        if not line.split(" ", 1)[-1].strip().startswith("docs/evidence/m2/"))
+        if not (line[3:].strip() if len(line) > 3 else "").startswith("docs/evidence/m2/"))
     git_status = filtered_status + ("\n" if filtered_status else "")
     source_files = [
         "core/include/edgeflow/ef_trust.h",
