@@ -265,6 +265,10 @@ struct SchedulerTaskSpec {
     uint64_t deadline_offset_ns = 0;
     uint64_t resource_bytes = 0;
     bool cancel_supported = false;
+    uint64_t telemetry_run_id = 0;
+    uint64_t telemetry_trace_id = 0;
+    uint64_t telemetry_parent_span_id = 0;
+    uint64_t telemetry_node_id = 0;
 };
 
 struct SchedulerSubmitResult {
@@ -384,6 +388,9 @@ private:
     std::mutex trace_mutex_;
     std::vector<TraceEvent> trace_;
     uint64_t trace_sequence_ = 0;
+    uint64_t telemetry_run_id_ = 0;
+    uint64_t telemetry_trace_id_ = 0;
+    uint64_t telemetry_run_span_id_ = 0;
     bool validated_ = false;
 };
 

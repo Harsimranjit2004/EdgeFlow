@@ -106,6 +106,8 @@ public:
     ef_status_t input_spec(TensorSpec* out_spec, std::string* error) const;
     ef_status_t output_spec(TensorSpec* out_spec, std::string* error) const;
 
+    uint64_t telemetry_id() const { return telemetry_id_; }
+
     SessionState state() const;
     uint32_t active_leases() const;
     uint64_t last_used_tick() const;
@@ -148,6 +150,8 @@ private:
     std::unique_ptr<adapter::RuntimeAdapter> adapter_;
     TensorSpec input_spec_;
     TensorSpec output_spec_;
+    uint64_t telemetry_id_ = 0;
+    std::atomic<bool> telemetry_first_execution_{true};
 };
 
 class SessionManager final : public std::enable_shared_from_this<SessionManager> {

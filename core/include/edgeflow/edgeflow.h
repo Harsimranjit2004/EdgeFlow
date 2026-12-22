@@ -14,5 +14,6 @@
 #include "ef_session.h"
 #include "ef_scheduler.h"
 #include "ef_pipeline.h"
+#include "ef_telemetry.h"
 
 #endif

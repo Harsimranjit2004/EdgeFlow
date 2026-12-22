@@ -21,7 +21,7 @@ delivery split that decomposes M0 into eleven weeks of features.
 | # | Milestone | Outcome | State |
 |---|---|---|---|
 | M6 | [Model-call DAG](milestones/M06-model-call-dag.md) | Graph registry, typed graph, validation, planning and execution | `done` — host/core slice (ADR-0023; physical mobile execution Unverified) |
-| M7 | [Observability](milestones/M07-observability.md) | Traces, metrics, logs, privacy, telemetry export | `planned` |
+| M7 | [Observability](milestones/M07-observability.md) | Traces, metrics, logs, privacy, telemetry export | `done` — host/core slice (ADR-0024; physical mobile telemetry Unverified) |
 | M8 | [Contracts + Predictor](milestones/M08-contracts-and-predictor.md) | Typed contracts, named predictor registry, request assembly | `planned` |
 | M9 | [Reliability + Adaptive](milestones/M09-reliability-and-adaptive.md) | Fallback, circuit breakers, degradation, hysteresis | `planned` |
 | M10 | [Streaming](milestones/M10-streaming.md) | Data rings, timestamps, backpressure, stream lifecycle | `planned` |

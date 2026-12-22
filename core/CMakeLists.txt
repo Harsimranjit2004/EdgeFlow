@@ -10,6 +10,7 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/api/c_api_session.cpp
     src/api/c_api_scheduler.cpp
     src/api/c_api_pipeline.cpp
+    src/api/c_api_telemetry.cpp
     src/api/c_api_predictor.cpp
     src/api/c_api_run.cpp
     src/adapter/runtime_provider.cpp
@@ -43,6 +44,7 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/pipeline/pipeline_compiler.cpp
     src/pipeline/pipeline_router.cpp
     src/pipeline/pipeline_executor.cpp
+    src/telemetry/telemetry_hub.cpp
     src/session/session_manager.cpp
     src/session/session_tokens.cpp
     src/tensor/dtype.cpp

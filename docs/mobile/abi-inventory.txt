@@ -103,3 +103,14 @@ ef_pipeline_compile
 ef_pipeline_plan_digest
 ef_pipeline_plan_destroy
 ef_pipeline_run
+# ef_telemetry_* symbols are the additive M7 observability ABI (ADR-0024);
+# runtime-neutral, no ExecuTorch types, frozen M0 facade boundary unchanged.
+ef_telemetry_configure
+ef_telemetry_destroy
+ef_telemetry_validate_event
+ef_telemetry_emit
+ef_telemetry_snapshot
+ef_telemetry_report
+ef_telemetry_inspect
+ef_telemetry_inspect_run
+ef_telemetry_export_pull
