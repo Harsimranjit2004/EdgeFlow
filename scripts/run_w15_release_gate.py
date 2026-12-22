@@ -108,7 +108,7 @@ def main() -> int:
             checks["release_assets"] = (
                 man.get("schema") == "edgeflow.release.manifest.v1" and
                 man.get("sdk_version") == "2.0.0" and man.get("c_abi") == {"version": 1, "export_count": 151} and
-                man.get("publish_ready") is False and "npm authentication" in blockers and "license" not in blockers and
+                man.get("publish_ready") is False and "2fa" in blockers and "license" not in blockers and
                 contents == allowed and sums_ok and
                 len(man.get("artifacts", [])) == 2 and all(x["name"] and x["sha256"] and x["size_bytes"] > 0 for x in man["artifacts"]) and
                 len(man.get("missing_device_checks", [])) == 7)
@@ -124,7 +124,7 @@ def main() -> int:
                            [sys.executable, "scripts/build_w15_release_assets.py", "--out-dir", str(Path(td) / "neg"),
                             "--require-publish-ready"] + (["--allow-dirty"] if a.allow_dirty else []),
                            ok=(0, 2, 3, 4, 5))
-        checks["publish_negative_control"] = c_neg == 4 and "npm authentication" in o_neg.lower()
+        checks["publish_negative_control"] = c_neg == 4 and "2fa" in o_neg.lower()
         if not checks["publish_negative_control"]: fails.append("publish-ready negative control did not reject UNLICENSED state")
 
     # workflows: YAML parse + safety tokens
@@ -291,7 +291,7 @@ def main() -> int:
         ],
         "unverified": [
             "No npm publication, Maven/CocoaPods/SPM publication or remote clean npm consumer resolution occurred; GitHub Pages and GitHub Release are published.",
-            "npm authentication/scope ownership confirmation is absent; protected approval variables/environments and trusted publisher are not configured.",
+            "npm publish requires 2FA OTP or trusted publisher configuration; protected approval variables/environments are not configured.",
             "Physical Android/iOS devices, Expo custom development build/RN native module, M14 simulator/emulator runs, R8/minification device validation, real mobile runtime and manual browser/screen-reader review remain Unverified.",
             "GitHub Actions deploy-pages and release-github workflows executed on GitHub runners; publish-npm remains unexecuted (no npm auth).",
         ],

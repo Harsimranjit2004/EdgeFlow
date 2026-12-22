@@ -57,7 +57,7 @@ def main() -> int:
         blockers.append("license metadata mismatch: expected MIT package license + LICENSE file")
     if name != "@harsimranjit/edgeflow-sdk":
         blockers.append(f"package name identity not approved/consistent: {name}")
-    blockers.append("npm authentication/scope ownership unconfirmed (npm whoami ENEEDAUTH); protected publish approval variables not configured")
+    blockers.append("npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured")
     dirty = dirty_status()
     if dirty and not a.allow_dirty:
         print("W15 asset build refuses dirty working tree:\n" + dirty, file=sys.stderr)

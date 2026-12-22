@@ -7,8 +7,7 @@
     {
       "artifact": "bindings/react-native tarball",
       "blockers": [
-        "npm authentication unavailable (npm whoami ENEEDAUTH)",
-        "npm scope ownership unconfirmed"
+        "npm publish requires 2FA OTP or trusted publisher configuration; CLI logged in as harsimranjit without bypass token"
       ],
       "id": "npm-pilot",
       "published": false,
@@ -78,7 +77,7 @@
     "name": "@harsimranjit/edgeflow-sdk",
     "public_access": "owner_approved_public_pilot; npm publish blocked pending registry auth/scope confirmation",
     "registry_lookup": "npm view returned 404 on unauthenticated host; npm whoami returned ENEEDAUTH (ownership cannot be confirmed while logged out)",
-    "status": "owner_approved_pending_npm_scope_confirmation_and_auth"
+    "status": "owner_created_npm_account_harsimranjit; login active; publish blocked by 2FA/trusted-publisher requirement"
   },
   "public_surface_scope": "Host-verified SDK v2 pilot: M0 workflow facades, local packaging, CLI and docs only. M1-M10 language facades gated; physical device, Expo dev build/RN native module, M14 simulator/emulator, registry publication and manual browser/screen-reader review Unverified.",
   "rollback_steps": [
