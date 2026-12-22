@@ -1,7 +1,7 @@
 # M1 — Model Lifecycle (core + public C ABI)
 
 **Status:** complete for the core / public C ABI slice (2026-12-21) · **Decision:** `ADR-0018`
-**Branch:** `m1-model-lifecycle`
+**Branch:** merged to `main` (formerly `m1-model-lifecycle`, merge commit `de37bf1`)
 
 This package implements the eight proposed M1 assignments. The assignment numbering and guide
 structure are proposed learning material; the contract that ships is `core/include/edgeflow/ef_model.h`

@@ -15,26 +15,32 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 core + public
-C ABI complete (ADR-0018, branch `m1-model-lifecycle`).**
+Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 (model life-cycle)
+and M2 (trust and integrity host/core slice) complete and merged to `main` (ADR-0018, ADR-0019; former
+branches `m1-model-lifecycle`, `m2-trust-integrity`).**
 Host + emulator/simulator gates pass; iOS real-model E2E and physical-device feasibility pass on an
-iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`); Android
-real-model E2E (G13) and physical Android device feasibility (G15) remain Unverified, waived for M0
-and deferred to M1 — do not claim Android device/real-model support. Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0019-m2-trust-integrity.md`;
-M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1}/`. **M1 model management**
-lives in `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp`
-(26 additive `ef_model_*` exports, 5 additive status codes; facades remain on the frozen 21-function
-M0 boundary; SEC01/SEC02 signatures out of M1 scope; multi-artifact install unsupported) with
-curriculum pages in `docs/curriculum/m1/`. **M2 trust & integrity** lives in
+iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`). **Open /
+Unverified:** Android real-model E2E (G13) and physical Android device feasibility (G15) remain
+Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1/M2 were delivered on
+host without a device, so they stay open and must be closed by Android device evidence before any
+Android support claim (carry forward to M3 or whenever hardware is available). Physical Android/iOS
+trust lanes for M2 are also Unverified (host arm64 only). Do not claim Android device/real-model or
+mobile trust-lane support. Contracts live in
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0019-m2-trust-integrity.md`; M0
+report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2}/`. Current host suite:
+`ctest` **50 / 50**, public ABI inventory **57 / 57** (M0 21 + M1 26 + M2 10 additive functions),
+M2 gate `python3 scripts/run_m2_trust_gate.py` PASS. **M1 model management** lives in
+`core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp` (5 additive
+status codes; facades remain on the frozen 21-function M0 boundary; multi-artifact install
+unsupported) with curriculum pages in `docs/curriculum/m1/`. **M2 trust & integrity** lives in
 `core/include/edgeflow/ef_trust.h`, `core/src/trust/`, `core/src/api/c_api_trust.cpp` (Ed25519
 signed metadata over canonical payload, app-pinned trust roots/threshold/rotation, durable
 freshness/replay/rollback-epoch/clock floors with fail-closed corrupt state + explicit recovery,
 streaming exact-size/SHA-256 integrity, hardened uncompressed ustar TAR bundle extraction,
-`ef_model_import_signed`; 10 additive exports, 57 total; statuses `EF_UNTRUSTED`/`EF_ARCHIVE_REJECTED`;
-host arm64 gate Pass, physical Android/iOS trust lanes Unverified, compressed archives/multi-artifact
-install/TUF out of scope) with pages in `docs/curriculum/m2/` and gate evidence in
-`docs/m2/` + `docs/evidence/m2/`. The FaceMesh example lives in
+`ef_model_import_signed`; statuses `EF_UNTRUSTED`/`EF_ARCHIVE_REJECTED`; compressed archives and
+TUF/PKI out of scope) with pages in `docs/curriculum/m2/` and gate evidence in `docs/m2/` +
+`docs/evidence/m2/`. Remaining host-side follow-ups are documented scope notes (mobile binding/facade
+exposure of M1/M2 APIs, multi-artifact install, compressed archives); the FaceMesh example lives in
 `examples/facemesh-rn-app/` (`docs/examples/face-mesh.md`).
 
 ## Build and test

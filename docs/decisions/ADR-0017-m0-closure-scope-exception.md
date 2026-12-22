@@ -53,3 +53,11 @@ The owner approves a **scope exception for M0 closure** under ADR-0015 D11:
   device support.
 * Reversal: if the owner attaches an Android device, G13/G15 can be closed by evidence later; this
   ADR would then be superseded by an addendum recording the device evidence.
+
+## Addendum (2026-12-22): G13/G15 remain Unverified after M1/M2
+
+M1 (ADR-0018) and the M2 host/core slice (ADR-0019) are merged to `main`. No physical Android device
+was attached during M1 or M2, so G13 (Android real-model E2E) and G15 (physical Android device
+feasibility) remain **Unverified**; the M1 deferral did not close them. The owner exception continues:
+they must be closed by Android device evidence before any Android support claim, carried forward to
+M3 or the next hardware-available opportunity. No Android device or Android trust-lane claim is made.

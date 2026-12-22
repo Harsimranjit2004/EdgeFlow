@@ -4,7 +4,7 @@
 **Policy / decision:** ADR-0019 · **Evidence:** `docs/evidence/m2/trust-gate.json`,
 `docs/evidence/m2/m2-conformance.log`
 **Matrix:** `docs/m2/trust-gate-matrix.md` · **Owner / reviewer:** Harsimranjit Singh (repository owner)
-**Date:** 2026-12-21 · **Branch:** `m2-trust-integrity` (stacked on `m1-model-lifecycle`)
+**Date:** 2026-12-21, merged 2026-12-22 · **Branch:** `main` (merged from `m2-trust-integrity`, merge commit `288496e`)
 
 ## 1. Outcome
 

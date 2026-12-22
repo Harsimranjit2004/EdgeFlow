@@ -108,3 +108,14 @@ until (a) is done. iOS device feasibility is complete for M0 (G14/G16/G17 Pass).
 Reviewer reproduction: `python3 scripts/run_m0_host_e2e.py`, `ctest --test-dir build`,
 `bash scripts/run_host_gates.sh --build-dir build --gate full`, `bash bindings/ios/run-simulator-probe.sh`,
 `gradle :edgeflow:connectedDebugAndroidTest` (see `docs/m0/gate-matrix.md` for exact commands).
+
+## Addendum (2026-12-22): Android device rows still Unverified after M1/M2
+
+M1 model management (ADR-0018) and M2 trust/integrity host slice (ADR-0019) are implemented and merged
+to `main`. No physical Android device was attached during either milestone, so **G13 (Android
+real-model E2E through bindings)** and **G15 (physical Android device feasibility)** remain
+**Unverified** and are not re-labelled Pass. The ADR-0017 owner scope exception continues to govern:
+no Android physical-device or Android real-model support claim may be made until those rows are
+closed by Android device evidence (carry to M3 or whenever hardware is available). M0 host and iOS
+evidence in this report remains as frozen; current host suite counts are recorded in `AGENTS.md`
+(`ctest` 50/50, ABI inventory 57/57).

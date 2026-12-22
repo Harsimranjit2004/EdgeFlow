@@ -1,7 +1,7 @@
 # M2 — Trust and Integrity (host/core slice)
 
 **Status:** core + public C ABI complete on the host matrix (2026-12-21) · **Decision:** `ADR-0019`
-**Branch:** `m2-trust-integrity` (stacked on `m1-model-lifecycle`)
+**Branch:** merged to `main` (formerly `m2-trust-integrity`, stacked on M1; merge commit `288496e`)
 
 The five proposed M2 assignments are implemented and adversarially tested for host arm64. Physical
 Android/iOS trust lanes were not executed and are recorded **Unverified**; compressed archives and
