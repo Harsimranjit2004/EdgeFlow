@@ -7,6 +7,8 @@
 # not change the frozen 21-function M0 facade boundary.
 # ef_session_* symbols are the additive M4 sessions-and-leases ABI (ADR-0021);
 # runtime-neutral, no ExecuTorch types, frozen M0 facade boundary unchanged.
+# ef_scheduler_* symbols are the additive M5 scheduler-and-admission ABI (ADR-0022);
+# runtime-neutral, no ExecuTorch types, frozen M0 facade boundary unchanged.
 ef_buf_create
 ef_buf_data
 ef_buf_release
@@ -86,3 +88,12 @@ ef_session_lease_acquire
 ef_session_lease_release
 ef_session_lease_execute
 ef_session_execute
+ef_scheduler_create
+ef_scheduler_destroy
+ef_scheduler_submit
+ef_scheduler_cancel
+ef_scheduler_task_wait
+ef_scheduler_task_status
+ef_scheduler_task_take_output
+ef_scheduler_task_release
+ef_scheduler_get_stats

@@ -16,25 +16,27 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
 Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 (model life-cycle),
-M2 (trust and integrity host/core slice), M3 (runtime adapter host/core slice), and M4 (sessions and
-leases host/core slice) complete and merged to `main` (ADR-0018, ADR-0019, ADR-0020, ADR-0021; former
-branches `m1-model-lifecycle`, `m2-trust-integrity`, `m3-runtime-adapter`, `m4-sessions-leases`).**
+M2 (trust and integrity host/core slice), M3 (runtime adapter host/core slice), M4 (sessions and
+leases host/core slice), and M5 (scheduler and admission host/core slice) complete and merged to
+`main` (ADR-0018, ADR-0019, ADR-0020, ADR-0021, ADR-0022; former branches `m1-model-lifecycle`,
+`m2-trust-integrity`, `m3-runtime-adapter`, `m4-sessions-leases`, `m5-scheduler-admission`).**
 Host + emulator/simulator gates pass; iOS real-model E2E and physical-device feasibility pass on an
 iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`). **Open /
 Unverified:** Android real-model E2E (G13) and physical Android device feasibility (G15) remain
-Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1–M4 were delivered on
+Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1–M5 were delivered on
 host without a device, so they stay open and must be closed by Android device evidence before any
-Android support claim (carry forward to M5 or whenever hardware is available). Physical Android/iOS
-trust lanes for M2, execution lanes for M3 and session/lease execution lanes for M4 (physical
-Android/iOS, emulators/simulators, Release and sanitizer-instrumented runtime archives, models beyond
-tinycnn) are also Unverified (host arm64 only). EdgeFlow resource accounting is estimates, not
+Android support claim (carry forward to M6 or whenever hardware is available). Physical Android/iOS
+trust lanes for M2, execution lanes for M3, session/lease execution lanes for M4 and scheduler/deadline
+behavior for M5 (physical Android/iOS, emulators/simulators, Release and sanitizer-instrumented runtime
+archives, models beyond tinycnn) are also Unverified (host arm64 only). EdgeFlow resource accounting is estimates, not
 OS/GPU memory guarantees or OOM prevention. Do not claim Android device/real-model, mobile trust-lane
 or mobile runtime-adapter/session support. Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0021-m4-sessions-leases.md`;
-M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3,m4}/`. Current host suite:
-`ctest` **55 / 55**, public ABI inventory **79 / 79** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 additive
-functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
-`python3 scripts/run_m3_runtime_gate.py` PASS, M4 gate `python3 scripts/run_m4_session_gate.py` PASS.
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0022-m5-scheduler-admission.md`;
+M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3,m4,m5}/`. Current host suite:
+`ctest` **57 / 57**, public ABI inventory **88 / 88** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 + M5 9
+additive functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
+`python3 scripts/run_m3_runtime_gate.py` PASS, M4 gate `python3 scripts/run_m4_session_gate.py` PASS,
+M5 gate `python3 scripts/run_m5_scheduler_gate.py` PASS.
 **M1 model management** lives in
 `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp` (5 additive
 status codes; facades remain on the frozen 21-function M0 boundary; multi-artifact install
@@ -62,8 +64,17 @@ bounded pool/lease/global execution concurrency with serialized adapter calls, E
 governor reservations/budget with advisory memory pressure and idle-only eviction, two-lease
 drain/close, explicit+automatic quarantine with close+reopen recovery, additive status `EF_BUSY=19`;
 host arm64 accounting estimates only; M5 scheduler absent by design) with pages in
-`docs/curriculum/m4/` and gate evidence in `docs/m4/` + `docs/evidence/m4/`. Remaining host-side
-follow-ups are documented scope notes (mobile binding/facade exposure of M1–M4 APIs, multi-artifact
+`docs/curriculum/m4/` and gate evidence in `docs/m4/` + `docs/evidence/m4/`. **M5 scheduler &
+admission** lives in `core/include/edgeflow/ef_scheduler.h`, `core/src/scheduler/scheduler_policy.{h,cpp}`,
+`core/src/scheduler/scheduler.{h,cpp}`, `core/src/scheduler/scheduler_tokens.{h,cpp}`,
+`core/src/api/c_api_scheduler.cpp` (single global scheduler with bounded per-class queues and fixed
+worker set, deterministic policy v1 class bands/priority/capped within-class aging/FIFO, strict vs
+best-effort unknown estimates, deadline feasibility and queued expiry, M4 ResourceGovernor reservation
+before dispatch with EF_QUOTA oversize/budget reasons + safe victim hints, queued/running/cooperative
+cancellation with completion-wins semantics, task wait/status/output/release tokens, deterministic
+replay trace + negative controls; host arm64 estimates only; native in-flight cancel unsupported) with
+pages in `docs/curriculum/m5/` and gate evidence in `docs/m5/` + `docs/evidence/m5/`. Remaining host-side
+follow-ups are documented scope notes (mobile binding/facade exposure of M1–M5 APIs, multi-artifact
 install, compressed archives, operator inventory extraction, large-model arena sizing, physical
 Android G13/G15); the FaceMesh example lives in `examples/facemesh-rn-app/`
 (`docs/examples/face-mesh.md`).
