@@ -4,8 +4,11 @@
 // C ABI on ExecuTorch 1.5.0) and the mesh overlay all run inside the native
 // EdgeFlowCameraView (AVCaptureSession 30 fps, no per-frame JS bridge). React
 // Native only hosts the view and handles the camera permission prompt.
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useCameraPermissions } from "expo-camera";
+import { createEdgeFlow } from "@edgeflow/react-native";
+import { createEdgeFlowNativeModule, preprocessImageBase64 } from "./edgeflowNative";
+import { SAMPLE_IMAGE_BASE64 } from "./sample-image";
 import {
   Pressable,
   SafeAreaView,
@@ -20,7 +23,54 @@ const EdgeFlowCameraView = requireNativeComponent("EdgeFlowCameraView");
 
 export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
+  const [probe, setProbe] = useState({ state: "running", detail: "loading bundled facemesh.pte on device..." });
   const granted = permission?.granted === true;
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const nativeModule = createEdgeFlowNativeModule();
+        if (!nativeModule) throw new Error("EdgeFlow native module unavailable");
+        const edgeflow = createEdgeFlow(nativeModule);
+        const engine = await edgeflow.createEngine({ maxSessions: 1, storageRoot: "models" });
+        try {
+          const predictor = await engine.createPredictor("facemesh.pte");
+          try {
+            await predictor.warm();
+            const prep = await preprocessImageBase64(SAMPLE_IMAGE_BASE64);
+            const start = Date.now();
+            const out = await predictor.predict(prep.input);
+            const ms = Date.now() - start;
+            const presence = out[1404];
+            const landmarks = 1405 === out.length ? 468 : 0;
+            const summary = {
+              createPredictor: "ok",
+              inputShape: "[1,3,192,192] f32",
+              outputFloats: out.length,
+              landmarks,
+              presence,
+              landmark1: { x: out[0], y: out[1], z: out[2] },
+              inferenceMs: ms,
+              image: "synthetic sample-face.png",
+              faceDetected: prep.meta.faceDetected,
+            };
+            console.log("EDGEFLOW_RUNTIME_PROBE " + JSON.stringify(summary));
+            if (!cancelled) {
+              setProbe({
+                state: "ok",
+                detail: `createPredictor OK · warm OK · infer ${ms} ms · out ${out.length} floats · 468 landmarks=${landmarks} · presence ${presence.toFixed(4)} · landmark#1 (${out[0].toFixed(2)}, ${out[1].toFixed(2)}, ${out[2].toFixed(2)})`,
+              });
+            }
+          } finally { await predictor.close(); }
+        } finally { await engine.close(); }
+      } catch (error) {
+        console.log("EDGEFLOW_RUNTIME_PROBE_ERROR " + JSON.stringify({ message: String(error?.message || error), code: error?.code }));
+        if (!cancelled) setProbe({ state: "error", detail: `${error?.code ?? "error"}: ${error?.message || error}` });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -43,6 +93,11 @@ export default function App() {
             <Text style={styles.buttonText}>Allow camera access</Text>
           </Pressable>
         )}
+
+        <View style={styles.card}>
+          <Text style={styles.probeTitle}>Step 1 · model runtime probe (sample image)</Text>
+          <Text style={probe.state === "ok" ? styles.probeOk : styles.probeDetail}>{probe.detail}</Text>
+        </View>
 
         <View style={styles.card}>
           <Text style={styles.detail}>
@@ -92,6 +147,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 16,
   },
+  probeTitle: { color: "#f2f5f7", fontSize: 14, fontWeight: "700", marginBottom: 6 },
+  probeOk: { color: "#68d391", fontSize: 12, lineHeight: 18 },
+  probeDetail: { color: "#f6c85f", fontSize: 12, lineHeight: 18 },
   detail: { color: "#d8dee4", fontSize: 13, lineHeight: 20 },
   hint: { color: "#7d8590", fontSize: 12, lineHeight: 18 },
 });
