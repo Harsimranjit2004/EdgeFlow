@@ -685,6 +685,8 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
         core/src/model/model_manifest.cpp
         core/src/model/model_registry.cpp
         core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
+        core/src/telemetry/telemetry_hub.cpp
         core/src/runtime/runtime_capabilities.cpp
         core/src/trust/archive.cpp
         core/src/trust/ed25519.cpp
@@ -769,6 +771,8 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
         core/src/model/model_manifest.cpp
         core/src/model/model_registry.cpp
         core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
+        core/src/telemetry/telemetry_hub.cpp
         core/src/runtime/runtime_capabilities.cpp
         core/src/trust/archive.cpp
         core/src/trust/ed25519.cpp
@@ -857,6 +861,8 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
         core/src/model/model_manifest.cpp
         core/src/model/model_registry.cpp
         core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
+        core/src/telemetry/telemetry_hub.cpp
         core/src/runtime/runtime_capabilities.cpp
         core/src/trust/archive.cpp
         core/src/trust/ed25519.cpp
@@ -949,6 +955,8 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
         core/src/model/model_manifest.cpp
         core/src/model/model_registry.cpp
         core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
+        core/src/telemetry/telemetry_hub.cpp
         core/src/runtime/runtime_capabilities.cpp
         core/src/trust/archive.cpp
         core/src/trust/ed25519.cpp
@@ -997,6 +1005,102 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
             ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
     )
     set_tests_properties(EdgeFlowPipelineAbiTest PROPERTIES TIMEOUT 180)
+
+    # M7-A05 — telemetry conformance through the public C ABI: closed
+    # schema/privacy probes, disabled early return, bounded ring/export/metrics,
+    # report histograms/provenance, and real correlated M6->M5->M4 TinyCNN
+    # session trace + eviction + failed/deadline run inspection.
+    add_executable(edgeflow_telemetry_abi_test
+        tests/conformance/test_telemetry_abi.c
+        tests/fixtures/runtime_test_support.cpp
+        core/src/adapter/runtime_provider.cpp
+        core/src/adapter/runtime_adapter_bridge.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_capabilities.cpp
+        core/src/adapter/executorch/executorch_capabilities_snapshot.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/executorch_runtime_adapter.cpp
+        core/src/adapter/executorch/register_runtime.cpp
+        core/src/api/c_api.cpp
+        core/src/api/c_api_buf.cpp
+        core/src/api/c_api_model.cpp
+        core/src/api/c_api_trust.cpp
+        core/src/api/c_api_runtime.cpp
+        core/src/api/c_api_session.cpp
+        core/src/api/c_api_scheduler.cpp
+        core/src/api/c_api_pipeline.cpp
+        core/src/api/c_api_telemetry.cpp
+        core/src/api/c_api_predictor.cpp
+        core/src/api/c_api_run.cpp
+        core/src/session/session_manager.cpp
+        core/src/session/session_tokens.cpp
+        core/src/scheduler/scheduler_policy.cpp
+        core/src/scheduler/scheduler.cpp
+        core/src/scheduler/scheduler_tokens.cpp
+        core/src/pipeline/pipeline_compiler.cpp
+        core/src/pipeline/pipeline_router.cpp
+        core/src/pipeline/pipeline_executor.cpp
+        core/src/telemetry/telemetry_hub.cpp
+        core/src/resource/accounting.cpp
+        core/src/resource/budget.cpp
+        core/src/resource/eviction.cpp
+        core/src/resource/governor.cpp
+        core/src/buffer/output_owner.cpp
+        core/src/compat/compatibility.cpp
+        core/src/engine/version.cpp
+        core/src/model/model_manifest.cpp
+        core/src/model/model_registry.cpp
+        core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
+        core/src/telemetry/telemetry_hub.cpp
+        core/src/runtime/runtime_capabilities.cpp
+        core/src/trust/archive.cpp
+        core/src/trust/ed25519.cpp
+        core/src/trust/integrity.cpp
+        core/src/trust/trust_store.cpp
+        core/src/trust/trust_verify.cpp
+        core/src/trust/third_party/tweetnacl.c
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_telemetry_abi_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_compile_definitions(edgeflow_telemetry_abi_test PRIVATE
+        EDGEFLOW_EXECUTORCH_VERSION="${EDGEFLOW_EXECUTORCH_VERSION}"
+        EDGEFLOW_EXECUTORCH_COMMIT="${EDGEFLOW_EXECUTORCH_COMMIT}"
+    )
+    target_link_libraries(edgeflow_telemetry_abi_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_telemetry_abi_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_telemetry_abi_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    set_target_properties(edgeflow_telemetry_abi_test PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+    )
+    add_test(NAME EdgeFlowTelemetryAbiTest
+        COMMAND edgeflow_telemetry_abi_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
+    )
+    set_tests_properties(EdgeFlowTelemetryAbiTest PROPERTIES TIMEOUT 180)
 endif()
 
 add_executable(edgeflow_tests tests/test_edgeflow.cpp)
@@ -1078,6 +1182,7 @@ add_executable(edgeflow_model_lifecycle_test
     core/src/model/model_manifest.cpp
     core/src/model/model_registry.cpp
     core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
     core/src/error/error.cpp
 )
 target_include_directories(edgeflow_model_lifecycle_test PRIVATE
@@ -1106,6 +1211,7 @@ add_executable(edgeflow_scheduler_test
     core/src/resource/governor.cpp
     core/src/buffer/buffer.cpp
     core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
     core/src/tensor/dtype.cpp
     core/src/error/error.cpp
 )
@@ -1134,6 +1240,7 @@ add_executable(edgeflow_pipeline_test
     core/src/resource/governor.cpp
     core/src/buffer/buffer.cpp
     core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
     core/src/tensor/dtype.cpp
     core/src/error/error.cpp
 )
@@ -1144,6 +1251,34 @@ target_include_directories(edgeflow_pipeline_test PRIVATE
 target_compile_features(edgeflow_pipeline_test PRIVATE cxx_std_17)
 target_link_libraries(edgeflow_pipeline_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowPipelineUnitTest COMMAND edgeflow_pipeline_test)
+
+# M7-A01..A05 — telemetry schema/privacy, bounded ring/export, metrics/report,
+# correlated M5/M6 traces, inspector/run reconstruction, overhead measurement.
+add_executable(edgeflow_telemetry_test
+    tests/unit/test_telemetry.cpp
+    core/src/telemetry/telemetry_hub.cpp
+    core/src/pipeline/pipeline_compiler.cpp
+    core/src/pipeline/pipeline_router.cpp
+    core/src/pipeline/pipeline_executor.cpp
+    core/src/scheduler/scheduler_policy.cpp
+    core/src/scheduler/scheduler.cpp
+    core/src/scheduler/scheduler_tokens.cpp
+    core/src/resource/accounting.cpp
+    core/src/resource/budget.cpp
+    core/src/resource/eviction.cpp
+    core/src/resource/governor.cpp
+    core/src/buffer/buffer.cpp
+    core/src/model/sha256.cpp
+    core/src/tensor/dtype.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_telemetry_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_telemetry_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_telemetry_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowTelemetryUnitTest COMMAND edgeflow_telemetry_test)
 
 # M4-A01..A05 — session manager state machine, single-flight load, leases,
 # close/drain, quarantine, resource ledger and execution concurrency (fake M3
@@ -1157,6 +1292,7 @@ add_executable(edgeflow_session_manager_test
     core/src/model/model_manifest.cpp
     core/src/model/model_registry.cpp
     core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
     core/src/resource/accounting.cpp
     core/src/resource/budget.cpp
     core/src/resource/eviction.cpp
@@ -1198,6 +1334,7 @@ add_executable(edgeflow_runtime_capabilities_test
     tests/unit/test_runtime_capabilities.cpp
     core/src/runtime/runtime_capabilities.cpp
     core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
 )
 target_include_directories(edgeflow_runtime_capabilities_test PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/core/src
@@ -1216,6 +1353,7 @@ add_executable(edgeflow_trust_integrity_test
     core/src/trust/third_party/tweetnacl.c
     core/src/model/model_manifest.cpp
     core/src/model/sha256.cpp
+    core/src/telemetry/telemetry_hub.cpp
     core/src/error/error.cpp
 )
 target_include_directories(edgeflow_trust_integrity_test PRIVATE

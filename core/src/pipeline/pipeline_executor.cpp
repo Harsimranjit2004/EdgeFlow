@@ -1,6 +1,7 @@
 #include "pipeline/pipeline_internal.h"
 
 #include "model/sha256.h"
+#include "telemetry/telemetry_internal.h"
 
 #include <algorithm>
 #include <chrono>
@@ -38,6 +39,31 @@ std::string join_reason(const std::string& base, const std::string& extra) {
     return base + ": " + extra;
 }
 
+ef_telemetry_reason_code_t telemetry_reason_from_string(const std::string& reason) {
+    if (reason.empty() || reason == "completed" || reason == "tolerated_failure" ||
+        reason == "outputs_skipped") {
+        return EF_TELEMETRY_REASON_NONE;
+    }
+    if (reason.find("deadline") != std::string::npos) return EF_TELEMETRY_REASON_DEADLINE_EXPIRED;
+    if (reason.find("queue") != std::string::npos) return EF_TELEMETRY_REASON_QUEUE_FULL;
+    if (reason.find("budget") != std::string::npos) return EF_TELEMETRY_REASON_BUDGET_EXHAUSTED;
+    if (reason.find("condition") != std::string::npos) return EF_TELEMETRY_REASON_CONDITION_SKIPPED;
+    if (reason.find("upstream") != std::string::npos) return EF_TELEMETRY_REASON_UPSTREAM_FAILED;
+    if (reason.find("skipped") != std::string::npos) return EF_TELEMETRY_REASON_ALL_INPUTS_SKIPPED;
+    if (reason.find("fail_fast") != std::string::npos) return EF_TELEMETRY_REASON_FAIL_FAST;
+    if (reason.find("predicate") != std::string::npos) return EF_TELEMETRY_REASON_PREDICATE_ERROR;
+    if (reason.find("cancel") != std::string::npos) return EF_TELEMETRY_REASON_CANCELLED;
+    if (reason.find("scheduler_rejected") != std::string::npos) return EF_TELEMETRY_REASON_ADMISSION_REJECTED;
+    return EF_TELEMETRY_REASON_INTERNAL_ERROR;
+}
+
+ef_telemetry_event_code_t telemetry_run_status_code(ef_pipeline_run_status_t status) {
+    return status == EF_PIPELINE_RUN_COMPLETED || status == EF_PIPELINE_RUN_PARTIAL_SUCCESS ||
+                   status == EF_PIPELINE_RUN_SKIPPED
+               ? EF_TELEMETRY_EVENT_RUN_END
+               : EF_TELEMETRY_EVENT_RUN_END;
+}
+
 enum class NodeState { Pending, Running, Succeeded, Failed, Cancelled, Skipped };
 
 struct NodeRuntime {
@@ -51,6 +77,7 @@ struct NodeRuntime {
     uint64_t queue_wait_ns = 0;
     uint64_t service_ns = 0;
     bool submit_requested = false;
+    uint64_t telemetry_span_id = 0;
 };
 
 }  // namespace
@@ -82,6 +109,10 @@ SchedulerSubmitResult M5PipelineScheduler::submit(
     // unknown facts is preserved at admission (QUEUE + ESTIMATE_UNKNOWN) and
     // M6 enforces the run deadline/cancellation explicitly.
     input.mode = scheduler::PolicyMode::BestEffort;
+    input.telemetry_run_id = spec.telemetry_run_id;
+    input.telemetry_trace_id = spec.telemetry_trace_id;
+    input.telemetry_parent_span_id = spec.telemetry_parent_span_id;
+    input.telemetry_node_id = spec.telemetry_node_id;
     scheduler::TaskExecutor executor = [work = std::move(work)](
                                           const scheduler::Task&,
                                           std::shared_ptr<Buffer>* out,
@@ -343,6 +374,19 @@ RunOutcome PipelineRun::execute() {
     outcome.output_digests.assign(plan_.outputs.size(), "");
 
     const uint64_t start_ns = steady_now_ns();
+    if (telemetry::enabled()) {
+        telemetry_run_id_ = telemetry::next_object_id();
+        telemetry_trace_id_ = telemetry_run_id_;
+        telemetry_run_span_id_ = telemetry::next_span_id();
+        telemetry::CorrelationContext run_ctx;
+        run_ctx.run_id = telemetry_run_id_;
+        run_ctx.trace_id = telemetry_trace_id_;
+        run_ctx.parent_span_id = 0;
+        auto run_start = telemetry::make_base_event(EF_TELEMETRY_EVENT_RUN_START, run_ctx);
+        run_start.span_id = telemetry_run_span_id_;
+        run_start.status = EF_OK;
+        telemetry::record_event(run_start);
+    }
     const uint64_t deadline_ns =
         options_.deadline_offset_ns == 0 ? 0 : saturating_add(start_ns, options_.deadline_offset_ns);
     uint64_t deadline = deadline_ns;
@@ -383,6 +427,52 @@ RunOutcome PipelineRun::execute() {
         }
         record_event("node_terminal", node.node_id, state_value, rt.result_status, rt.reason,
                      scheduler_id, rt.submit_order, rt.completion_order, "");
+        if (telemetry::enabled() && telemetry_run_id_ != 0) {
+            if (runtime[node_index].telemetry_span_id == 0) {
+                runtime[node_index].telemetry_span_id = telemetry::next_span_id();
+            }
+            telemetry::CorrelationContext ctx;
+            ctx.run_id = telemetry_run_id_;
+            ctx.trace_id = telemetry_trace_id_;
+            ctx.parent_span_id = telemetry_run_span_id_;
+            ctx.node_id = node.node_id;
+            auto event = telemetry::make_base_event(EF_TELEMETRY_EVENT_NODE_END, ctx);
+            event.span_id = runtime[node_index].telemetry_span_id;
+            event.parent_span_id = telemetry_run_span_id_;
+            event.status = rt.result_status;
+            event.reason_code = telemetry_reason_from_string(rt.reason);
+            event.node_state = state_value;
+            event.queue_wait_ns = rt.queue_wait_ns;
+            event.service_ns = rt.service_ns;
+            event.duration_ns = rt.service_ns;
+            event.task_class = static_cast<uint32_t>(node.task_class);
+            event.priority = node.priority;
+            event.resource_estimate_bytes = node.resource_estimate_bytes;
+            if (node.resource_estimate_bytes > 0) {
+                event.resource_provenance = EF_TELEMETRY_PROVENANCE_ESTIMATED;
+            }
+            event.backend_observed = EF_TELEMETRY_BACKEND_UNKNOWN;
+            if (node.kind == NodeKind::Model) {
+                telemetry::copy_token(event.model_digest, sizeof event.model_digest,
+                                      node.model.manifest_digest);
+                telemetry::copy_token(event.runtime_id, sizeof event.runtime_id,
+                                      node.model.runtime_id);
+                telemetry::copy_token(event.runtime_build, sizeof event.runtime_build,
+                                      node.model.runtime_build);
+            }
+            if (!node.outputs.empty()) {
+                event.output_dtype = node.outputs[0].spec.dtype;
+                event.output_rank = node.outputs[0].spec.rank;
+                for (uint32_t d = 0; d < node.outputs[0].spec.rank && d < EF_MAX_TENSOR_RANK;
+                     ++d) {
+                    if (node.outputs[0].spec.shape[d] > 0) {
+                        event.output_dims[d] =
+                            static_cast<uint64_t>(node.outputs[0].spec.shape[d]);
+                    }
+                }
+            }
+            telemetry::record_event(event);
+        }
     };
 
     // Declared before lambdas that capture it by reference.
@@ -656,6 +746,40 @@ RunOutcome PipelineRun::execute() {
                 spec.deadline_offset_ns = node_deadline_offset;
                 spec.resource_bytes = node.resource_estimate_bytes;
                 spec.cancel_supported = false;
+                if (telemetry::enabled() && telemetry_run_id_ != 0) {
+                    rt.telemetry_span_id = telemetry::next_span_id();
+                    spec.telemetry_run_id = telemetry_run_id_;
+                    spec.telemetry_trace_id = telemetry_trace_id_;
+                    spec.telemetry_parent_span_id = rt.telemetry_span_id;
+                    spec.telemetry_node_id = node.node_id;
+                    telemetry::CorrelationContext ctx;
+                    ctx.run_id = telemetry_run_id_;
+                    ctx.trace_id = telemetry_trace_id_;
+                    ctx.parent_span_id = telemetry_run_span_id_;
+                    ctx.node_id = node.node_id;
+                    auto start_event = telemetry::make_base_event(EF_TELEMETRY_EVENT_NODE_START, ctx);
+                    start_event.span_id = rt.telemetry_span_id;
+                    start_event.parent_span_id = telemetry_run_span_id_;
+                    start_event.status = EF_OK;
+                    start_event.task_class = static_cast<uint32_t>(node.task_class);
+                    start_event.priority = node.priority;
+                    start_event.resource_estimate_bytes = node.resource_estimate_bytes;
+                    if (node.resource_estimate_bytes > 0) {
+                        start_event.resource_provenance = EF_TELEMETRY_PROVENANCE_ESTIMATED;
+                    }
+                    start_event.backend_observed = EF_TELEMETRY_BACKEND_UNKNOWN;
+                    if (node.kind == NodeKind::Model) {
+                        telemetry::copy_token(start_event.model_digest,
+                                              sizeof start_event.model_digest,
+                                              node.model.manifest_digest);
+                        telemetry::copy_token(start_event.runtime_id,
+                                              sizeof start_event.runtime_id, node.model.runtime_id);
+                        telemetry::copy_token(start_event.runtime_build,
+                                              sizeof start_event.runtime_build,
+                                              node.model.runtime_build);
+                    }
+                    telemetry::record_event(start_event);
+                }
                 rt.state = NodeState::Running;
                 rt.generation = generation_counter++;
                 rt.submit_requested = true;
@@ -1002,6 +1126,24 @@ RunOutcome PipelineRun::execute() {
     }
     record_event("run_terminal", 0, outcome.run_status, outcome.result_status, outcome.reason,
                  scheduler_id, 0, 0, "");
+    if (telemetry::enabled() && telemetry_run_id_ != 0) {
+        telemetry::CorrelationContext ctx;
+        ctx.run_id = telemetry_run_id_;
+        ctx.trace_id = telemetry_trace_id_;
+        ctx.parent_span_id = 0;
+        auto end_event = telemetry::make_base_event(EF_TELEMETRY_EVENT_RUN_END, ctx);
+        end_event.span_id = telemetry_run_span_id_;
+        end_event.parent_span_id = 0;
+        end_event.run_status = static_cast<uint32_t>(outcome.run_status);
+        end_event.status = outcome.result_status;
+        end_event.reason_code = telemetry_reason_from_string(outcome.reason);
+        end_event.duration_ns = steady_now_ns() > start_ns ? steady_now_ns() - start_ns : 0;
+        if (outcome.run_status == EF_PIPELINE_RUN_PARTIAL_SUCCESS) {
+            end_event.flags |= EF_TELEMETRY_EVENT_FLAG_PARTIAL;
+        }
+        end_event.backend_observed = EF_TELEMETRY_BACKEND_UNKNOWN;
+        telemetry::record_event(end_event);
+    }
 
     // Canonical replay trace hash: excludes scheduler pointer identity/timing so
     // fixed traces replay to the same digest; IDs/states/reasons/output digests

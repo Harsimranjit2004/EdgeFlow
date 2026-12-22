@@ -6,8 +6,10 @@
 #include "resource/budget.h"
 #include "runtime/runtime_capabilities.h"
 #include "tensor/tensor_validation.h"
+#include "telemetry/telemetry_internal.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstring>
 #include <filesystem>
 #include <sstream>
@@ -55,6 +57,55 @@ bool contract_matches(const TensorSpec& spec, const model::TensorContractData& c
         }
     }
     return true;
+}
+
+uint64_t session_now_ns() {
+    return static_cast<uint64_t>(
+        std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now().time_since_epoch())
+            .count());
+}
+
+void emit_session_event(
+    ef_telemetry_event_code_t code,
+    const telemetry::CorrelationContext& ctx,
+    uint64_t session_id,
+    const SessionKey& key,
+    ef_status_t status,
+    uint64_t service_ns,
+    uint64_t queue_wait_ns,
+    uint64_t load_ns,
+    ef_telemetry_reason_code_t reason,
+    uint32_t flags,
+    const TensorSpec* output_spec,
+    uint64_t resource_bytes) {
+    if (!telemetry::enabled()) return;
+    auto event = telemetry::make_base_event(code, ctx);
+    event.span_id = telemetry::next_span_id();
+    event.parent_span_id = ctx.parent_span_id;
+    event.session_id = session_id;
+    telemetry::copy_token(event.model_digest, sizeof event.model_digest, key.manifest_digest);
+    telemetry::copy_token(event.runtime_id, sizeof event.runtime_id, key.runtime_id);
+    telemetry::copy_token(event.runtime_build, sizeof event.runtime_build, key.build_id);
+    event.status = status;
+    event.reason_code = reason;
+    event.flags = flags;
+    event.service_ns = service_ns;
+    event.queue_wait_ns = queue_wait_ns;
+    event.load_ns = load_ns;
+    event.duration_ns = service_ns != 0 ? service_ns : load_ns;
+    event.backend_observed = EF_TELEMETRY_BACKEND_UNKNOWN;
+    event.resource_estimate_bytes = resource_bytes;
+    if (resource_bytes > 0) event.resource_provenance = EF_TELEMETRY_PROVENANCE_ESTIMATED;
+    if (output_spec != nullptr) {
+        event.output_dtype = output_spec->dtype;
+        event.output_rank = output_spec->rank;
+        for (uint32_t i = 0; i < output_spec->rank && i < EF_MAX_TENSOR_RANK; ++i) {
+            const int64_t dim = output_spec->shape[i];
+            if (dim > 0) event.output_dims[i] = static_cast<uint64_t>(dim);
+        }
+    }
+    telemetry::record_event(event);
 }
 
 }  // namespace
@@ -180,6 +231,7 @@ Session::Session(
       working_set_estimate_(working_set_estimate),
       quarantine_failure_threshold_(quarantine_failure_threshold) {
     state_ = SessionState::Loading;
+    telemetry_id_ = telemetry::next_object_id();
 }
 
 void Session::mark_load_failed(ef_status_t status, const std::string& error_message) {
@@ -589,16 +641,46 @@ ef_status_t Session::execute(
     const Buffer& input_data,
     std::shared_ptr<Buffer>* out_output,
     std::string* error) {
+    const telemetry::CorrelationContext ctx = telemetry::current_context();
+    const uint64_t telemetry_start = telemetry::enabled() ? session_now_ns() : 0;
     std::shared_ptr<LeaseRecord> lease;
     std::string lease_error;
     const ef_status_t acquired = acquire_lease(&lease, &lease_error);
     if (acquired != EF_OK) {
         if (error != nullptr) *error = lease_error;
+        if (telemetry::enabled()) {
+            emit_session_event(EF_TELEMETRY_EVENT_SESSION_EXECUTED, ctx, telemetry_id_, key_,
+                               acquired, session_now_ns() - telemetry_start, 0, 0,
+                               EF_TELEMETRY_REASON_RESOURCE_UNAVAILABLE, 0, nullptr, 0);
+        }
         return acquired;
     }
     const ef_status_t status = execute_with_lease(*lease, input_spec, input_data, out_output, error);
     std::string ignored;
     (void)release_lease(*lease, &ignored);
+    if (telemetry::enabled()) {
+        const uint64_t duration = session_now_ns() - telemetry_start;
+        const bool cold = telemetry_first_execution_.exchange(false);
+        TensorSpec output_metadata;
+        const TensorSpec* metadata_ptr = nullptr;
+        if (status == EF_OK) {
+            std::string spec_error;
+            if (output_spec(&output_metadata, &spec_error) == EF_OK) metadata_ptr = &output_metadata;
+        }
+        ef_telemetry_reason_code_t reason = EF_TELEMETRY_REASON_NONE;
+        if (status == EF_BUSY) reason = EF_TELEMETRY_REASON_QUEUE_FULL;
+        else if (status == EF_QUOTA) reason = EF_TELEMETRY_REASON_BUDGET_EXHAUSTED;
+        else if (status != EF_OK) reason = EF_TELEMETRY_REASON_INTERNAL_ERROR;
+        emit_session_event(EF_TELEMETRY_EVENT_SESSION_EXECUTED, ctx, telemetry_id_, key_, status,
+                           duration, 0, 0, reason,
+                           cold ? EF_TELEMETRY_EVENT_FLAG_COLD : 0u, metadata_ptr,
+                           working_set_estimate_);
+        if (status != EF_OK && state() == SessionState::Quarantined) {
+            emit_session_event(EF_TELEMETRY_EVENT_SESSION_QUARANTINED, ctx, telemetry_id_, key_,
+                               status, 0, 0, 0, EF_TELEMETRY_REASON_SESSION_QUARANTINED, 0,
+                               nullptr, 0);
+        }
+    }
     return status;
 }
 
@@ -632,6 +714,11 @@ ef_status_t Session::request_close(std::string* error) {
         }
     }
     if (finalize) finalize_resources_if_idle();
+    if (telemetry::enabled()) {
+        const telemetry::CorrelationContext ctx = telemetry::current_context();
+        emit_session_event(EF_TELEMETRY_EVENT_SESSION_CLOSED, ctx, telemetry_id_, key_, EF_OK,
+                           0, 0, 0, EF_TELEMETRY_REASON_NONE, 0, nullptr, 0);
+    }
     if (error != nullptr) error->clear();
     return EF_OK;
 }
@@ -651,6 +738,11 @@ ef_status_t Session::quarantine(const char* reason, std::string* error) {
         quarantine_reason_ = (reason != nullptr && reason[0] != '\0') ? reason : "explicit quarantine";
     }
     finalize_resources_if_idle();
+    if (telemetry::enabled()) {
+        const telemetry::CorrelationContext ctx = telemetry::current_context();
+        emit_session_event(EF_TELEMETRY_EVENT_SESSION_QUARANTINED, ctx, telemetry_id_, key_, EF_OK,
+                           0, 0, 0, EF_TELEMETRY_REASON_SESSION_QUARANTINED, 0, nullptr, 0);
+    }
     if (error != nullptr) error->clear();
     return EF_OK;
 }
@@ -837,6 +929,14 @@ ef_status_t SessionManager::open(
             }
             if (state == SessionState::Ready) {
                 pool_hits_++;
+                lock.unlock();
+                if (telemetry::enabled()) {
+                    emit_session_event(EF_TELEMETRY_EVENT_SESSION_OPEN,
+                                       telemetry::current_context(), existing->telemetry_id(),
+                                       existing->key(), EF_OK, 0, 0, 0,
+                                       EF_TELEMETRY_REASON_NONE, 0, nullptr,
+                                       model_estimate_ + runtime_estimate_);
+                }
                 *out_session = existing;
                 return EF_OK;
             }
@@ -861,13 +961,27 @@ ef_status_t SessionManager::open(
         creator = true;
     }
     if (creator) {
+        const uint64_t load_start = telemetry::enabled() ? session_now_ns() : 0;
         status = session->perform_load(registry_, resolution);
+        const uint64_t load_duration = telemetry::enabled() ? session_now_ns() - load_start : 0;
         if (status != EF_OK) {
             std::string failure_message;
             (void)session->wait_ready(&failure_message);
+            if (telemetry::enabled()) {
+                emit_session_event(EF_TELEMETRY_EVENT_ERROR, telemetry::current_context(),
+                                   session->telemetry_id(), session->key(), status, 0, 0,
+                                   load_duration, EF_TELEMETRY_REASON_INTERNAL_ERROR, 0, nullptr,
+                                   model_estimate_ + runtime_estimate_);
+            }
             if (error != nullptr) *error = failure_message;
             session.reset();
             return status;
+        }
+        if (telemetry::enabled()) {
+            emit_session_event(EF_TELEMETRY_EVENT_SESSION_OPEN, telemetry::current_context(),
+                               session->telemetry_id(), session->key(), EF_OK, 0, 0,
+                               load_duration, EF_TELEMETRY_REASON_NONE, 0, nullptr,
+                               model_estimate_ + runtime_estimate_);
         }
         *out_session = session;
         return EF_OK;
@@ -927,11 +1041,30 @@ ef_status_t SessionManager::apply_memory_pressure(uint32_t percent_reduction, st
                   return left.tick < right.tick;
               });
     const uint64_t effective = governor_->budget().effective;
+    std::vector<std::shared_ptr<Session>> evicted;
     for (const auto& candidate : candidates) {
         const resource::AccountingSnapshot snapshot = governor_->snapshot();
         if (snapshot.committed + snapshot.pending <= effective) break;
         std::string ignored;
-        (void)candidate.session->request_close(&ignored);
+        if (candidate.session->request_close(&ignored) == EF_OK) {
+            evicted.push_back(candidate.session);
+        }
+    }
+    if (telemetry::enabled()) {
+        const telemetry::CorrelationContext ctx = telemetry::current_context();
+        for (const auto& session : evicted) {
+            emit_session_event(EF_TELEMETRY_EVENT_SESSION_EVICTED, ctx, session->telemetry_id(),
+                               session->key(), EF_OK, 0, 0, 0,
+                               EF_TELEMETRY_REASON_SESSION_EVICTED, 0, nullptr, 0);
+        }
+        auto event = telemetry::make_base_event(EF_TELEMETRY_EVENT_RESOURCE_PRESSURE, ctx);
+        event.span_id = telemetry::next_span_id();
+        event.status = EF_OK;
+        event.reason_code = EF_TELEMETRY_REASON_MEMORY_PRESSURE;
+        event.resource_estimate_bytes = effective;
+        event.resource_provenance = EF_TELEMETRY_PROVENANCE_ESTIMATED;
+        event.backend_observed = EF_TELEMETRY_BACKEND_UNKNOWN;
+        telemetry::record_event(event);
     }
     if (error != nullptr) error->clear();
     return EF_OK;

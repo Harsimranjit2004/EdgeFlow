@@ -1,6 +1,7 @@
 #include "scheduler/scheduler.h"
 
 #include "resource/budget.h"
+#include "telemetry/telemetry_internal.h"
 
 #include <algorithm>
 #include <chrono>
@@ -28,6 +29,111 @@ uint64_t saturating_add(uint64_t left, uint64_t right) {
         return std::numeric_limits<uint64_t>::max();
     }
     return left + right;
+}
+
+telemetry::CorrelationContext telemetry_context_from_input(const TaskInput& input, uint64_t span_id) {
+    telemetry::CorrelationContext ctx;
+    ctx.run_id = input.telemetry_run_id;
+    ctx.trace_id = input.telemetry_trace_id;
+    ctx.parent_span_id = input.telemetry_parent_span_id;
+    ctx.node_id = input.telemetry_node_id;
+    return ctx;
+}
+
+ef_telemetry_reason_code_t telemetry_reason(Reason reason) {
+    switch (reason) {
+        case Reason::None: return EF_TELEMETRY_REASON_NONE;
+        case Reason::InvalidDescriptor: return EF_TELEMETRY_REASON_SCHEMA_INVALID;
+        case Reason::DeadlineExpired: return EF_TELEMETRY_REASON_DEADLINE_EXPIRED;
+        case Reason::DeadlineInfeasible: return EF_TELEMETRY_REASON_DEADLINE_INFEASIBLE;
+        case Reason::EstimateUnknown: return EF_TELEMETRY_REASON_ESTIMATE_UNKNOWN;
+        case Reason::QueueFull: return EF_TELEMETRY_REASON_QUEUE_FULL;
+        case Reason::ClassCap: return EF_TELEMETRY_REASON_CLASS_CAP;
+        case Reason::Oversize: return EF_TELEMETRY_REASON_OVERSIZE;
+        case Reason::BudgetExhausted: return EF_TELEMETRY_REASON_BUDGET_EXHAUSTED;
+        case Reason::ResourceUnavailable: return EF_TELEMETRY_REASON_RESOURCE_UNAVAILABLE;
+        case Reason::CancelledRequest: return EF_TELEMETRY_REASON_CANCELLED;
+        case Reason::PolicyRejected: return EF_TELEMETRY_REASON_ADMISSION_REJECTED;
+        case Reason::ShuttingDown: return EF_TELEMETRY_REASON_CANCELLED;
+        default: return EF_TELEMETRY_REASON_UNKNOWN;
+    }
+}
+
+void emit_admission_event(
+    const TaskInput& input,
+    uint64_t span_id,
+    ef_status_t status,
+    int32_t outcome,
+    Reason reason,
+    uint64_t task_id,
+    uint64_t resource_bytes) {
+    if (!telemetry::enabled()) return;
+    auto event = telemetry::make_base_event(EF_TELEMETRY_EVENT_ADMISSION_DECISION,
+                                            telemetry_context_from_input(input, span_id));
+    event.span_id = span_id;
+    event.task_id = task_id;
+    event.task_class = static_cast<uint32_t>(input.task_class);
+    event.priority = input.priority;
+    event.status = status;
+    event.reason_code = telemetry_reason(reason);
+    event.admission_outcome = static_cast<uint32_t>(outcome);
+    event.resource_estimate_bytes = resource_bytes;
+    if (resource_bytes > 0) event.resource_provenance = EF_TELEMETRY_PROVENANCE_ESTIMATED;
+    telemetry::record_event(event);
+}
+
+struct TaskTelemetry {
+    uint64_t run_id = 0;
+    uint64_t trace_id = 0;
+    uint64_t span_id = 0;
+    uint64_t parent_span_id = 0;
+    uint64_t node_id = 0;
+    uint64_t task_id = 0;
+    int32_t task_class = 0;
+    int32_t priority = 0;
+    uint64_t resource_bytes = 0;
+    uint64_t queue_wait_ns = 0;
+    uint64_t service_ns = 0;
+};
+
+TaskTelemetry capture_task(const Task& task) {
+    TaskTelemetry t;
+    t.run_id = task.telemetry_run_id;
+    t.trace_id = task.telemetry_trace_id;
+    t.span_id = task.telemetry_span_id;
+    t.parent_span_id = task.telemetry_parent_span_id;
+    t.node_id = task.telemetry_node_id;
+    t.task_id = task.id;
+    t.task_class = static_cast<int32_t>(task.task_class);
+    t.priority = task.priority;
+    t.resource_bytes = task.resource_bytes;
+    t.queue_wait_ns = task.queue_wait_ns;
+    t.service_ns = task.service_ns;
+    return t;
+}
+
+void emit_task_event(const TaskTelemetry& task, ef_telemetry_event_code_t code,
+                     ef_status_t status, ef_telemetry_reason_code_t reason, uint64_t service_ns,
+                     uint64_t queue_wait_ns) {
+    if (!telemetry::enabled()) return;
+    telemetry::CorrelationContext ctx;
+    ctx.run_id = task.run_id;
+    ctx.trace_id = task.trace_id;
+    ctx.parent_span_id = task.span_id;
+    ctx.node_id = task.node_id;
+    auto event = telemetry::make_base_event(code, ctx);
+    event.span_id = task.span_id;
+    event.parent_span_id = task.parent_span_id;
+    event.task_id = task.task_id;
+    event.task_class = static_cast<uint32_t>(task.task_class);
+    event.priority = task.priority;
+    event.status = status;
+    event.reason_code = reason;
+    event.service_ns = service_ns;
+    event.queue_wait_ns = queue_wait_ns;
+    event.resource_estimate_bytes = task.resource_bytes;
+    if (task.resource_bytes > 0) event.resource_provenance = EF_TELEMETRY_PROVENANCE_ESTIMATED;
+    telemetry::record_event(event);
 }
 
 }  // namespace
@@ -213,7 +319,7 @@ ef_status_t Scheduler::submit(
     if (out_task == nullptr) return fail(error, EF_INVALID_ARGUMENT, "task output is null");
     *out_task = nullptr;
 
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::unique_lock<std::mutex> lock(mutex_);
     const uint64_t now = now_ns();
     if (out_decision != nullptr) {
         std::memset(out_decision, 0, sizeof(*out_decision));
@@ -223,7 +329,11 @@ ef_status_t Scheduler::submit(
     if (shutdown_started_ || stopping_) {
         rejected_total_++;
         fail_submit(Reason::ShuttingDown, "scheduler is shutting down", out_decision, error);
-        return status_for_reason(Reason::ShuttingDown);
+        const ef_status_t status = status_for_reason(Reason::ShuttingDown);
+        lock.unlock();
+        emit_admission_event(input, 0, status, EF_SCHEDULER_OUTCOME_REJECT, Reason::ShuttingDown,
+                             0, input.resource_bytes);
+        return status;
     }
     purge_expired_locked(now);
 
@@ -276,7 +386,11 @@ ef_status_t Scheduler::submit(
         }
         rejected_total_++;
         fail_submit(decision.reason, decision.detail, out_decision, error);
-        return status_for_reason(decision.reason);
+        const ef_status_t status = status_for_reason(decision.reason);
+        lock.unlock();
+        emit_admission_event(input, 0, status, static_cast<int32_t>(decision.outcome),
+                             decision.reason, 0, input.resource_bytes);
+        return status;
     }
 
     const int index = class_index(input.task_class);
@@ -295,6 +409,11 @@ ef_status_t Scheduler::submit(
     task->cancel_supported = cancel_supported;
     task->executor = std::move(executor);
     task->scheduler = weak_from_this();
+    task->telemetry_run_id = input.telemetry_run_id;
+    task->telemetry_trace_id = input.telemetry_trace_id;
+    task->telemetry_parent_span_id = input.telemetry_parent_span_id;
+    task->telemetry_node_id = input.telemetry_node_id;
+    if (telemetry::enabled()) task->telemetry_span_id = telemetry::next_span_id();
 
     if (governor_ && input.resource_bytes > 0) {
         resource::ReservationRequest request;
@@ -318,6 +437,10 @@ ef_status_t Scheduler::submit(
                 }
             }
             fail_submit(decision.reason, decision.detail, out_decision, error);
+            lock.unlock();
+            emit_admission_event(input, task->telemetry_span_id, EF_QUOTA,
+                                 EF_SCHEDULER_OUTCOME_REJECT, decision.reason, task->id,
+                                 input.resource_bytes);
             return EF_QUOTA;
         }
         const std::string commit = governor_->commit_reservation(reserved.token_id, request.amount);
@@ -327,6 +450,10 @@ ef_status_t Scheduler::submit(
             budget_rejects_++;
             fail_submit(Reason::BudgetExhausted, "task resource reservation commit failed",
                         out_decision, error);
+            lock.unlock();
+            emit_admission_event(input, task->telemetry_span_id, EF_QUOTA,
+                                 EF_SCHEDULER_OUTCOME_REJECT, Reason::BudgetExhausted, task->id,
+                                 input.resource_bytes);
             return EF_QUOTA;
         }
         task->reservation_id = resource::reservation_resource_id(reserved.token_id);
@@ -345,13 +472,20 @@ ef_status_t Scheduler::submit(
     fill_decision(decision, task.get(), task->sequence, task->enqueue_ns, effective, out_decision);
     *out_task = task;
     if (error != nullptr) error->clear();
+    const uint64_t telemetry_span = task->telemetry_span_id;
+    const int32_t outcome = static_cast<int32_t>(decision.outcome);
+    const Reason telemetry_decision_reason = decision.reason;
+    const uint64_t task_id = task->id;
     cv_.notify_all();
+    lock.unlock();
+    emit_admission_event(input, telemetry_span, EF_OK, outcome, telemetry_decision_reason, task_id,
+                         input.resource_bytes);
     return EF_OK;
 }
 
 ef_status_t Scheduler::cancel_task(const std::shared_ptr<Task>& task, std::string* error) {
     if (!task) return fail(error, EF_INVALID_HANDLE, "task handle is invalid");
-    std::lock_guard<std::mutex> lock(mutex_);
+    std::unique_lock<std::mutex> lock(mutex_);
     if (task->state == EF_TASK_STATE_COMPLETED || task->state == EF_TASK_STATE_FAILED) {
         if (error != nullptr) error->clear();
         return EF_OK;
@@ -384,6 +518,10 @@ ef_status_t Scheduler::cancel_task(const std::shared_ptr<Task>& task, std::strin
         cancelled_total_++;
         if (error != nullptr) error->clear();
         cv_.notify_all();
+        const TaskTelemetry snapshot = capture_task(*task);
+        lock.unlock();
+        emit_task_event(snapshot, EF_TELEMETRY_EVENT_TASK_CANCELLED, EF_CANCELLED,
+                        EF_TELEMETRY_REASON_CANCELLED, 0, snapshot.queue_wait_ns);
         return EF_OK;
     }
     if (task->state == EF_TASK_STATE_RUNNING) {
@@ -397,6 +535,13 @@ ef_status_t Scheduler::cancel_task(const std::shared_ptr<Task>& task, std::strin
         }
         if (error != nullptr) error->clear();
         cv_.notify_all();
+        const bool cancel_requested = task->cancel_requested;
+        const TaskTelemetry snapshot = capture_task(*task);
+        lock.unlock();
+        if (cancel_requested) {
+            emit_task_event(snapshot, EF_TELEMETRY_EVENT_TASK_CANCELLED, EF_CANCELLED,
+                            EF_TELEMETRY_REASON_CANCELLED, 0, snapshot.queue_wait_ns);
+        }
         return EF_OK;
     }
     if (error != nullptr) error->clear();
@@ -520,12 +665,26 @@ void Scheduler::worker_loop() {
             if (running_ > max_running_observed_) max_running_observed_ = running_;
             running_tasks_[task->id] = task;
         }
+        if (telemetry::enabled()) {
+            emit_task_event(capture_task(*task), EF_TELEMETRY_EVENT_TASK_STARTED, EF_OK,
+                            EF_TELEMETRY_REASON_NONE, 0, task->queue_wait_ns);
+            telemetry::CorrelationContext ctx;
+            ctx.run_id = task->telemetry_run_id;
+            ctx.trace_id = task->telemetry_trace_id;
+            ctx.parent_span_id = task->telemetry_span_id;
+            ctx.node_id = task->telemetry_node_id;
+            telemetry::set_current_context(ctx);
+        }
         std::shared_ptr<Buffer> output;
         std::string error;
         ef_status_t status = EF_OK;
         if (task->executor) {
             status = task->executor(*task, &output, &error);
         }
+        telemetry::clear_current_context();
+        TaskTelemetry telemetry_snapshot;
+        ef_task_state_t telemetry_state = EF_TASK_STATE_RUNNING;
+        ef_status_t telemetry_status = EF_OK;
         {
             std::lock_guard<std::mutex> lock(mutex_);
             const uint64_t finish = now_ns();
@@ -558,7 +717,25 @@ void Scheduler::worker_loop() {
                 failed_total_++;
             }
             release_reservation_locked(*task);
+            telemetry_snapshot = capture_task(*task);
+            telemetry_state = task->state;
+            telemetry_status = task->result_status;
             cv_.notify_all();
+        }
+        if (telemetry::enabled()) {
+            if (telemetry_state == EF_TASK_STATE_CANCELLED) {
+                emit_task_event(telemetry_snapshot, EF_TELEMETRY_EVENT_TASK_COMPLETE, EF_CANCELLED,
+                                EF_TELEMETRY_REASON_CANCELLED, telemetry_snapshot.service_ns,
+                                telemetry_snapshot.queue_wait_ns);
+            } else if (telemetry_state == EF_TASK_STATE_COMPLETED) {
+                emit_task_event(telemetry_snapshot, EF_TELEMETRY_EVENT_TASK_COMPLETE, EF_OK,
+                                EF_TELEMETRY_REASON_NONE, telemetry_snapshot.service_ns,
+                                telemetry_snapshot.queue_wait_ns);
+            } else {
+                emit_task_event(telemetry_snapshot, EF_TELEMETRY_EVENT_TASK_COMPLETE,
+                                telemetry_status, EF_TELEMETRY_REASON_INTERNAL_ERROR,
+                                telemetry_snapshot.service_ns, telemetry_snapshot.queue_wait_ns);
+            }
         }
     }
 }

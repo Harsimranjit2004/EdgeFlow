@@ -44,6 +44,11 @@ struct Task {
     std::string request_reason;
     std::string reservation_id;
     std::string error;
+    uint64_t telemetry_run_id = 0;
+    uint64_t telemetry_trace_id = 0;
+    uint64_t telemetry_span_id = 0;
+    uint64_t telemetry_parent_span_id = 0;
+    uint64_t telemetry_node_id = 0;
     ef_status_t result_status = EF_OK;
     ef_task_state_t state = EF_TASK_STATE_QUEUED;
     bool cancel_requested = false;

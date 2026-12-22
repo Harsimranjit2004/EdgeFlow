@@ -64,6 +64,10 @@ struct TaskInput {
     uint64_t resource_bytes = 0;
     PolicyMode mode = PolicyMode::Strict;
     uint32_t flags = 0;
+    uint64_t telemetry_run_id = 0;
+    uint64_t telemetry_trace_id = 0;
+    uint64_t telemetry_parent_span_id = 0;
+    uint64_t telemetry_node_id = 0;
 };
 
 struct AdmissionSnapshot {
