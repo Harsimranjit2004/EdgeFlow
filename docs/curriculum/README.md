@@ -76,3 +76,4 @@ allowed to change as long as the milestone outcome does not.
 * [m4/README.md](m4/README.md) — M4 Sessions and Leases host/core slice (A01–A06; merged to `main`).
 * [m5/README.md](m5/README.md) — M5 Scheduler and Admission host/core slice (A01–A05; merged to `main`).
 * [m6/README.md](m6/README.md) — M6 Model-Call DAG host/core slice (A01–A06; merged to `main`).
+* [m7/README.md](m7/README.md) — M7 Observability host/core slice (A01–A05; merged to `main`).

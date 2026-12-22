@@ -17,29 +17,30 @@ Read these before starting work; they are the intent, while the code is the stat
 
 Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 (model life-cycle),
 M2 (trust and integrity host/core slice), M3 (runtime adapter host/core slice), M4 (sessions and
-leases host/core slice), M5 (scheduler and admission host/core slice), and M6 (model-call DAG
-host/core slice) complete and merged to `main` (ADR-0018, ADR-0019, ADR-0020, ADR-0021, ADR-0022,
-ADR-0023; former branches `m1-model-lifecycle`, `m2-trust-integrity`, `m3-runtime-adapter`,
-`m4-sessions-leases`, `m5-scheduler-admission`, `m6-model-call-dag`).**
+leases host/core slice), M5 (scheduler and admission host/core slice), M6 (model-call DAG host/core
+slice), and M7 (observability host/core slice) complete and merged to `main` (ADR-0018, ADR-0019,
+ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024; former branches `m1-model-lifecycle`,
+`m2-trust-integrity`, `m3-runtime-adapter`, `m4-sessions-leases`, `m5-scheduler-admission`,
+`m6-model-call-dag`, `m7-observability`).**
 Host + emulator/simulator gates pass; iOS real-model E2E and physical-device feasibility pass on an
 iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`). **Open /
 Unverified:** Android real-model E2E (G13) and physical Android device feasibility (G15) remain
-Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1–M6 were delivered on
+Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1–M7 were delivered on
 host without a device, so they stay open and must be closed by Android device evidence before any
-Android support claim (carry forward to M7 or whenever hardware is available). Physical Android/iOS
+Android support claim (carry forward to M8 or whenever hardware is available). Physical Android/iOS
 trust lanes for M2, execution lanes for M3, session/lease execution lanes for M4 and scheduler/deadline
-behavior for M5 and graph execution/branch routing for M6 (physical Android/iOS, emulators/simulators,
-Release and sanitizer-instrumented runtime archives, models beyond tinycnn) are also Unverified
-(host arm64 only). EdgeFlow resource accounting is estimates, not
+behavior for M5 and graph execution/branch routing for M6 and telemetry/overhead for M7 (physical Android/iOS,
+emulators/simulators, Release and sanitizer-instrumented runtime archives, models beyond tinycnn)
+are also Unverified (host arm64 only). EdgeFlow resource accounting is estimates, not
 OS/GPU memory guarantees or OOM prevention. Do not claim Android device/real-model, mobile trust-lane
 or mobile runtime-adapter/session support. Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0023-m6-model-call-dag.md`;
-M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3,m4,m5,m6}/`. Current host suite:
-`ctest` **59 / 59**, public ABI inventory **92 / 92** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 + M5 9 +
-M6 4 additive functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0024-m7-observability.md`;
+M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3,m4,m5,m6,m7}/`. Current host suite:
+`ctest` **61 / 61**, public ABI inventory **101 / 101** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 + M5 9 +
+M6 4 + M7 9 additive functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
 `python3 scripts/run_m3_runtime_gate.py` PASS, M4 gate `python3 scripts/run_m4_session_gate.py` PASS,
 M5 gate `python3 scripts/run_m5_scheduler_gate.py` PASS, M6 gate `python3 scripts/run_m6_pipeline_gate.py`
-PASS.
+PASS, M7 gate `python3 scripts/run_m7_telemetry_gate.py` PASS.
 **M1 model management** lives in
 `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp` (5 additive
 status codes; facades remain on the frozen 21-function M0 boundary; multi-artifact install
@@ -88,8 +89,20 @@ refcounted typed buffer routing/fan-out/fan-in and bounded live intermediates; I
 branches, skip/merge semantics, fail-fast/allow-independent/tolerate policies, no retries; 500 fuzzed
 invalid rejects, deterministic replay trace hash and negative controls cycle_bypass/early_release/
 second_scheduler; real TinyCNN model node through M5/M4 with host parity 1.19e-7) with pages in
-`docs/curriculum/m6/` and gate evidence in `docs/m6/` + `docs/evidence/m6/`. Remaining host-side
-follow-ups are documented scope notes (mobile binding/facade exposure of M1–M6 APIs, multi-artifact
+`docs/curriculum/m6/` and gate evidence in `docs/m6/` + `docs/evidence/m6/`. **M7 observability**
+lives in `core/include/edgeflow/ef_telemetry.h`, `core/src/telemetry/telemetry_internal.h`,
+`core/src/telemetry/telemetry_hub.cpp`, `core/src/api/c_api_telemetry.cpp`, with one-way hooks in
+`core/src/session/session_manager.cpp`, `core/src/scheduler/scheduler.cpp`, and
+`core/src/pipeline/pipeline_executor.cpp` (closed schema v1 with 16 fixed event codes and privacy
+allowlist validator rejecting payloads/paths/user identifiers/free-form strings; disabled-by-default
+early-return hooks; bounded ring 16..1024 overwrite-oldest with explicit overflow/sampling/invalid
+counters; pull-based off-by-default export with batch/rate/buffer bounds and per-record privacy
+revalidation; separate queue/cold-warm/load/pipeline histograms with sample/drop/overflow counts,
+>=20-sample p50/p95 upper bounds and measured/estimated/unknown provenance; correlated M6 run/node ->
+M5 admission/task -> M4 session spans; read-only snapshot/report/inspect/run-inspection with
+incomplete/partial markers; paired host overhead methodology; no callbacks/network/UI) with pages in
+`docs/curriculum/m7/` and gate evidence in `docs/m7/` + `docs/evidence/m7/`. Remaining host-side
+follow-ups are documented scope notes (mobile binding/facade exposure of M1–M7 APIs, multi-artifact
 install, compressed archives, operator inventory extraction, large-model arena sizing, physical
 Android G13/G15); the FaceMesh example lives in `examples/facemesh-rn-app/`
 (`docs/examples/face-mesh.md`).
