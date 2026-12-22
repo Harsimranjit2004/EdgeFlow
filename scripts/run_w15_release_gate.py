@@ -300,8 +300,8 @@ def main() -> int:
     (out / "w15-release-gate.log").write_text("\n".join(logs))
     passed = sum(1 for v in checks.values() if v)
     print(f"W15 gate checks passed: {passed} / {len(checks)}; failures: {len(fails)}")
-    print("W15 public distribution: BLOCKED (owner license/package-name approval + npm auth); host release pipeline readiness PASS")
-    print(f"W15 gate: {'FAIL' if fails else 'PASS (readiness only; no publication performed)'}")
+    print("W15 public distribution: npm BLOCKED (npm auth/scope); GitHub Pages + sdk-v2.0.0 GitHub Release published; mobile binary channels blocked")
+    print(f"W15 gate: {'FAIL' if fails else 'PASS (host readiness + docs/GitHub Release published; npm not published)'}")
     return 1 if fails else 0
 
 if __name__ == "__main__":

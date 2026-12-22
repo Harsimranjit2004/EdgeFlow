@@ -1,10 +1,12 @@
 # EdgeFlow release documentation (W15)
 
-Public-distribution readiness for the **M14 host-verified SDK v2 pilot**. Nothing
-in this directory claims that an artifact has been published. Current status:
-**npm publication is BLOCKED**, GitHub Pages and GitHub Release workflows are
-**prepared but not deployed/created**, and mobile binary channels remain blocked
-by missing physical-device evidence and unresolved distribution ownership.
+Public-distribution status for the **M14 host-verified SDK v2 pilot**. Current status:
+**GitHub Pages docs are deployed** (https://harsimranjit2004.github.io/EdgeFlow/) and
+**GitHub Release `sdk-v2.0.0` is published** with checksummed artifacts
+(https://github.com/Harsimranjit2004/EdgeFlow/releases/tag/sdk-v2.0.0). **npm registry
+publication remains BLOCKED** (npm authentication/scope ownership unconfirmed) and mobile
+binary channels remain blocked by missing physical-device evidence and distribution
+ownership.
 
 | Document | Purpose |
 |---|---|
