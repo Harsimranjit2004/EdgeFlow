@@ -21,12 +21,20 @@ Host + emulator/simulator gates pass; iOS real-model E2E and physical-device fea
 iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`); Android
 real-model E2E (G13) and physical Android device feasibility (G15) remain Unverified, waived for M0
 and deferred to M1 — do not claim Android device/real-model support. Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0018-model-management-m1.md`;
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0019-m2-trust-integrity.md`;
 M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1}/`. **M1 model management**
 lives in `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp`
 (26 additive `ef_model_*` exports, 5 additive status codes; facades remain on the frozen 21-function
 M0 boundary; SEC01/SEC02 signatures out of M1 scope; multi-artifact install unsupported) with
-curriculum pages in `docs/curriculum/m1/`. The FaceMesh example lives in
+curriculum pages in `docs/curriculum/m1/`. **M2 trust & integrity** lives in
+`core/include/edgeflow/ef_trust.h`, `core/src/trust/`, `core/src/api/c_api_trust.cpp` (Ed25519
+signed metadata over canonical payload, app-pinned trust roots/threshold/rotation, durable
+freshness/replay/rollback-epoch/clock floors with fail-closed corrupt state + explicit recovery,
+streaming exact-size/SHA-256 integrity, hardened uncompressed ustar TAR bundle extraction,
+`ef_model_import_signed`; 10 additive exports, 57 total; statuses `EF_UNTRUSTED`/`EF_ARCHIVE_REJECTED`;
+host arm64 gate Pass, physical Android/iOS trust lanes Unverified, compressed archives/multi-artifact
+install/TUF out of scope) with pages in `docs/curriculum/m2/` and gate evidence in
+`docs/m2/` + `docs/evidence/m2/`. The FaceMesh example lives in
 `examples/facemesh-rn-app/` (`docs/examples/face-mesh.md`).
 
 ## Build and test

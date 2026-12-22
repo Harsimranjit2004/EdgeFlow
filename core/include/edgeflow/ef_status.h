@@ -29,6 +29,9 @@ enum {
     EF_INTEGRITY            = 14,
     EF_STALE                = 15,
     EF_QUOTA                = 16,
+    /* M2 trust & integrity: additive trailing codes (ADR-0019). */
+    EF_UNTRUSTED            = 17,
+    EF_ARCHIVE_REJECTED     = 18,
     EF_ERROR_INVALID_ARGUMENT = EF_INVALID_ARGUMENT,
     EF_ERROR_OUT_OF_MEMORY = EF_OUT_OF_MEMORY
 };

@@ -5,6 +5,7 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/api/c_api.cpp
     src/api/c_api_buf.cpp
     src/api/c_api_model.cpp
+    src/api/c_api_trust.cpp
     src/api/c_api_predictor.cpp
     src/api/c_api_run.cpp
     src/buffer/buffer.cpp
@@ -31,6 +32,12 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/run/run.cpp
     src/tensor/dtype.cpp
     src/tensor/tensor_validation.cpp
+    src/trust/ed25519.cpp
+    src/trust/integrity.cpp
+    src/trust/archive.cpp
+    src/trust/trust_verify.cpp
+    src/trust/trust_store.cpp
+    src/trust/third_party/tweetnacl.c
 )
 
 add_library(edgeflow::edgeflow ALIAS edgeflow)

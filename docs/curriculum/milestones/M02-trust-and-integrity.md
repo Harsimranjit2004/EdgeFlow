@@ -1,6 +1,6 @@
 # M2 — Trust and Integrity
 
-**State:** `planned`
+**State:** `done` on host/core + public C ABI (ADR-0019, 2026-12-21; physical mobile trust lanes Unverified; compressed archives excluded)
 
 Signed metadata, hashes, expiry, anti-rollback and secure artifact handling.
 
@@ -30,3 +30,16 @@ Signed metadata, hashes, expiry, anti-rollback and secure artifact handling.
 - Roadmap: [../ROADMAP.md](../ROADMAP.md)
 - Design material: `docs/reference/`
 - Code graph: `graphify query "<question>"` from the repository root
+
+## Implemented package (2026-12-21)
+
+* Public header: `core/include/edgeflow/ef_trust.h`; core: `core/src/trust/`;
+  API wrappers/orchestration: `core/src/api/c_api_trust.cpp`.
+* Decision record: `docs/decisions/ADR-0019-m2-trust-integrity.md`.
+* Assignment docs: [docs/curriculum/m2/README.md](../m2/README.md) (A01–A05).
+* Tests/gate: `EdgeFlowTrustIntegrityTest`, `EdgeFlowTrustAbiTest`,
+  `scripts/run_m2_trust_gate.py`; full host `ctest` 50/50; evidence `docs/evidence/m2/`.
+* Gate report/matrix: `docs/m2/trust-gate-report.md`, `docs/m2/trust-gate-matrix.md`.
+* Explicit scope notes: Ed25519 + deterministic canonical payload (not TUF/JSON); trust roots
+  app-pinned; uncompressed ustar TAR only; multi-artifact install rejected; physical Android/iOS
+  trust lanes Unverified.

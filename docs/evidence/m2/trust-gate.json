@@ -1,0 +1,252 @@
+{
+  "gate": "m2_trust_integrity",
+  "policy": "ADR-0019",
+  "generated_utc": "2026-12-22T03:11:41Z",
+  "platform": {
+    "system": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.9.6"
+  },
+  "source_revision": {
+    "commit": "17a8f44e289702e5caa9508b2ddbe3b200c82038",
+    "dirty": false
+  },
+  "artifacts": {
+    "core/include/edgeflow/ef_trust.h": "e1437e06b03ac252fbdcd8b2cf1475c6164ce294a13542cfd051779cf55b7046",
+    "core/include/edgeflow/ef_status.h": "6b6f8bbaff20d62f4c70de50df8cbc91768755107141081cb5a6f1e3024856b8",
+    "core/src/trust/ed25519.cpp": "b078aae987ed06d65deb614991516ad725f327df361780132a6c760ce9488cc6",
+    "core/src/trust/trust_verify.cpp": "a6030b586afffbc016eed2335bce4168bb96a4c10e265ee63aae355ebefe4736",
+    "core/src/trust/trust_store.cpp": "b6c5590b524eaf98877e1a387d72c6719378cc64ca6ea2ce1fce8ce8b5804285",
+    "core/src/trust/integrity.cpp": "34749119930bbf08c257358e397a1ac217aad793c27f1870628372182aa0190c",
+    "core/src/trust/archive.cpp": "54ef3ee520ed5419a2abcb7efe1d647e7e8ff24b12e3e13e1381f12815e36814",
+    "core/src/api/c_api_trust.cpp": "3122240ca68de89834e55d3b4f07f1d867947edee75c75aa980544ac19753674",
+    "tests/unit/test_trust_integrity.cpp": "6a19e42cf6cf53bdcc41a454aa15dcf3fa1c365e554cbb253ad86e78abbf9eba",
+    "tests/conformance/test_trust_abi.c": "512cb91f1d4266563d5600bc429c6c6a5b88c2695a049ea6a97d9628e8c3198e",
+    "tests/fixtures/m2_trust_fixtures.h": "46f6b8eccb4b8dc2d3b22bd1f829b4471134c33c91cef012cda39d9d8aba51b0",
+    "scripts/generate_m2_trust_fixtures.py": "756c70a6830ab4a590bf064ef0a8151f7bcd008a016997ab45b9adbd9cbab090",
+    "binary:edgeflow_trust_integrity_test": "5be86a558d2503c763fb58813915c0990ec5a450818438ed34a334e1dc314f49",
+    "binary:edgeflow_trust_abi_test": "ab4db23c87351654dbbbde5f7bda6afad4abbbcd323fce8fa680326a06fc689d"
+  },
+  "test_binaries": {
+    "unit": "edgeflow_trust_integrity_test",
+    "conformance": "edgeflow_trust_abi_test"
+  },
+  "cases": {
+    "bundle_duplicate_rejected": "PASS",
+    "bundle_inventory_and_digest_rejected": "PASS",
+    "bundle_link_rejected": "PASS",
+    "bundle_malformed_truncated_rejected": "PASS",
+    "bundle_oversize_rejected": "PASS",
+    "bundle_traversal_rejected": "PASS",
+    "ed25519_known_answer": "PASS",
+    "integrity_streaming_exact_size_digest": "PASS",
+    "manifest_and_signed_payload": "PASS",
+    "multi_artifact_rejected": "PASS",
+    "operational_rollback_separate_from_trust_epoch": "PASS",
+    "pipeline_order_trust_before_parser_source": "PASS",
+    "resume_identity_binding": "PASS",
+    "signed_bundle_valid_control": "PASS",
+    "signed_import_active_preserved_after_attacks": "PASS",
+    "signed_import_compat_before_extraction": "PASS",
+    "signed_import_digest_mismatch_preserves_active": "PASS",
+    "signed_import_valid_control": "PASS",
+    "status_vocabulary": "PASS",
+    "trust_bad_canonicalization": "PASS",
+    "trust_clock_rollback_and_durability": "PASS",
+    "trust_corrupt_state_recovery": "PASS",
+    "trust_expiry_boundaries": "PASS",
+    "trust_forged_signature": "PASS",
+    "trust_malformed_envelope": "PASS",
+    "trust_replay_conflict_rollback": "PASS",
+    "trust_rotation_revocation": "PASS",
+    "trust_threshold": "PASS",
+    "trust_unknown_key": "PASS",
+    "trust_unsupported_algorithm": "PASS",
+    "trust_valid_control": "PASS"
+  },
+  "required_cases": [
+    "bundle_duplicate_rejected",
+    "bundle_inventory_and_digest_rejected",
+    "bundle_link_rejected",
+    "bundle_malformed_truncated_rejected",
+    "bundle_oversize_rejected",
+    "bundle_traversal_rejected",
+    "ed25519_known_answer",
+    "integrity_streaming_exact_size_digest",
+    "manifest_and_signed_payload",
+    "multi_artifact_rejected",
+    "operational_rollback_separate_from_trust_epoch",
+    "pipeline_order_trust_before_parser_source",
+    "resume_identity_binding",
+    "signed_import_active_preserved_after_attacks",
+    "signed_import_compat_before_extraction",
+    "signed_import_digest_mismatch_preserves_active",
+    "status_vocabulary",
+    "trust_bad_canonicalization",
+    "trust_clock_rollback_and_durability",
+    "trust_corrupt_state_recovery",
+    "trust_expiry_boundaries",
+    "trust_forged_signature",
+    "trust_malformed_envelope",
+    "trust_replay_conflict_rollback",
+    "trust_rotation_revocation",
+    "trust_threshold",
+    "trust_unknown_key",
+    "trust_unsupported_algorithm"
+  ],
+  "required_controls": [
+    "signed_bundle_valid_control",
+    "signed_import_valid_control",
+    "trust_valid_control"
+  ],
+  "metrics": {
+    "large_integrity_bytes": "16777216",
+    "large_integrity_ms": "192.378"
+  },
+  "threat_matrix": [
+    {
+      "row": "valid_controls",
+      "status": "Pass"
+    },
+    {
+      "row": "forged_signature",
+      "status": "Pass"
+    },
+    {
+      "row": "unknown_key_and_wrong_publisher",
+      "status": "Pass"
+    },
+    {
+      "row": "revoked_key",
+      "status": "Pass"
+    },
+    {
+      "row": "key_rotation",
+      "status": "Pass"
+    },
+    {
+      "row": "threshold_failure",
+      "status": "Pass"
+    },
+    {
+      "row": "malformed_envelope_and_canonicalization",
+      "status": "Pass"
+    },
+    {
+      "row": "unsupported_algorithm",
+      "status": "Pass"
+    },
+    {
+      "row": "expired_metadata",
+      "status": "Pass"
+    },
+    {
+      "row": "future_not_yet_valid",
+      "status": "Pass"
+    },
+    {
+      "row": "stale_replay",
+      "status": "Pass"
+    },
+    {
+      "row": "same_version_conflict",
+      "status": "Pass"
+    },
+    {
+      "row": "security_rollback_epoch_decrease",
+      "status": "Pass"
+    },
+    {
+      "row": "clock_rollback",
+      "status": "Pass"
+    },
+    {
+      "row": "corrupt_trust_state_fail_closed",
+      "status": "Pass"
+    },
+    {
+      "row": "explicit_owner_recovery_reset",
+      "status": "Pass"
+    },
+    {
+      "row": "one_byte_tamper_wrong_size_truncation_extra",
+      "status": "Pass"
+    },
+    {
+      "row": "streaming_exact_size_digest_large_fixture",
+      "status": "Pass"
+    },
+    {
+      "row": "identity_bound_resume_mismatch",
+      "status": "Pass"
+    },
+    {
+      "row": "multi_artifact_partial_rejected",
+      "status": "Pass"
+    },
+    {
+      "row": "archive_traversal_and_unsafe_paths",
+      "status": "Pass"
+    },
+    {
+      "row": "archive_link_and_special_entry_rejected",
+      "status": "Pass"
+    },
+    {
+      "row": "archive_duplicate_normalized_path",
+      "status": "Pass"
+    },
+    {
+      "row": "archive_entry_count_size_total_limits",
+      "status": "Pass"
+    },
+    {
+      "row": "archive_malformed_header_and_truncation",
+      "status": "Pass"
+    },
+    {
+      "row": "archive_inventory_and_digest_mismatch_cleanup",
+      "status": "Pass"
+    },
+    {
+      "row": "parser_install_not_reached_after_trust_failure",
+      "status": "Pass"
+    },
+    {
+      "row": "active_model_preserved_after_rejected_updates",
+      "status": "Pass"
+    },
+    {
+      "row": "signed_install_activation_and_rollback",
+      "status": "Pass"
+    },
+    {
+      "row": "operational_rollback_separate_from_trust_epoch",
+      "status": "Pass"
+    },
+    {
+      "row": "compressed_archive_bomb_ratio",
+      "status": "Not applicable in slice: compressed archives are rejected; uncompressed TAR declared-size/entry/total limits enforced"
+    },
+    {
+      "row": "physical_android_trust_lane",
+      "status": "Unverified (not executed)"
+    },
+    {
+      "row": "physical_ios_trust_lane",
+      "status": "Unverified (not executed)"
+    },
+    {
+      "row": "tuf_compliance",
+      "status": "Not claimed (no TUF roles/workflow adopted)"
+    }
+  ],
+  "log_privacy_scan": "pass",
+  "failures": [],
+  "permitted_claims": [
+    "On the tested host (platform above), EdgeFlow M2 verifies Ed25519 signed metadata against pinned trust roots, enforces expiry/replay/conflict/rollback-epoch/clock-skew policy with durable floors, verifies artifact exact size+SHA-256 with a fixed 64 KiB streaming buffer, and accepts only preflight-validated uncompressed POSIX ustar TAR bundles extracted into a private staging directory.",
+    "Every tested malicious control (forged/unknown/revoked keys, malformed or unsupported envelopes, expired/future/stale/conflicting/downgraded metadata, clock rollback, tampered/truncated/extra bytes, unsafe archive paths/links/duplicates/oversize/malformed/truncated archives, inventory or digest mismatch, resume identity mismatch, multi-artifact install) fails closed and leaves the previously active model unchanged.",
+    "Hashes prove byte integrity; Ed25519 signatures prove publisher control of an enrolled key; neither is a complete PKI/TUF implementation.",
+    "Compressed archives, publisher key distribution/PKI, and physical Android/iOS trust-lane execution are not covered by this evidence."
+  ]
+}

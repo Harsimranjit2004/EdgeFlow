@@ -104,6 +104,12 @@ const char* status_string(
         case EF_QUOTA:
             return "Quota exceeded";
 
+        case EF_UNTRUSTED:
+            return "Untrusted";
+
+        case EF_ARCHIVE_REJECTED:
+            return "Archive rejected";
+
         default:
             return "Unknown status";
     }

@@ -1,5 +1,6 @@
 #include <edgeflow/edgeflow.h>
 
+#include "api/model_handles.h"
 #include "error/error.h"
 #include "error/exception_boundary.h"
 #include "model/model_manifest.h"
@@ -78,6 +79,12 @@ ef_status_t validate_compat_result_out(const ef_model_compatibility_result_t* re
 }
 
 }  // namespace
+
+namespace edgeflow::api {
+std::shared_ptr<edgeflow::model::ModelRegistry> acquire_model_registry(ef_model_registry_t* handle) {
+    return lookup_registry(handle);
+}
+}  // namespace edgeflow::api
 
 extern "C" EF_API ef_status_t ef_model_manifest_digest(
     const ef_model_manifest_t* manifest,
