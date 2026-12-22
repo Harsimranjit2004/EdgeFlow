@@ -44,3 +44,4 @@ examples/facemesh-rn-app/.expo/
 examples/facemesh-rn-app/android/
 examples/facemesh-rn-app/ios/
 examples/facemesh-rn-app/assets/models/*.pte
+examples/sdk-demo/node_modules/
