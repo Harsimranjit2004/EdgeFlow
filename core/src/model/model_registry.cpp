@@ -653,6 +653,27 @@ void ModelRegistry::fill_record(const ModelKey& key, const Record& record, ef_mo
     }
 }
 
+std::string ModelRegistry::staging_root() const {
+    return (fs::path(root_) / "staging").string();
+}
+
+ef_status_t ModelRegistry::check_manifest_compatible(
+    const ManifestData& manifest,
+    const ef_capability_snapshot_t* snapshot,
+    ef_model_compatibility_result_t* out_result,
+    std::string* error) const {
+    if (out_result == nullptr) return fail(error, EF_INVALID_ARGUMENT, "result output is null");
+    const ef_status_t valid = validate_snapshot(snapshot, error);
+    if (valid != EF_OK) return valid;
+    const ModelKey key{manifest.model_id, manifest.version, manifest.variant};
+    Record probe;
+    probe.manifest = manifest;
+    probe.manifest_loaded = true;
+    probe.state = EF_MODEL_STATE_REGISTERED;
+    evaluate_compatibility(key, probe, *snapshot, out_result);
+    return EF_OK;
+}
+
 void ModelRegistry::export_record(
     const ModelKey& key,
     const Record& record,

@@ -745,6 +745,47 @@ target_compile_features(edgeflow_model_lifecycle_test PRIVATE cxx_std_17)
 target_link_libraries(edgeflow_model_lifecycle_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowModelLifecycleTest COMMAND edgeflow_model_lifecycle_test)
 
+# ---------------------------------------------------------------------------
+# M2 — Trust and integrity (ADR-0019).
+# ---------------------------------------------------------------------------
+add_executable(edgeflow_trust_integrity_test
+    tests/unit/test_trust_integrity.cpp
+    core/src/trust/ed25519.cpp
+    core/src/trust/trust_verify.cpp
+    core/src/trust/trust_store.cpp
+    core/src/trust/integrity.cpp
+    core/src/trust/archive.cpp
+    core/src/trust/third_party/tweetnacl.c
+    core/src/model/model_manifest.cpp
+    core/src/model/sha256.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_trust_integrity_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_compile_features(edgeflow_trust_integrity_test PRIVATE cxx_std_17)
+set_target_properties(edgeflow_trust_integrity_test PROPERTIES C_STANDARD 99)
+target_link_libraries(edgeflow_trust_integrity_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowTrustIntegrityTest COMMAND edgeflow_trust_integrity_test)
+
+add_executable(edgeflow_trust_abi_test
+    tests/conformance/test_trust_abi.c
+)
+target_include_directories(edgeflow_trust_abi_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+)
+target_link_libraries(edgeflow_trust_abi_test PRIVATE edgeflow::edgeflow)
+set_target_properties(edgeflow_trust_abi_test PROPERTIES
+    C_STANDARD 11
+    C_STANDARD_REQUIRED YES
+)
+add_test(NAME EdgeFlowTrustAbiTest
+    COMMAND edgeflow_trust_abi_test ${CMAKE_CURRENT_BINARY_DIR}
+)
+set_tests_properties(EdgeFlowTrustAbiTest PROPERTIES TIMEOUT 120)
+
 add_executable(edgeflow_model_abi_test
     tests/conformance/test_model_abi.c
 )
@@ -1168,6 +1209,7 @@ set(EDGEFLOW_CORE_UNIT_TESTS
     EdgeFlowResourceConcurrencyTest
     EdgeFlowMobileBoundaryTest
     EdgeFlowModelLifecycleTest
+    EdgeFlowTrustIntegrityTest
 )
 set(EDGEFLOW_CORE_CONFORMANCE_TESTS
     EdgeFlowPublicHeaderTest
@@ -1180,6 +1222,7 @@ set(EDGEFLOW_CORE_CONFORMANCE_TESTS
     EdgeFlowAbiFrozenTest
     EdgeFlowNegativeMatrixTest
     EdgeFlowModelAbiTest
+    EdgeFlowTrustAbiTest
 )
 set_tests_properties(${EDGEFLOW_CORE_UNIT_TESTS} PROPERTIES LABELS "unit;core")
 set_tests_properties(${EDGEFLOW_CORE_CONFORMANCE_TESTS} PROPERTIES LABELS "conformance;core")

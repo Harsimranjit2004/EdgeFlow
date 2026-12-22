@@ -48,3 +48,5 @@ EdgeFlowResourceGovernorTest
 EdgeFlowResourceConcurrencyTest
 EdgeFlowModelLifecycleTest
 EdgeFlowModelAbiTest
+EdgeFlowTrustIntegrityTest
+EdgeFlowTrustAbiTest

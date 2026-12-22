@@ -9,5 +9,6 @@
 #include "ef_predictor.h"
 #include "ef_run.h"
 #include "ef_model.h"
+#include "ef_trust.h"
 
 #endif

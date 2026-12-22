@@ -1,0 +1,4 @@
+TweetNaCl (tweetnacl.c, tweetnacl.h) by Daniel J. Bernstein et al.
+Source: https://tweetnacl.cr.yp.to/20140427/
+Status: public domain (as stated by the authors at https://tweetnacl.cr.yp.to/).
+Vendored untranslated for Ed25519 signature verification (M2, ADR-0019).

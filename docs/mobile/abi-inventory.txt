@@ -1,7 +1,7 @@
-# W7-A01 / M1 — approved public C ABI inventory (ADR-0011, ADR-0018).
+# W7-A01 / M1 / M2 — approved public C ABI inventory (ADR-0011, ADR-0018, ADR-0019).
 # Mobile facades may call the frozen M0 set of 21 functions (ADR-0011); the
-# ef_model_* symbols below are the additive M1 model-management ABI (ADR-0018),
-# exposed to bindings only after the facade contract is approved.
+# ef_model_* symbols are the additive M1 model-management ABI (ADR-0018) and the
+# ef_trust_* / ef_integrity_* symbols are the additive M2 trust/integrity ABI (ADR-0019).
 ef_buf_create
 ef_buf_data
 ef_buf_release
@@ -49,3 +49,13 @@ ef_run_result
 ef_run_release
 ef_status_string
 ef_last_error_message
+ef_trust_signed_payload
+ef_trust_verify_ed25519
+ef_trust_store_create
+ef_trust_store_destroy
+ef_trust_store_update_roots
+ef_trust_store_reset_state
+ef_trust_store_get_state
+ef_trust_verify_manifest
+ef_integrity_verify_file
+ef_model_import_signed

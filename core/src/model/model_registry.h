@@ -191,6 +191,12 @@ public:
 
     void fill_record(const ModelKey& key, const Record& record, ef_model_record_t* out) const;
     void export_record(const ModelKey& key, const Record& record, ef_model_record_t* out) const;
+    std::string staging_root() const;
+    ef_status_t check_manifest_compatible(
+        const ManifestData& manifest,
+        const ef_capability_snapshot_t* snapshot,
+        ef_model_compatibility_result_t* out_result,
+        std::string* error) const;
 
 private:
     ModelRegistry() = default;
