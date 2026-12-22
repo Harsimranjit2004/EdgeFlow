@@ -1,0 +1,278 @@
+{
+  "artifacts": {
+    "core/include/edgeflow/edgeflow.h": "9523325389faeb95b605bfa8fd524d11bff3548bd180babe960cd51f6ab90d5b",
+    "core/include/edgeflow/ef_telemetry.h": "5dc570f74e1c01da7cf2b67416dbff71689c5b8dba02f227570b7597f70a652b",
+    "core/src/api/c_api_telemetry.cpp": "3b10466fdd46e29b7eb820e403c224317afc673457e674edd8917dd4ffda8706",
+    "core/src/pipeline/pipeline_executor.cpp": "b12af47cfad3170694d42e517ace352c29a94653863f90bb3c973b50515ff8cf",
+    "core/src/scheduler/scheduler.cpp": "984a01dcc22745ad2d1d65252162ccfa6325429addb915254e574b68076e927c",
+    "core/src/session/session_manager.cpp": "8877626f5136d24884ac828d68cc1de8e71ac672e166b2bc1a98f5dbdbd6cb56",
+    "core/src/telemetry/telemetry_hub.cpp": "7c0d2926c655adbdb410a12470dd603f59f4148471e66ff1292d484303f6bdc7",
+    "core/src/telemetry/telemetry_internal.h": "654e61c3b39de577804f46afcf205a7935cc8897c2d6894c602bee23a6b3ede7",
+    "models/expected.f32": "f1ca64bb53ae6f12e35032976b765332b7a7486c0a9013bda80601650d4f50f5",
+    "models/input.f32": "a675181e7776393a1b050183b83348d3657adea91e49a171578bdd97c874e09b",
+    "models/tinycnn.pte": "b1b35f7744705562f63964390c928152340fdc41e7d79bbe558fafaf209168c3",
+    "tests/conformance/test_telemetry_abi.c": "df947585f305ba4a55b5e0db70b7fbd0f16062c94d5b2880861d7594ede87b04",
+    "tests/unit/test_telemetry.cpp": "24f3f46280797d9c6242433b084e27a77879c4c38dde21f9d0c320449635cae4"
+  },
+  "cases": {
+    "telemetry_config_disabled_and_schema_privacy": "PASS",
+    "telemetry_real_tinycnn_correlated_trace_and_inspector": "PASS",
+    "telemetry_ring_metrics_report_and_export": "PASS"
+  },
+  "compatibility_matrix": [
+    {
+      "note": "16 closed event codes; fixed typed fields; unknown code/schema/flags rejected",
+      "status": "Pass",
+      "tuple": "closed-event-schema-v1"
+    },
+    {
+      "note": "no raw input/output/tensor/prompt/embedding/secret/user/path fields; tokens reject / @ space newline ..; digest must be 64 lowercase hex",
+      "status": "Pass",
+      "tuple": "privacy-allowlist-forbidden-fields"
+    },
+    {
+      "note": "schema/event/config/query/report/inspector/export structs versioned; unsupported schema -> EF_NOT_SUPPORTED",
+      "status": "Pass",
+      "tuple": "schema-versioning"
+    },
+    {
+      "note": "default disabled; disabled hook/emit early return before validation/storage; disabled report zeros",
+      "status": "Pass",
+      "tuple": "disabled-default-early-return"
+    },
+    {
+      "note": "capacity 16..1024; overwrite oldest, dropped_overflow counted, partial evidence flagged",
+      "status": "Pass",
+      "tuple": "bounded-ring-drop-oldest-loss-counter"
+    },
+    {
+      "note": "1/N deterministic sampling for NODE_START only; dropped_sampled counted",
+      "status": "Pass",
+      "tuple": "sampling-deterministic-node-start-only"
+    },
+    {
+      "note": "run_id/trace_id/event_code filters, bounded copy oldest->newest, partial/incomplete flags",
+      "status": "Pass",
+      "tuple": "snapshot-readonly-filters"
+    },
+    {
+      "note": "task queue_wait vs session service cold/warm vs load vs pipeline latency histograms separate",
+      "status": "Pass",
+      "tuple": "monotonic-timing-queue-service-separation"
+    },
+    {
+      "note": "12 bucket bounds incl >=1s overflow; p50/p95 upper bounds only when samples>=20; warning otherwise",
+      "status": "Pass",
+      "tuple": "histogram-buckets-percentiles-small-samples"
+    },
+    {
+      "note": "durations measured; memory resource estimate ESTIMATED; backend unknown unless observed; no fabricated measured values",
+      "status": "Pass",
+      "tuple": "provenance-measured-estimated-unknown"
+    },
+    {
+      "note": "events_seen/accepted/dropped_invalid/overflow/sampled + per-histogram dropped_sample_count",
+      "status": "Pass",
+      "tuple": "drop-counts-visible-in-report"
+    },
+    {
+      "note": "export off by default; export_pull EF_NOT_SUPPORTED",
+      "status": "Pass",
+      "tuple": "export-disabled-default"
+    },
+    {
+      "note": "export_batch_max 1..64; min_interval rate limit EF_BUSY; no unbounded retry queue/state",
+      "status": "Pass",
+      "tuple": "export-batch-bound-and-rate-limit"
+    },
+    {
+      "note": "EF_QUOTA with no partial record write",
+      "status": "Pass",
+      "tuple": "export-buffer-too-small"
+    },
+    {
+      "note": "revalidates schema/privacy per record; canonical closed key=value lines; no forbidden tokens/payload",
+      "status": "Pass",
+      "tuple": "export-privacy-filtered-closed-lines"
+    },
+    {
+      "note": "ring overwrite before export counted in export_missed_records",
+      "status": "Pass",
+      "tuple": "export-missed-overwritten-count"
+    },
+    {
+      "note": "inspector shows memory provenance, backend unknown/known counts, failure reasons, partial evidence, export errors",
+      "status": "Pass",
+      "tuple": "inspector-known-estimated-unknown"
+    },
+    {
+      "note": "run start/end, node counts, task/session event counts; missing start/end or drops -> incomplete",
+      "status": "Pass",
+      "tuple": "run-inspection-correlation"
+    },
+    {
+      "note": "missing RUN_START/RUN_END and dropped evidence marked incomplete/partial, never fabricated",
+      "status": "Pass",
+      "tuple": "partial-trace-honesty"
+    },
+    {
+      "note": "run->node->task->session parent spans linked by trace_id/run_id; cold/warm session executions; node/task/session events recorded",
+      "status": "Pass",
+      "tuple": "correlated-m6-m5-m4-real-tinycnn"
+    },
+    {
+      "note": "admission outcome/reason statuses; scheduler rejection/failure trace events; cancel event path instrumented",
+      "status": "Pass",
+      "tuple": "m5-admission-rejection-and-cancel-trace"
+    },
+    {
+      "note": "session open/load, cold/warm execute, eviction via memory pressure 100, close, quarantine/error events",
+      "status": "Pass",
+      "tuple": "m4-session-open-execute-evict-close-quarantine"
+    },
+    {
+      "note": "failed predicate run and DEADLINE_EXCEEDED run produce explicit run/node terminal events/reasons",
+      "status": "Pass",
+      "tuple": "m6-run-node-failure-deadline-trace"
+    },
+    {
+      "note": "golden scaled parity 1.1920929e-07 (atol 1e-5/rtol 1e-4)",
+      "status": "Pass",
+      "tuple": "real-tinycnn-parity-under-telemetry"
+    },
+    {
+      "note": "sink has no callbacks into owners; instrumentation emits after owner locks; inspector/export read-only",
+      "status": "Pass",
+      "tuple": "one-way-no-callbacks-no-reentry"
+    },
+    {
+      "note": "drop/overflow/sampling never alter scheduler/pipeline results; host tests pass",
+      "status": "Pass",
+      "tuple": "telemetry-failure-cannot-fail-inference"
+    },
+    {
+      "note": "60 paired runs disabled vs enabled on host arm64; events/run and ns/run metrics recorded; no stable speedup claim",
+      "status": "Pass",
+      "tuple": "paired-overhead-measurement"
+    },
+    {
+      "note": "no ExecuTorch tokens in public headers; inventory 101/101; host ctest 61/61",
+      "status": "Pass",
+      "tuple": "public-header-runtime-neutrality-abi"
+    },
+    {
+      "note": "IDs/classes/reasons/digests/timings only; no raw model inputs/outputs/app payloads; privacy scan pass",
+      "status": "Pass",
+      "tuple": "privacy-safe-evidence"
+    },
+    {
+      "note": "no device/emulator/simulator runs in M7 slice",
+      "status": "Unverified",
+      "tuple": "physical-android-ios-telemetry-overhead"
+    },
+    {
+      "note": "M9 fallback not implemented; host-only performance/provenance claims",
+      "status": "Unverified",
+      "tuple": "device-performance-jetsam-fallback"
+    },
+    {
+      "note": "pull-based privacy-checked export only; no network/cloud transport or analytics",
+      "status": "Out of scope",
+      "tuple": "external-export-transport-cloud-analytics"
+    },
+    {
+      "note": "data model/C ABI only; M14/mobile facade follow-up",
+      "status": "Out of scope",
+      "tuple": "full-production-inspector-ui-mobile-facade"
+    }
+  ],
+  "failures": [],
+  "gate": "m7_observability",
+  "generated_utc": "2026-12-22T05:02:21Z",
+  "metrics": {
+    "correlated_run_id": "5",
+    "overhead_disabled_ns_per_run": "45838",
+    "overhead_enabled_events_per_run": "12",
+    "overhead_enabled_ns_per_run": "47566",
+    "parity_max_abs_error": "1.1920929e-07",
+    "telemetry_records_total": "42"
+  },
+  "missing_cases": [],
+  "overhead_method": {
+    "caveat": "Host Debug timing includes thread scheduling noise; numbers demonstrate repeatable paired methodology and bounded event volume, not a stable device overhead percentage.",
+    "disabled_ns_per_run": "45838",
+    "disabled_path": "atomic g_enabled=false early return before lock/validation/storage",
+    "enabled_events_per_run": "12",
+    "enabled_ns_per_run": "47566",
+    "paired_runs_per_mode": 60,
+    "workload": "internal M6 two-node pure-op graph executed through real M5 worker (host arm64 Debug)"
+  },
+  "permitted_claims": [
+    "Telemetry schema v1 is closed, typed, bounded and versioned: 16 fixed event codes, fixed numeric/token fields, no payload/pointer/free-form string fields; forbidden path/email/whitespace/non-hex values are rejected by the privacy allowlist validator before storage.",
+    "Telemetry is disabled by default; disabled emit/hooks return early before validation/storage/allocation-heavy work and produce two-sided zero reports with no fabricated values.",
+    "Local storage is a bounded ring (16..1024) that overwrites/drops oldest events with explicit overflow counters; optional export is off by default, pull-based, batch/rate-limited, buffer-bounded, revalidated per record, and emits only closed key=value lines with no raw inputs/outputs.",
+    "Metrics/histograms separate queue wait, session cold/warm service, load, and pipeline latency; bucket counts, sample counts, drop counts, overflow buckets, small-sample warnings, and p50/p95 conservative upper bounds (only when >=20 samples) are reported with measured/estimated/unknown provenance.",
+    "Instrumentation is one-way and observational: M4 session open/execute/evict/close/quarantine, M5 admission/task/cancel/complete, and M6 run/node events are correlated by run_id/trace_id/span/parent spans on host; real TinyCNN run through M5/M4 kept golden parity 1.1920929e-07.",
+    "Inspector/run queries reconstruct completed/failed/deadline runs from correlated IDs, mark missing spans/dropped evidence incomplete/partial honestly, and distinguish estimated memory and unknown backend from observed values.",
+    "Paired host measurements record disabled/enabled ns/run and events/run with the documented methodology; telemetry failures/drops do not change scheduler or pipeline decisions/results."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0024",
+  "required_cases": [
+    "telemetry_config_disabled_and_schema_privacy",
+    "telemetry_real_tinycnn_correlated_trace_and_inspector",
+    "telemetry_ring_metrics_report_and_export"
+  ],
+  "schema": {
+    "default_enabled": 0,
+    "default_export_enabled": 0,
+    "drop_policy": "overwrite_oldest_with_loss_counter",
+    "event_codes": 16,
+    "forbidden_privacy": [
+      "raw images/audio/text/prompts/embeddings/tensors",
+      "model outputs",
+      "tokens/secrets/credentials",
+      "user identifiers/emails",
+      "arbitrary filesystem paths or URLs",
+      "free-form caller strings"
+    ],
+    "histogram_buckets_ns": [
+      100000,
+      500000,
+      1000000,
+      2500000,
+      5000000,
+      10000000,
+      25000000,
+      50000000,
+      100000000,
+      250000000,
+      1000000000,
+      ">=1s_overflow"
+    ],
+    "max_export_batch": 64,
+    "max_sampling_divisor": 64,
+    "min_stable_samples": 20,
+    "policy_version": 1,
+    "ring_capacity_bounds": [
+      16,
+      1024
+    ],
+    "sampling": "deterministic 1/N for NODE_START only",
+    "schema_version": 1
+  },
+  "source_revision": {
+    "commit": "7592a9446de81bde2867e33c65b778ffde0c6847",
+    "dirty": false,
+    "status": ""
+  },
+  "unverified": [
+    "Physical Android/iOS/emulator/simulator telemetry overhead, retention behavior and device performance/deadline precision.",
+    "M9 fallback/retry instrumentation and fallback telemetry scenarios (fallback not implemented in M4-M6).",
+    "Release/sanitizer-instrumented overhead and long-duration retention/saturation on device.",
+    "External export transport/network/cloud analytics and consent UI (out of scope; pull-based export only).",
+    "Full production inspector UI, React Native diagnostics facade and M14 packaging integration.",
+    "OOM/jetsam validation and exact OS memory control; EdgeFlow resource figures remain estimates.",
+    "Cross-class scheduler starvation freedom and native kernel interruption (inherited M5/M3 bounds)."
+  ]
+}
