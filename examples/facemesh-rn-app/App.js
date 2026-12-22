@@ -10,6 +10,7 @@ import { createEdgeFlow } from "@edgeflow/react-native";
 import { createEdgeFlowNativeModule, preprocessImageBase64 } from "./edgeflowNative";
 import { SAMPLE_IMAGE_BASE64 } from "./sample-image";
 import {
+  NativeModules,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -24,7 +25,23 @@ const EdgeFlowCameraView = requireNativeComponent("EdgeFlowCameraView");
 export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
   const [probe, setProbe] = useState({ state: "running", detail: "loading bundled facemesh.pte on device..." });
+  const [live, setLive] = useState(null);
   const granted = permission?.granted === true;
+
+  useEffect(() => {
+    const timer = setInterval(async () => {
+      try {
+        if (NativeModules.EdgeFlow?.getLiveStats) {
+          const stats = await NativeModules.EdgeFlow.getLiveStats();
+          setLive(stats);
+          if (stats && stats.processedFrames > 0) {
+            console.log("EDGEFLOW_LIVE_STATS " + JSON.stringify(stats));
+          }
+        }
+      } catch (_) {}
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,6 +114,19 @@ export default function App() {
         <View style={styles.card}>
           <Text style={styles.probeTitle}>Step 1 · model runtime probe (sample image)</Text>
           <Text style={probe.state === "ok" ? styles.probeOk : styles.probeDetail}>{probe.detail}</Text>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.probeTitle}>Step 2 · bounded live-frame metrics</Text>
+          {live == null ? (
+            <Text style={styles.probeDetail}>waiting for live camera frames...</Text>
+          ) : (
+            <Text style={styles.probeOk}>
+              q{live.queueCapacity} latest-only · cam {live.cameraFps.toFixed(1)} fps · infer {live.inferFps.toFixed(1)} fps{"\n"}
+              infer {live.inferMs.toFixed(0)} ms (p50 {live.inferP50Ms.toFixed(0)} / p95 {live.inferP95Ms.toFixed(0)}) · e2e p50 {live.e2eP50Ms.toFixed(0)} / p95 {live.e2eP95Ms.toFixed(0)} ms{"\n"}
+              processed {live.processedFrames}/{live.cameraFrames} · dropped(queue) {live.queueDrops} · predictErrors {live.predictErrors}
+            </Text>
+          )}
         </View>
 
         <View style={styles.card}>

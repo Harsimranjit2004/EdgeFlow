@@ -7,6 +7,7 @@
 #import <React/RCTBridgeModule.h>
 #import <UIKit/UIKit.h>
 #import <Vision/Vision.h>
+#import "EdgeFlowLiveStats.h"
 
 #include <edgeflow/edgeflow.h>
 #include "adapter/executorch/register_builtin.h"
@@ -495,6 +496,11 @@ RCT_EXPORT_METHOD(releaseRun:(double)runHandle
                   rejecter:(RCTPromiseRejectBlock)reject) {
   ef_run_release(HandleFrom<ef_run_t>(runHandle));
   resolve(nil);
+}
+
+RCT_EXPORT_METHOD(getLiveStats:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject) {
+    resolve(EdgeFlowLiveStatsSnapshot());
 }
 
 @end

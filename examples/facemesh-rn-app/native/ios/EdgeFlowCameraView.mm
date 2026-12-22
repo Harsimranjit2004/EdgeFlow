@@ -13,6 +13,10 @@
 
 #include <edgeflow/edgeflow.h>
 #include "adapter/executorch/register_builtin.h"
+#import "EdgeFlowLiveStats.h"
+
+#include <array>
+#include <chrono>
 
 #include <algorithm>
 #include <atomic>
@@ -27,6 +31,70 @@ namespace {
 constexpr size_t kSide = 192;
 constexpr size_t kLandmarks = 468;
 constexpr size_t kOutputFloats = kLandmarks * 3 + 1;
+
+// Bounded latest-frame queue: only one pending camera frame is retained. If
+// inference is still busy when the next frame arrives, the older pending frame
+// is released and counted as a drop; the camera callback never blocks.
+constexpr size_t kLatestQueueCapacity = 1;
+constexpr size_t kLatencyRing = 128;
+
+struct LiveMetrics {
+    std::mutex mutex;
+    uint64_t cameraFrames = 0;
+    uint64_t processedFrames = 0;
+    uint64_t queueDrops = 0;
+    uint64_t predictErrors = 0;
+    double cameraFps = 0.0;
+    double inferFps = 0.0;
+    double lastInferMs = 0.0;
+    double lastE2eMs = 0.0;
+    std::array<double, kLatencyRing> inferRing{};
+    std::array<double, kLatencyRing> e2eRing{};
+    size_t ringCount = 0;
+    size_t ringNext = 0;
+};
+
+LiveMetrics &Metrics() {
+    static LiveMetrics metrics;
+    return metrics;
+}
+
+double Percentile(const std::array<double, kLatencyRing> &ring, size_t count, double p) {
+    if (count == 0) return 0.0;
+    std::array<double, kLatencyRing> copy = ring;
+    std::sort(copy.begin(), copy.begin() + (long)std::min(count, kLatencyRing));
+    const size_t n = std::min(count, kLatencyRing);
+    const size_t index = (size_t)std::min<double>(n - 1, std::ceil(p * n) - 1.0);
+    return copy[index];
+}
+
+void RecordLatency(double inferMs, double e2eMs) {
+    LiveMetrics &m = Metrics();
+    std::lock_guard<std::mutex> lock(m.mutex);
+    m.lastInferMs = inferMs;
+    m.lastE2eMs = e2eMs;
+    m.inferRing[m.ringNext] = inferMs;
+    m.e2eRing[m.ringNext] = e2eMs;
+    m.ringNext = (m.ringNext + 1) % kLatencyRing;
+    m.ringCount = std::min(m.ringCount + 1, kLatencyRing);
+}
+
+void ResetLatencyRing() {
+    LiveMetrics &m = Metrics();
+    std::lock_guard<std::mutex> lock(m.mutex);
+    m.cameraFrames = 0;
+    m.processedFrames = 0;
+    m.queueDrops = 0;
+    m.predictErrors = 0;
+    m.cameraFps = 0.0;
+    m.inferFps = 0.0;
+    m.lastInferMs = 0.0;
+    m.lastE2eMs = 0.0;
+    m.inferRing.fill(0.0);
+    m.e2eRing.fill(0.0);
+    m.ringCount = 0;
+    m.ringNext = 0;
+}
 
 // MediaPipe canonical face mesh contours.
 struct Contour {
@@ -77,6 +145,31 @@ std::string DocumentsModelsDir() {
 
 }  // namespace
 
+NSDictionary *EdgeFlowLiveStatsSnapshot(void) {
+    LiveMetrics &m = Metrics();
+    std::lock_guard<std::mutex> lock(m.mutex);
+    return @{
+        @"queueCapacity" : @(kLatestQueueCapacity),
+        @"cameraFrames" : @(m.cameraFrames),
+        @"processedFrames" : @(m.processedFrames),
+        @"queueDrops" : @(m.queueDrops),
+        @"predictErrors" : @(m.predictErrors),
+        @"cameraFps" : @(m.cameraFps),
+        @"inferFps" : @(m.inferFps),
+        @"inferMs" : @(m.lastInferMs),
+        @"e2eMs" : @(m.lastE2eMs),
+        @"inferP50Ms" : @(Percentile(m.inferRing, m.ringCount, 0.50)),
+        @"inferP95Ms" : @(Percentile(m.inferRing, m.ringCount, 0.95)),
+        @"e2eP50Ms" : @(Percentile(m.e2eRing, m.ringCount, 0.50)),
+        @"e2eP95Ms" : @(Percentile(m.e2eRing, m.ringCount, 0.95)),
+        @"samples" : @(m.ringCount),
+    };
+}
+
+void EdgeFlowLiveStatsReset(void) {
+    ResetLatencyRing();
+}
+
 @interface EdgeFlowCameraView : UIView <AVCaptureVideoDataOutputSampleBufferDelegate>
 @end
 
@@ -88,9 +181,16 @@ std::string DocumentsModelsDir() {
     CAShapeLayer *_dotLayer;
     UILabel *_hudLabel;
     dispatch_queue_t _sessionQueue;
+    dispatch_queue_t _captureQueue;
     dispatch_queue_t _processQueue;
     BOOL _configured;
     std::atomic<bool> _running;
+    std::mutex _pendingMutex;
+    CMSampleBufferRef _pendingFrame;
+    NSTimeInterval _pendingCapturedAt;
+    bool _draining;
+    NSTimeInterval _lastCameraArrival;
+    NSTimeInterval _lastProcessedAt;
     std::mutex _predictorMutex;
     ef_engine_t *_engine;
     ef_predictor_t *_predictor;
@@ -98,6 +198,8 @@ std::string DocumentsModelsDir() {
     double _smoothedFps;
     NSTimeInterval _lastFrameTime;
     NSUInteger _frameCounter;
+    double _lastInferMs;
+    double _lastE2eMs;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -105,7 +207,14 @@ std::string DocumentsModelsDir() {
         _session = [[AVCaptureSession alloc] init];
         _session.sessionPreset = AVCaptureSessionPreset640x480;
         _sessionQueue = dispatch_queue_create("dev.edgeflow.camera.session", DISPATCH_QUEUE_SERIAL);
+        _captureQueue = dispatch_queue_create("dev.edgeflow.camera.capture", DISPATCH_QUEUE_SERIAL);
         _processQueue = dispatch_queue_create("dev.edgeflow.camera.process", DISPATCH_QUEUE_SERIAL);
+        _pendingFrame = NULL;
+        _pendingCapturedAt = 0.0;
+        _draining = false;
+        _lastCameraArrival = 0.0;
+        _lastProcessedAt = 0.0;
+        ResetLatencyRing();
         _running = false;
         _configured = NO;
         _engine = nullptr;
@@ -113,6 +222,8 @@ std::string DocumentsModelsDir() {
         _smoothedFps = 0.0;
         _lastFrameTime = 0.0;
         _frameCounter = 0;
+        _lastInferMs = 0.0;
+        _lastE2eMs = 0.0;
 
         self.backgroundColor = [UIColor blackColor];
         self.clipsToBounds = YES;
@@ -136,8 +247,8 @@ std::string DocumentsModelsDir() {
         _hudLabel = [[UILabel alloc] initWithFrame:CGRectZero];
         _hudLabel.textColor = [UIColor whiteColor];
         _hudLabel.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.55];
-        _hudLabel.font = [UIFont monospacedSystemFontOfSize:11 weight:UIFontWeightMedium];
-        _hudLabel.text = @"native live pipeline starting...";
+        _hudLabel.font = [UIFont monospacedSystemFontOfSize:10 weight:UIFontWeightMedium];
+        _hudLabel.text = @"native live · queue 1 latest-only · starting...";
         _hudLabel.numberOfLines = 2;
         [self addSubview:_hudLabel];
     }
@@ -149,7 +260,7 @@ std::string DocumentsModelsDir() {
     _previewLayer.frame = self.bounds;
     _lineLayer.frame = self.bounds;
     _dotLayer.frame = self.bounds;
-    _hudLabel.frame = CGRectMake(8, self.bounds.size.height - 38, self.bounds.size.width - 16, 30);
+    _hudLabel.frame = CGRectMake(8, self.bounds.size.height - 42, self.bounds.size.width - 16, 34);
 }
 
 - (void)didMoveToWindow {
@@ -195,7 +306,7 @@ std::string DocumentsModelsDir() {
     AVCaptureVideoDataOutput *output = [[AVCaptureVideoDataOutput alloc] init];
     output.videoSettings = @{(id)kCVPixelBufferPixelFormatTypeKey : @(kCVPixelFormatType_32BGRA)};
     output.alwaysDiscardsLateVideoFrames = YES;
-    [output setSampleBufferDelegate:self queue:_processQueue];
+    [output setSampleBufferDelegate:self queue:_captureQueue];
     if ([_session canAddOutput:output]) [_session addOutput:output];
 
     // Data output stays sensor-native landscape; CoreImage rotates + mirrors
@@ -251,6 +362,15 @@ std::string DocumentsModelsDir() {
 
 - (void)stopCamera {
     _running.store(false);
+    {
+        std::lock_guard<std::mutex> lock(_pendingMutex);
+        if (_pendingFrame != NULL) {
+            CFRelease(_pendingFrame);
+            _pendingFrame = NULL;
+        }
+        _pendingCapturedAt = 0.0;
+        _draining = false;
+    }
     dispatch_async(_sessionQueue, ^{
         if ([self->_session isRunning]) [self->_session stopRunning];
         std::lock_guard<std::mutex> lock(self->_predictorMutex);
@@ -269,6 +389,73 @@ std::string DocumentsModelsDir() {
     didOutputSampleBuffer:(CMSampleBufferRef)sampleBuffer
            fromConnection:(AVCaptureConnection *)connection {
     if (!_running.load()) return;
+    const NSTimeInterval arrival = CACurrentMediaTime();
+    LiveMetrics &metrics = Metrics();
+    bool schedule = false;
+    {
+        std::lock_guard<std::mutex> lock(_pendingMutex);
+        if (_pendingFrame != NULL) {
+            // Queue is capacity 1: replace the older pending frame and count it.
+            CFRelease(_pendingFrame);
+            _pendingFrame = NULL;
+            {
+                std::lock_guard<std::mutex> mlock(metrics.mutex);
+                metrics.queueDrops += 1;
+            }
+        }
+        _pendingFrame = (CMSampleBufferRef)CFRetain(sampleBuffer);
+        _pendingCapturedAt = arrival;
+        if (!_draining) {
+            _draining = true;
+            schedule = true;
+        }
+        if (_lastCameraArrival > 0.0) {
+            const double instant = 1.0 / std::max(arrival - _lastCameraArrival, 1e-4);
+            std::lock_guard<std::mutex> mlock(metrics.mutex);
+            metrics.cameraFps = metrics.cameraFps <= 0.0
+                ? instant
+                : metrics.cameraFps * 0.85 + instant * 0.15;
+            metrics.cameraFrames += 1;
+        } else {
+            std::lock_guard<std::mutex> mlock(metrics.mutex);
+            metrics.cameraFrames += 1;
+        }
+        _lastCameraArrival = arrival;
+    }
+    if (schedule) {
+        dispatch_async(_processQueue, ^{
+            [self drainLatestFrames];
+        });
+    }
+}
+
+- (void)drainLatestFrames {
+    while (true) {
+        CMSampleBufferRef frame = NULL;
+        NSTimeInterval capturedAt = 0.0;
+        {
+            std::lock_guard<std::mutex> lock(_pendingMutex);
+            if (!_running.load()) {
+                if (_pendingFrame != NULL) { CFRelease(_pendingFrame); _pendingFrame = NULL; }
+                _draining = false;
+                return;
+            }
+            if (_pendingFrame == NULL) {
+                _draining = false;
+                return;
+            }
+            frame = _pendingFrame;
+            capturedAt = _pendingCapturedAt;
+            _pendingFrame = NULL;
+        }
+        @autoreleasepool {
+            [self processSampleBuffer:frame capturedAt:capturedAt];
+        }
+        CFRelease(frame);
+    }
+}
+
+- (void)processSampleBuffer:(CMSampleBufferRef)sampleBuffer capturedAt:(NSTimeInterval)capturedAt {
     @autoreleasepool {
         CVPixelBufferRef pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer);
         if (pixelBuffer == NULL) return;
@@ -374,14 +561,30 @@ std::string DocumentsModelsDir() {
             desc.data = tensor.data();
             desc.data_size = tensor.size() * sizeof(float);
             ef_buf_t *buffer = nullptr;
-            if (ef_predictor_predict(_predictor, &desc, &buffer) != EF_OK || buffer == nullptr) return;
+            const auto predictStart = std::chrono::steady_clock::now();
+            const ef_status_t predictStatus = ef_predictor_predict(_predictor, &desc, &buffer);
+            const double predictMs = std::chrono::duration<double, std::milli>(
+                std::chrono::steady_clock::now() - predictStart).count();
+            if (predictStatus != EF_OK || buffer == nullptr) {
+                LiveMetrics &m = Metrics();
+                std::lock_guard<std::mutex> mlock(m.mutex);
+                m.predictErrors += 1;
+                return;
+            }
             const void *view = nullptr;
             size_t size = 0;
+            bool copied = false;
             if (ef_buf_data(buffer, &view, &size) == EF_OK && size >= kOutputFloats * sizeof(float)) {
                 const float *values = (const float *)view;
                 outputCopy.assign(values, values + kOutputFloats);
+                copied = true;
             }
             ef_buf_release(buffer);
+            if (!copied) return;
+            const NSTimeInterval e2eMs = (CACurrentMediaTime() - capturedAt) * 1000.0;
+            RecordLatency(predictMs, e2eMs);
+            _lastInferMs = predictMs;
+            _lastE2eMs = e2eMs;
         }
         if (outputCopy.empty()) return;
 
@@ -401,12 +604,24 @@ std::string DocumentsModelsDir() {
         }
         _lastFrameTime = now;
         _frameCounter += 1;
+        {
+            LiveMetrics &m = Metrics();
+            std::lock_guard<std::mutex> mlock(m.mutex);
+            m.processedFrames += 1;
+            if (_lastProcessedAt > 0.0) {
+                const double instant = 1.0 / std::max(now - _lastProcessedAt, 1e-4);
+                m.inferFps = m.inferFps <= 0.0 ? instant : m.inferFps * 0.85 + instant * 0.15;
+            }
+            _lastProcessedAt = now;
+        }
+        NSDictionary *stats = EdgeFlowLiveStatsSnapshot();
 
         const NSUInteger frame = _frameCounter;
         const double fps = _smoothedFps;
         dispatch_async(dispatch_get_main_queue(), ^{
             [self drawMesh:outputCopy presence:presence fps:fps faceDetected:faceDetected frame:frame
-                     width:(size_t)imageWidth height:(size_t)imageHeight cropX:cropX cropY:cropY side:side];
+                     width:(size_t)imageWidth height:(size_t)imageHeight cropX:cropX cropY:cropY side:side
+                     stats:stats inferMs:_lastInferMs e2eMs:_lastE2eMs];
         });
     }
 }
@@ -420,7 +635,10 @@ std::string DocumentsModelsDir() {
           height:(size_t)height
            cropX:(double)cropX
            cropY:(double)cropY
-            side:(double)side {
+            side:(double)side
+           stats:(NSDictionary *)stats
+         inferMs:(double)inferMs
+           e2eMs:(double)e2eMs {
     const CGSize bounds = self.bounds.size;
     if (bounds.width <= 1.0 || bounds.height <= 1.0) return;
     const CGFloat scale = MAX(bounds.width / (CGFloat)width, bounds.height / (CGFloat)height);
@@ -473,10 +691,20 @@ std::string DocumentsModelsDir() {
     _lineLayer.strokeColor = color.CGColor;
     _dotLayer.fillColor = color.CGColor;
 
-    if (frame % 5 == 0) {
-        _hudLabel.text = [NSString stringWithFormat:@"native live · %.1f fps · mesh %.3f · %@ · crop %.0fpx",
-                                                    fps, presence, faceDetected ? @"Vision face" : @"no face",
-                                                    side];
+    if (frame % 3 == 0) {
+        _hudLabel.text = [NSString stringWithFormat:
+            @"cam %.1f · inf %.1f fps · %.0fms p50 %.0f/p95 %.0f\n"
+            @"e2e %.0f/%.0fms · drop %llu · mesh %.3f · %@ · q1",
+            [stats[@"cameraFps"] doubleValue],
+            [stats[@"inferFps"] doubleValue],
+            inferMs,
+            [stats[@"inferP50Ms"] doubleValue],
+            [stats[@"inferP95Ms"] doubleValue],
+            [stats[@"e2eP50Ms"] doubleValue],
+            [stats[@"e2eP95Ms"] doubleValue],
+            (unsigned long long)[stats[@"queueDrops"] unsignedLongLongValue],
+            presence,
+            faceDetected ? @"face" : @"none"];
     }
 }
 

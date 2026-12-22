@@ -13,7 +13,7 @@ const { withDangerousMod, withXcodeProject } = require("@expo/config-plugins");
 const fs = require("fs");
 const path = require("path");
 
-const MODULE_FILES = ["EdgeFlowModule.mm", "EdgeFlowCameraView.mm"];
+const MODULE_FILES = ["EdgeFlowModule.mm", "EdgeFlowCameraView.mm", "EdgeFlowLiveStats.h"];
 
 const RUNTIME = "$(SRCROOT)/../../../ci-out/ios-runtime/$(PLATFORM_NAME)";
 
@@ -91,6 +91,7 @@ module.exports = function withEdgeFlowNative(config) {
       project.getFirstProject().firstProject.mainGroup;
 
     for (const name of MODULE_FILES) {
+      if (!name.endsWith(".mm")) continue;
       project.addSourceFile(`${appName}/${name}`, { target: target.uuid }, groupKey);
     }
     project.addResourceFile(`${appName}/facemesh.pte`, { target: target.uuid }, groupKey);
