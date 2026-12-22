@@ -11,17 +11,17 @@ M14 website OK: 19 pages, 22 labeled code samples, local assets/links, accessibl
 
 
 ## W15 release asset build
-$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpnhppj55k
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpbm4i6l5k
 exit=0
-W15 release assets written to /private/var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpnhppj55k
-tarball=harsimranjit-edgeflow-sdk-2.0.0.tgz tarball_sha256=f3d701641704667e36954ca7c8beb46e03b03fb7dc7c81098c12eb176f8eadf4
+W15 release assets written to /private/var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpbm4i6l5k
+tarball=harsimranjit-edgeflow-sdk-2.0.0.tgz tarball_sha256=5010eeb7c34178f292b630f3262c50890a5907cca0dd9eab9417ca2cc1f770a3
 source=edgeflow-sdk-2.0.0-source.tar.gz tag=sdk-v2.0.0 tag_matches_head=False clean=True
 publish_ready=False blockers=1
 BLOCKER: npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured
 
 
 ## Negative control publish-ready
-$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpnhppj55k/neg --require-publish-ready
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpbm4i6l5k/neg --require-publish-ready
 exit=4
 W15 publish blockers:
  - npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured
@@ -39,7 +39,7 @@ exit=0
 > @harsimranjit/edgeflow-sdk-demo@1.0.0 test
 > node --test test/*.test.mjs
 
-✔ reference demo exercises every SDK v2 public value/method with truthful gated rows (1.588833ms)
+✔ reference demo exercises every SDK v2 public value/method with truthful gated rows (1.590125ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -47,7 +47,7 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 56.129875
+ℹ duration_ms 61.124625
 
 
 ## Privacy scan
@@ -56,13 +56,11 @@ PASS
 ## Git revision
 $ git rev-parse HEAD
 exit=0
-a715830382f59781bace65203ec8485b11df7a96
+c756b6630c007f616fe711075eeea738e012de82
 
 
 ## Git status
 $ git status --porcelain --untracked-files=no
 exit=0
- M docs/evidence/w15/release-gate.json
- M docs/evidence/w15/w15-release-gate.log
  M third_party/executorch
 

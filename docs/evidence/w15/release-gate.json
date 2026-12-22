@@ -28,7 +28,7 @@
   },
   "failures": [],
   "gate": "w15_public_distribution",
-  "generated_utc": "2026-12-22T07:06:33Z",
+  "generated_utc": "2026-12-22T07:08:34Z",
   "matrix": [
     {
       "note": "one proposed name across public metadata; channels.json matrix; license/name/npm-auth blockers; rollback steps",
@@ -108,7 +108,7 @@
   ],
   "metrics": {
     "npm_tarball": "harsimranjit-edgeflow-sdk-2.0.0.tgz",
-    "npm_tarball_sha256": "f3d701641704667e36954ca7c8beb46e03b03fb7dc7c81098c12eb176f8eadf4",
+    "npm_tarball_sha256": "5010eeb7c34178f292b630f3262c50890a5907cca0dd9eab9417ca2cc1f770a3",
     "publishing_blockers": [
       "npm publish requires 2FA OTP or trusted publisher configuration (CLI logged in as harsimranjit); protected publish approval variables not configured"
     ],
@@ -119,7 +119,7 @@
       "/assets/site.js",
       "/sitemap.xml"
     ],
-    "source_archive_sha256": "88375983fcd97a440b1648c2176494993f51a11f44fd5a4bb599cad5c58077b6",
+    "source_archive_sha256": "bcfa5e8feebac54aeb98960735bee25a83c8d303bbcb4c4fe5b4e3b3002cf1f9",
     "website_pages": 19,
     "website_samples": 22
   },
@@ -155,7 +155,7 @@
   ],
   "sdk_version": "2.0.0",
   "source_revision": {
-    "commit": "a715830382f59781bace65203ec8485b11df7a96",
+    "commit": "c756b6630c007f616fe711075eeea738e012de82",
     "dirty": false,
     "status": ""
   },
