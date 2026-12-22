@@ -123,7 +123,7 @@ for lang, terms in {
     "react-native.html": ["Expo Go", "development build", "capabilityReport", "closed"],
     "android-kotlin.html": ["Executor", "JNI", "AAR", "Unverified", "minSdk"],
     "ios-swift.html": ["XCFramework", "DispatchQueue", "Unverified", "CEdgeFlow"],
-    "package.html": ["@harsimranjit2004/edgeflow-sdk", "MIT", "Not published", "github.io/EdgeFlow"],
+    "package.html": ["@harsimranjit/edgeflow-sdk", "MIT", "Not published", "github.io/EdgeFlow"],
     "c-abi.html": ["151", "C11", "ef_engine_create", "struct_size"],
     "cli.html": ["edgeflow.cli.v1", "exit", "authenticity", "unverified"],
     "theory-streaming-observability.html": ["GAP", "payload_token", "disabled by default", "bounded"],

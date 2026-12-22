@@ -1,8 +1,8 @@
 {
-  "name": "@harsimranjit2004/edgeflow-sdk-demo",
+  "name": "@harsimranjit/edgeflow-sdk-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "Reference demo package exercising every public SDK v2 surface method through @harsimranjit2004/edgeflow-sdk (host mock adapter; not a published package).",
+  "description": "Reference demo package exercising every public SDK v2 surface method through @harsimranjit/edgeflow-sdk (host mock adapter; not a published package).",
   "license": "UNLICENSED",
   "type": "module",
   "main": "demo.mjs",
@@ -11,7 +11,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@harsimranjit2004/edgeflow-sdk": "file:../../bindings/react-native"
+    "@harsimranjit/edgeflow-sdk": "file:../../bindings/react-native"
   },
   "engines": {
     "node": ">=20"

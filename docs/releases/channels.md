@@ -5,13 +5,13 @@ C ABI v1 **151** additive exports, `ctest` 67/67, M14 gate 16/16; see
 `docs/evidence/m14/`. Handoff claims were re-checked against the checkout.
 
 ## One package identity (proposed)
-- Official proposed name: **`@harsimranjit2004/edgeflow-sdk`** (consistent across
+- Official proposed name: **`@harsimranjit/edgeflow-sdk`** (consistent across
   `bindings/react-native/package.json`, package-lock, README, website, release notes
   and workflows). Status: **proposed, not published**.
 - The earlier W7 React Native package name is retired from public metadata because
   the unrelated npm `@edgeflow` scope is not confirmed as project-owned.
 - License: **MIT** — repository `LICENSE` added (Copyright 2026 Harsimranjit Singh); owner approved the pilot package identity. npm authentication and scope ownership remain to be confirmed.
-- npm lookup evidence on build host: `npm view @harsimranjit2004/edgeflow-sdk`
+- npm lookup evidence on build host: `npm view @harsimranjit/edgeflow-sdk`
   → 404; `npm whoami` → `ENEEDAUTH`. Ownership cannot be confirmed while logged out.
 
 ## Channel matrix

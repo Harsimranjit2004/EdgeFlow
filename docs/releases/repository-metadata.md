@@ -4,11 +4,11 @@
 - Repository: `https://github.com/Harsimranjit2004/EdgeFlow`
 - Developer website (GitHub Pages, not deployed yet):
   `https://harsimranjit2004.github.io/EdgeFlow/`
-- npm package (not published): `@harsimranjit2004/edgeflow-sdk@2.0.0`
+- npm package (not published): `@harsimranjit/edgeflow-sdk@2.0.0`
 - Issues: `https://github.com/Harsimranjit2004/EdgeFlow/issues`
 
 ## Package metadata (`bindings/react-native/package.json`)
-- name `@harsimranjit2004/edgeflow-sdk` (proposed, not published), version `2.0.0`
+- name `@harsimranjit/edgeflow-sdk` (proposed, not published), version `2.0.0`
 - license `MIT`, homepage Pages URL, repository directory
   `bindings/react-native`, bugs URL, keywords, author, Node `>=20`,
   public access + provenance publishConfig, files restricted to
@@ -25,7 +25,7 @@
   robots.txt, .nojekyll, local assets only.
 - No public page claims published npm/Pages/Release status or universal mobile
   support.
-- Reference demo package: `examples/sdk-demo/` (`@harsimranjit2004/edgeflow-sdk-demo`, private, not published) exercises every public SDK v2 export/method with a host mock; it depends on local `file:../../bindings/react-native` until npm publication is approved.
+- Reference demo package: `examples/sdk-demo/` (`@harsimranjit/edgeflow-sdk-demo`, private, not published) exercises every public SDK v2 export/method with a host mock; it depends on local `file:../../bindings/react-native` until npm publication is approved.
 - Repository description/homepage/topics should be set to the pilot wording and
   Pages URL only after Pages deployment and owner approval (see
   `docs/releases/channels.md`).

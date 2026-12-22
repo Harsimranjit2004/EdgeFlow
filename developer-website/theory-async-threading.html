@@ -67,7 +67,7 @@ predictor.predictAsync(input: [1, 2], work: work, callback: callback) { result i
 }</code></pre></div></section>
 <section><h2 id="races">Race rules</h2><ul><li>Closing a wrapper while a call is in flight is a last-error race; the C ABI rejects stale handles, and wrappers must not reuse closed handles.</li><li>Results already copied into Swift/Kotlin/JS values remain valid after close.</li><li>Run timeout returns <code>TIMEOUT</code> — it is a failure, never an empty success or a fake completed state.</li><li>Future M1–M10 language bindings must preserve the same worker rule; they are gated in SDK v2 until implemented and tested.</li></ul></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

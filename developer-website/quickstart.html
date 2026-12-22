@@ -56,7 +56,7 @@
 <section>
 <h2 id="install">1. Choose your target</h2>
 <table><thead><tr><th>Target</th><th>Package</th><th>Build requirement</th><th>Evidence</th></tr></thead><tbody>
-<tr><td>React Native / Expo</td><td><code>@harsimranjit2004/edgeflow-sdk</code> 2.0.0</td><td>Custom development build (Expo Go cannot load custom native modules)</td><td><span class="badge verified">Host tests 19/19</span></td></tr>
+<tr><td>React Native / Expo</td><td><code>@harsimranjit/edgeflow-sdk</code> 2.0.0</td><td>Custom development build (Expo Go cannot load custom native modules)</td><td><span class="badge verified">Host tests 19/19</span></td></tr>
 <tr><td>Android</td><td><code>dev.edgeflow.android</code> library</td><td>minSdk 26, JDK 17, Gradle 9.6</td><td><span class="badge verified">JVM tests</span> · <span class="badge unverified">Device</span></td></tr>
 <tr><td>iOS</td><td>SwiftPM <code>EdgeFlow</code></td><td>iOS 16+, Xcode 27.3, static <code>CEdgeFlow.xcframework</code></td><td><span class="badge verified">Host 22/22</span> · <span class="badge unverified">Device</span></td></tr>
 <tr><td>C</td><td><code>core/include/edgeflow/*.h</code></td><td>C11 / C++17, ABI v1</td><td><span class="badge verified">151/151</span></td></tr>
@@ -65,7 +65,7 @@
 <section>
 <h2 id="predict">2. Prepare and predict</h2>
 <div class="sample"><div class="sample-head"><span class="badge verified">Verified — React Native host contract</span><button class="copy" type="button">Copy</button></div>
-<pre><code>import { createEdgeFlow } from "@harsimranjit2004/edgeflow-sdk";
+<pre><code>import { createEdgeFlow } from "@harsimranjit/edgeflow-sdk";
 
 const edgeflow = createEdgeFlow();
 if (!edgeflow.available) throw new Error(edgeflow.loadError ?? "unavailable");
@@ -91,7 +91,7 @@ try {
 <ul class="legend"><li><span class="badge verified">Verified</span> exercised by tests in this repository on host (JVM, Swift macOS, Node, C consumer).</li><li><span class="badge proposed">Proposed</span> planned or gated API; do not treat as copy/paste-ready.</li><li><span class="badge unverified">Unverified</span> requires physical device or provider evidence that was not available.</li></ul>
 </section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

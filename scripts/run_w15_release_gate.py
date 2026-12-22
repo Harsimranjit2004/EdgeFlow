@@ -73,7 +73,7 @@ def main() -> int:
     lock = json.loads((RN / "package-lock.json").read_text())
     readme = (RN / "README.md").read_text()
     checks["package_metadata"] = (
-        pkg.get("name") == "@harsimranjit2004/edgeflow-sdk" and pkg.get("version") == "2.0.0" and
+        pkg.get("name") == "@harsimranjit/edgeflow-sdk" and pkg.get("version") == "2.0.0" and
         pkg.get("license") == "MIT" and (ROOT / "LICENSE").is_file() and "MIT License" in (ROOT / "LICENSE").read_text() and pkg.get("private") is not True and
         pkg.get("publishConfig", {}).get("access") == "public" and
         pkg.get("publishConfig", {}).get("provenance") is True and
@@ -167,7 +167,7 @@ def main() -> int:
         checks["demo_package"] = (
             c == 0 and "pass 1" in o and
             demo_pkg.get("private") is True and
-            "@harsimranjit2004/edgeflow-sdk" in demo_pkg.get("dependencies", {}) and
+            "@harsimranjit/edgeflow-sdk" in demo_pkg.get("dependencies", {}) and
             "not yet published" in demo_readme.lower() and "host mock" in demo_readme.lower() and
             "M1–M10" in demo_readme)
         if not checks["demo_package"]: fails.append("reference demo package verification failed")
@@ -206,7 +206,7 @@ def main() -> int:
     notes = (ROOT / "docs/releases/sdk-v2.0.0.md").read_text()
     disc = (ROOT / "docs/releases/repository-metadata.md").read_text()
     checks["channels_discovery"] = (
-        channels.get("package_identity", {}).get("name") == "@harsimranjit2004/edgeflow-sdk" and
+        channels.get("package_identity", {}).get("name") == "@harsimranjit/edgeflow-sdk" and
         channels.get("package_identity", {}).get("license") == "MIT" and
         by_id["npm-pilot"].get("published") is False and by_id["android-maven-aar"].get("published") is False and by_id["ios-spm-cocoapods"].get("published") is False and
         by_id["github-pages-docs"].get("published") is True and by_id["github-release"].get("published") is True and
@@ -215,9 +215,9 @@ def main() -> int:
         "blocked" in json.dumps(by_id["ios-spm-cocoapods"]).lower() and
         len(channels.get("missing_device_checks", [])) == 7 and
         len(channels.get("rollback_steps", [])) >= 3 and
-        all(term in root_readme for term in ("Host-verified SDK v2 pilot", "not yet published", "@harsimranjit2004/edgeflow-sdk", "physical Android device", "MIT")) and
-        all(term in notes for term in ("NOT PUBLISHED", "@harsimranjit2004/edgeflow-sdk", "sdk-v2.0.0", "SHA256SUMS", "Rollback", "physical Android device")) and
-        all(term in disc for term in ("github.com/Harsimranjit2004/EdgeFlow", "harsimranjit2004.github.io/EdgeFlow/", "@harsimranjit2004/edgeflow-sdk")) and
+        all(term in root_readme for term in ("Host-verified SDK v2 pilot", "not yet published", "@harsimranjit/edgeflow-sdk", "physical Android device", "MIT")) and
+        all(term in notes for term in ("NOT PUBLISHED", "@harsimranjit/edgeflow-sdk", "sdk-v2.0.0", "SHA256SUMS", "Rollback", "physical Android device")) and
+        all(term in disc for term in ("github.com/Harsimranjit2004/EdgeFlow", "harsimranjit2004.github.io/EdgeFlow/", "@harsimranjit/edgeflow-sdk")) and
         all("not yet published" in p.read_text().lower() or p.name == "index.html" or p.name.startswith("theory-") or p.name in ("quickstart.html", "react-native.html", "android-kotlin.html", "ios-swift.html", "c-abi.html", "cli.html", "examples.html", "compatibility.html", "troubleshooting.html", "api-surface.html") for p in (ROOT / "developer-website").glob("*.html")) and
         "not yet published" in (ROOT / "developer-website/package.html").read_text().lower() and
         "not yet published" in (ROOT / "developer-website/package.html").read_text().lower())
@@ -266,7 +266,7 @@ def main() -> int:
         "platform": f"{platform.system()}-{platform.release()}-{platform.machine()}-{platform.architecture()[0]}",
         "source_revision": {"commit": commit.strip(), "dirty": dirty, "status": filt.strip()},
         "sdk_version": "2.0.0", "c_abi": {"version": 1, "export_count": 151},
-        "package_identity": {"name": "@harsimranjit2004/edgeflow-sdk", "status": "owner_approved_not_published", "license": "MIT"},
+        "package_identity": {"name": "@harsimranjit/edgeflow-sdk", "status": "owner_approved_not_published", "license": "MIT"},
         "checks": checks, "failures": fails, "metrics": metrics,
         "publishing_blockers": metrics.get("publishing_blockers", []),
         "matrix": [{"requirement": r[0], "status": r[1], "note": r[2]} for r in CASES],
@@ -282,7 +282,7 @@ def main() -> int:
         "owner_actions_required": channels.get("owner_decisions_required", []),
         "rollback_steps": channels.get("rollback_steps", []),
         "permitted_claims": [
-            "W15 prepares an auditable host release pipeline: proposed npm identity @harsimranjit2004/edgeflow-sdk 2.0.0 tarball audited (README/package.json/dist JS+d.ts only), manual protected provenance publish workflow, manual Pages deploy workflow and manual draft GitHub Release workflow.",
+            "W15 prepares an auditable host release pipeline: proposed npm identity @harsimranjit/edgeflow-sdk 2.0.0 tarball audited (README/package.json/dist JS+d.ts only), manual protected provenance publish workflow, manual Pages deploy workflow and manual draft GitHub Release workflow.",
             "developer-website has 19 static offline pages including package.html with per-page pilot banner and missing-device-checks list, canonical/OG metadata, sitemap/robots/.nojekyll; local HTTP preview returns 200.",
             "examples/sdk-demo is a private reference demo package exercising every public SDK v2 value/class/method over the host mock async native-module contract; demo tests pass and it is not published.",
             "Release asset builder produces npm tarball, git-archive source, SHA256SUMS and release manifest; refuses publish-ready while license/name blockers remain; negative control detected.",

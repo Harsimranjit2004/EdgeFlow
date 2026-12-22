@@ -55,7 +55,7 @@ def main() -> int:
         blockers.append("license unresolved: package.json license is UNLICENSED and repository LICENSE file is missing (owner must select/add license)")
     elif license_id != "MIT" or "MIT License" not in (ROOT / "LICENSE").read_text(errors="replace"):
         blockers.append("license metadata mismatch: expected MIT package license + LICENSE file")
-    if name != "@harsimranjit2004/edgeflow-sdk":
+    if name != "@harsimranjit/edgeflow-sdk":
         blockers.append(f"package name identity not approved/consistent: {name}")
     blockers.append("npm authentication/scope ownership unconfirmed (npm whoami ENEEDAUTH); protected publish approval variables not configured")
     dirty = dirty_status()

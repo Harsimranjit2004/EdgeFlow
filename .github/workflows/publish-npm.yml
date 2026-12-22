@@ -4,7 +4,7 @@ name: W15 publish npm pilot package (manual, protected, provenance)
 # (W15 asset builder fails while UNLICENSED / LICENSE missing); repository
 # variable NPM_PUBLISH_APPROVED must equal 'true'; protected environment
 # `npm-publish` must be configured; npm trusted publishing must be configured
-# for @harsimranjit2004/edgeflow-sdk (or NPM_TOKEN secret provided). Never
+# for @harsimranjit/edgeflow-sdk (or NPM_TOKEN secret provided). Never
 # publishes automatically on push.
 
 on:
@@ -16,7 +16,7 @@ on:
         default: "sdk-v2.0.0"
         type: string
       confirm_publish:
-        description: "Type PUBLISH @harsimranjit2004/edgeflow-sdk@2.0.0 after license/name approval"
+        description: "Type PUBLISH @harsimranjit/edgeflow-sdk@2.0.0 after license/name approval"
         required: true
         type: string
 
@@ -42,7 +42,7 @@ jobs:
           CONFIRM: ${{ inputs.confirm_publish }}
         run: |
           set -euo pipefail
-          expected="PUBLISH @harsimranjit2004/edgeflow-sdk@2.0.0"
+          expected="PUBLISH @harsimranjit/edgeflow-sdk@2.0.0"
           if [ "$CONFIRM" != "$expected" ]; then
             echo "confirmation text must be exactly: $expected" >&2
             exit 1
@@ -98,7 +98,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(node -p "require('./bindings/react-native/package.json').version")"
-          npm view "@harsimranjit2004/edgeflow-sdk@${version}" name version dist.integrity license repository.url --json
+          npm view "@harsimranjit/edgeflow-sdk@${version}" name version dist.integrity license repository.url --json
 
       - name: Record checksums in job summary
         if: always()

@@ -22,7 +22,7 @@ Web discovery page: `developer-website/package.html`. Gate:
 
 ## Current blockers (2026-12-22)
 - **License:** MIT (`LICENSE`) — resolved and owner-approved.
-- **Package identity:** `@harsimranjit2004/edgeflow-sdk` is proposed. npm
+- **Package identity:** `@harsimranjit/edgeflow-sdk` is proposed. npm
   `whoami` returned `ENEEDAUTH` and `npm view` returned 404 from an unauthenticated
   host; scope ownership cannot be confirmed. Owner must confirm the name and
   scope.

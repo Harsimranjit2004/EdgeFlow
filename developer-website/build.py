@@ -81,7 +81,7 @@ C["quickstart.html"] = """
 <section>
 <h2 id="install">1. Choose your target</h2>
 <table><thead><tr><th>Target</th><th>Package</th><th>Build requirement</th><th>Evidence</th></tr></thead><tbody>
-<tr><td>React Native / Expo</td><td><code>@harsimranjit2004/edgeflow-sdk</code> 2.0.0</td><td>Custom development build (Expo Go cannot load custom native modules)</td><td><span class="badge verified">Host tests 19/19</span></td></tr>
+<tr><td>React Native / Expo</td><td><code>@harsimranjit/edgeflow-sdk</code> 2.0.0</td><td>Custom development build (Expo Go cannot load custom native modules)</td><td><span class="badge verified">Host tests 19/19</span></td></tr>
 <tr><td>Android</td><td><code>dev.edgeflow.android</code> library</td><td>minSdk 26, JDK 17, Gradle 9.6</td><td><span class="badge verified">JVM tests</span> · <span class="badge unverified">Device</span></td></tr>
 <tr><td>iOS</td><td>SwiftPM <code>EdgeFlow</code></td><td>iOS 16+, Xcode 27.3, static <code>CEdgeFlow.xcframework</code></td><td><span class="badge verified">Host 22/22</span> · <span class="badge unverified">Device</span></td></tr>
 <tr><td>C</td><td><code>core/include/edgeflow/*.h</code></td><td>C11 / C++17, ABI v1</td><td><span class="badge verified">151/151</span></td></tr>
@@ -90,7 +90,7 @@ C["quickstart.html"] = """
 <section>
 <h2 id="predict">2. Prepare and predict</h2>
 <div class="sample"><div class="sample-head"><span class="badge verified">Verified — React Native host contract</span><button class="copy" type="button">Copy</button></div>
-<pre><code>import { createEdgeFlow } from "@harsimranjit2004/edgeflow-sdk";
+<pre><code>import { createEdgeFlow } from "@harsimranjit/edgeflow-sdk";
 
 const edgeflow = createEdgeFlow();
 if (!edgeflow.available) throw new Error(edgeflow.loadError ?? "unavailable");
@@ -215,8 +215,8 @@ C["theory-streaming-observability.html"] = """
 """
 
 C["react-native.html"] = """
-<section><p class="lede"><code>@harsimranjit2004/edgeflow-sdk</code> 2.0.0 is a typed async-only facade over the approved C ABI. It is transport and typing only; all policy remains in core.</p><h2 id="what">What is in the package</h2><table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td><code>src/types.ts</code></td><td>Status codes 0–19, <code>EdgeFlowError</code>, <code>TensorSpec</code>, <code>RunState</code>, native module contract, SDK capability types</td></tr><tr><td><code>src/native.ts</code></td><td>Default TurboModule/NativeModule lookup; returns null outside RN / in Expo Go</td></tr><tr><td><code>src/index.ts</code></td><td><code>createEdgeFlow</code>, engine/predictor/run classes, <code>SDK_VERSION</code>, <code>CAPABILITY_REPORT</code></td></tr><tr><td><code>test/edgeflow.test.ts</code></td><td>19 host tests over a scripted native module</td></tr></tbody></table></section>
-<section><h2 id="usage">Usage (verified M0 workflow)</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — host contract tests</span></div><pre><code>import { createEdgeFlow, EdgeFlowError, CAPABILITY_REPORT } from "@harsimranjit2004/edgeflow-sdk";
+<section><p class="lede"><code>@harsimranjit/edgeflow-sdk</code> 2.0.0 is a typed async-only facade over the approved C ABI. It is transport and typing only; all policy remains in core.</p><h2 id="what">What is in the package</h2><table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td><code>src/types.ts</code></td><td>Status codes 0–19, <code>EdgeFlowError</code>, <code>TensorSpec</code>, <code>RunState</code>, native module contract, SDK capability types</td></tr><tr><td><code>src/native.ts</code></td><td>Default TurboModule/NativeModule lookup; returns null outside RN / in Expo Go</td></tr><tr><td><code>src/index.ts</code></td><td><code>createEdgeFlow</code>, engine/predictor/run classes, <code>SDK_VERSION</code>, <code>CAPABILITY_REPORT</code></td></tr><tr><td><code>test/edgeflow.test.ts</code></td><td>19 host tests over a scripted native module</td></tr></tbody></table></section>
+<section><h2 id="usage">Usage (verified M0 workflow)</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — host contract tests</span></div><pre><code>import { createEdgeFlow, EdgeFlowError, CAPABILITY_REPORT } from "@harsimranjit/edgeflow-sdk";
 
 const edgeflow = createEdgeFlow();
 if (!edgeflow.available) {
@@ -382,11 +382,11 @@ if (st != EF_OK) {
 
 
 C["package.html"] = """
-<section><p class="lede">Public discovery and distribution status for the EdgeFlow SDK v2 host-verified pilot. Nothing on this page means “published” unless the channel status explicitly says so.</p><h2 id="npm">npm package (proposed — not yet published)</h2><table><thead><tr><th>Property</th><th>Value</th><th>Status</th></tr></thead><tbody><tr><td>Package name</td><td><code>@harsimranjit2004/edgeflow-sdk</code></td><td><span class="badge proposed">Proposed — owner/scope confirmation pending</span></td></tr><tr><td>Version</td><td><code>2.0.0</code> (SDK surface v2; C ABI remains v1)</td><td><span class="badge verified">Built and audited locally</span></td></tr><tr><td>License</td><td><code>MIT</code> — repository LICENSE added (Copyright 2026 Harsimranjit Singh)</td><td><span class="badge verified">Owner-approved MIT</span></td></tr><tr><td>Registry publication</td><td>none (no npm authentication / scope confirmation on build host)</td><td><span class="badge unverified">Not published</span></td></tr><tr><td>Tarball contents</td><td>README, package.json, <code>dist/src/*.js</code>, <code>dist/src/*.d.ts</code> only</td><td><span class="badge verified">Host audited</span></td></tr><tr><td>Publish workflow</td><td><code>.github/workflows/publish-npm.yml</code> (manual confirmation + protected environment + provenance)</td><td><span class="badge proposed">Prepared — blocked by license/name gates</span></td></tr></tbody></table></section>
+<section><p class="lede">Public discovery and distribution status for the EdgeFlow SDK v2 host-verified pilot. Nothing on this page means “published” unless the channel status explicitly says so.</p><h2 id="npm">npm package (proposed — not yet published)</h2><table><thead><tr><th>Property</th><th>Value</th><th>Status</th></tr></thead><tbody><tr><td>Package name</td><td><code>@harsimranjit/edgeflow-sdk</code></td><td><span class="badge proposed">Proposed — owner/scope confirmation pending</span></td></tr><tr><td>Version</td><td><code>2.0.0</code> (SDK surface v2; C ABI remains v1)</td><td><span class="badge verified">Built and audited locally</span></td></tr><tr><td>License</td><td><code>MIT</code> — repository LICENSE added (Copyright 2026 Harsimranjit Singh)</td><td><span class="badge verified">Owner-approved MIT</span></td></tr><tr><td>Registry publication</td><td>none (no npm authentication / scope confirmation on build host)</td><td><span class="badge unverified">Not published</span></td></tr><tr><td>Tarball contents</td><td>README, package.json, <code>dist/src/*.js</code>, <code>dist/src/*.d.ts</code> only</td><td><span class="badge verified">Host audited</span></td></tr><tr><td>Publish workflow</td><td><code>.github/workflows/publish-npm.yml</code> (manual confirmation + protected environment + provenance)</td><td><span class="badge proposed">Prepared — blocked by license/name gates</span></td></tr></tbody></table></section>
 <section><h2 id="channels">Channel inventory</h2><table><thead><tr><th>Channel</th><th>Artifact</th><th>Status</th></tr></thead><tbody><tr><td>GitHub Pages docs</td><td>Static 19-page site built by <code>python3 developer-website/build.py</code></td><td><span class="badge proposed">Workflow prepared; deployment not enabled</span></td></tr><tr><td>GitHub Release</td><td><code>sdk-v2.0.0</code> tag notes + checksums + npm tarball + source archive</td><td><span class="badge proposed">Workflow prepared; tag/release not created</span></td></tr><tr><td>Android Maven/AAR</td><td><code>dev.edgeflow.android</code> local AAR only</td><td><span class="badge unverified">Device gates incomplete — do not publish</span></td></tr><tr><td>iOS SwiftPM/CocoaPods</td><td>Local xcframework + SwiftPM package only</td><td><span class="badge unverified">Device gates incomplete — do not publish</span></td></tr></tbody></table></section>
 <section><h2 id="install">Install preview (proposed)</h2><div class="sample"><div class="sample-head"><span class="badge proposed">Proposed — package not published; do not treat as installable yet</span><button class="copy" type="button">Copy</button></div>
 <pre><code># Only after W15 release gate reports publish-ready and owner approves:
-npm install @harsimranjit2004/edgeflow-sdk@2.0.0
+npm install @harsimranjit/edgeflow-sdk@2.0.0
 
 # Local pilot verification before publication:
 cd bindings/react-native &amp;&amp; npm ci &amp;&amp; npm test</code></pre></div></section>
@@ -397,7 +397,7 @@ C["compatibility.html"] = """
 <section><p class="lede">Support means “exercised with evidence in this repository.” Host, simulator/emulator and physical-device rows are never conflated.</p><h2 id="matrix">M14 support matrix</h2><table><thead><tr><th>Target</th><th>Package / version</th><th>Host evidence</th><th>Device evidence</th><th>Status</th></tr></thead><tbody>
 <tr><td>SDK surface / type parity</td><td><code>surface.v2</code>, SDK <code>2.0.0</code></td><td><span class="badge verified">151/151 audit; parity checker</span></td><td>n/a</td><td>Verified host</td></tr>
 <tr><td>C ABI</td><td>v1, 151 exports</td><td><span class="badge verified">inventory + full ctest</span></td><td>n/a</td><td>Verified host</td></tr>
-<tr><td>React Native / TS</td><td><code>@harsimranjit2004/edgeflow-sdk</code> 2.0.0</td><td><span class="badge verified">19/19 host tests</span></td><td><span class="badge unverified">None</span></td><td>Host verified</td></tr>
+<tr><td>React Native / TS</td><td><code>@harsimranjit/edgeflow-sdk</code> 2.0.0</td><td><span class="badge verified">19/19 host tests</span></td><td><span class="badge unverified">None</span></td><td>Host verified</td></tr>
 <tr><td>Android / Kotlin</td><td><code>dev.edgeflow.android</code></td><td><span class="badge verified">JVM unit tests (fake bridge)</span></td><td><span class="badge unverified">No physical device</span></td><td>Host verified</td></tr>
 <tr><td>iOS / Swift</td><td>SwiftPM <code>EdgeFlow</code> 2.0.0</td><td><span class="badge verified">22/22 macOS host tests; 151-symbol xcframework slices</span></td><td><span class="badge unverified">No physical device</span></td><td>Host verified</td></tr>
 <tr><td>CLI</td><td><code>edgeflow.cli.v1</code></td><td><span class="badge verified">fixtures + core parser parity</span></td><td>n/a</td><td>Verified host</td></tr>
@@ -506,7 +506,7 @@ def render(filename: str, title: str, lede: str, keywords: str, body: str) -> st
     <p class="crumbs"><a href="index.html">Docs</a> / {escape(title)}</p>
     <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 {body}
-    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

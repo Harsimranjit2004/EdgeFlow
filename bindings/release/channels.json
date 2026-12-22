@@ -75,7 +75,7 @@
   "package_identity": {
     "license": "MIT",
     "license_status": "approved_mit_license_added",
-    "name": "@harsimranjit2004/edgeflow-sdk",
+    "name": "@harsimranjit/edgeflow-sdk",
     "public_access": "owner_approved_public_pilot; npm publish blocked pending registry auth/scope confirmation",
     "registry_lookup": "npm view returned 404 on unauthenticated host; npm whoami returned ENEEDAUTH (ownership cannot be confirmed while logged out)",
     "status": "owner_approved_pending_npm_scope_confirmation_and_auth"
