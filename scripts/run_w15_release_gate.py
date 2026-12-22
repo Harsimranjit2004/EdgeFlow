@@ -148,7 +148,7 @@ def main() -> int:
         "check_m14_website.py" in pages and "build.py" in pages and
         "W15_RELEASE_APPROVED" in rel and "contents: write" in rel and
         "gh release create" in rel and "--verify-tag" in rel and "--draft" in rel and
-        "SHA256SUMS" in rel and "--require-tag" in rel and "--require-publish-ready" in rel and
+        "SHA256SUMS" in rel and "--require-tag" in rel and "--require-release-ready" in rel and
         all("gh-pages" not in w and "upload-pages-artifact" not in w for w in (pub, rel)) and
         all("maven" not in w.lower() and "cocoapods" not in w.lower() and "pod trunk" not in w.lower() for w in (pub, pages, rel)))
     if not checks["workflows_yaml"]: fails.append("workflow YAML invalid")

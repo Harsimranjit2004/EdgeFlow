@@ -43,6 +43,7 @@ def main() -> int:
     ap.add_argument("--require-tag", action="store_true")
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--require-publish-ready", action="store_true")
+    ap.add_argument("--require-release-ready", action="store_true")
     a = ap.parse_args()
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -74,6 +75,11 @@ def main() -> int:
     if a.require_publish_ready and blockers:
         print("W15 publish blockers:", file=sys.stderr)
         for b in blockers: print(" - " + b, file=sys.stderr)
+        return 4
+    release_blockers = [b for b in blockers if not (b.startswith("npm authentication") or "owner approval" in b)]
+    if a.require_release_ready and release_blockers:
+        print("W15 release blockers:", file=sys.stderr)
+        for b in release_blockers: print(" - " + b, file=sys.stderr)
         return 4
 
     # npm tarball
@@ -159,6 +165,8 @@ def main() -> int:
             "ios_spm_cocoapods": "not published; device gates incomplete",
         },
         "publish_ready": len(blockers) == 0,
+        "release_ready": len(release_blockers) == 0,
+        "release_blockers": release_blockers,
     }
     (out / "release-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     print(f"W15 release assets written to {out}")
