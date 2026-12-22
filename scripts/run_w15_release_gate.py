@@ -31,9 +31,9 @@ CASES = [
     ("reference-demo-package", "Pass", "examples/sdk-demo uses every public SDK v2 export/method over host mock adapter; all 20 status names and 11 capability rows exercised; demo tests pass; not published"),
     ("android-mobile-distribution", "Blocked", "no Maven/AAR publication; physical Android device evidence, coordinates/ownership/signing/license absent; no mobile publish workflow"),
     ("ios-mobile-distribution", "Blocked", "no SwiftPM/CocoaPods publication; physical iOS device evidence, Apple signing/distribution ownership/license absent; no mobile publish workflow"),
-    ("negative-publication-controls", "Pass", "--require-publish-ready rejected for UNLICENSED/missing LICENSE; workflows require confirmation+approval vars+protected env; no push-triggered publish; no mobile publish"),
+    ("negative-publication-controls", "Pass", "--require-publish-ready rejected while npm auth/scope approval blockers remain; workflows require confirmation+approval vars+protected env; no push-triggered publish; no mobile publish"),
     ("privacy-and-header-neutrality", "Pass", "no secrets/model payloads in evidence logs; no vendor tokens in public headers; C ABI v1 151 unchanged"),
-    ("public-release-decision", "NO-GO (blocked)", "pipeline/readiness GO; public npm/Pages/GitHub Release blocked pending owner LICENSE selection + package name/scope approval + npm auth/protected env/Pages enablement"),
+    ("public-release-decision", "NO-GO (blocked)", "pipeline/readiness GO; license MIT and package name owner-approved; public npm blocked pending npm auth/scope confirmation + workflow approvals; Pages/Release workflows ready but not executed"),
     ("universal-mobile-release", "NO-GO (blocked)", "physical Android/iOS, Expo dev build/native module, M14 simulator/emulator, R8 device validation, real mobile runtime remain Unverified"),
 ]
 
@@ -74,14 +74,14 @@ def main() -> int:
     readme = (RN / "README.md").read_text()
     checks["package_metadata"] = (
         pkg.get("name") == "@harsimranjit2004/edgeflow-sdk" and pkg.get("version") == "2.0.0" and
-        pkg.get("license") == "UNLICENSED" and pkg.get("private") is not True and
+        pkg.get("license") == "MIT" and (ROOT / "LICENSE").is_file() and "MIT License" in (ROOT / "LICENSE").read_text() and pkg.get("private") is not True and
         pkg.get("publishConfig", {}).get("access") == "public" and
         pkg.get("publishConfig", {}).get("provenance") is True and
         lock.get("name") == pkg["name"] and lock.get("version") == pkg["version"] and
         pkg.get("repository", {}).get("url", "").endswith("Harsimranjit2004/EdgeFlow.git") and
         "github.io/EdgeFlow" in pkg.get("homepage", "") and
         "not yet published" in readme.lower() and "physical Android" in readme and
-        "UNLICENSED" in readme and "Expo Go" in readme and "gated" in readme.lower())
+        "MIT" in readme and "Expo Go" in readme and "gated" in readme.lower())
     if not checks["package_metadata"]: fails.append("package metadata/README readiness mismatch")
 
     # release assets dry-run + tarball audit + negative license control
@@ -93,7 +93,7 @@ def main() -> int:
         man_path = Path(td) / "release-manifest.json"
         if c == 0 and man_path.is_file():
             man = json.loads(man_path.read_text())
-            allowed = {"README.md", "package.json", "dist/src/index.js", "dist/src/index.d.ts",
+            allowed = {"README.md", "LICENSE", "package.json", "dist/src/index.js", "dist/src/index.d.ts",
                        "dist/src/native.js", "dist/src/native.d.ts", "dist/src/types.js", "dist/src/types.d.ts"}
             contents = {m.split("package/", 1)[-1] for m in man.get("tarball_contents", [])}
             sums_ok = False
@@ -108,7 +108,7 @@ def main() -> int:
             checks["release_assets"] = (
                 man.get("schema") == "edgeflow.release.manifest.v1" and
                 man.get("sdk_version") == "2.0.0" and man.get("c_abi") == {"version": 1, "export_count": 151} and
-                man.get("publish_ready") is False and "license" in blockers and "owner approval" in blockers and
+                man.get("publish_ready") is False and "npm authentication" in blockers and "license" not in blockers and
                 contents == allowed and sums_ok and
                 len(man.get("artifacts", [])) == 2 and all(x["name"] and x["sha256"] and x["size_bytes"] > 0 for x in man["artifacts"]) and
                 len(man.get("missing_device_checks", [])) == 7)
@@ -124,7 +124,7 @@ def main() -> int:
                            [sys.executable, "scripts/build_w15_release_assets.py", "--out-dir", str(Path(td) / "neg"),
                             "--require-publish-ready"] + (["--allow-dirty"] if a.allow_dirty else []),
                            ok=(0, 2, 3, 4, 5))
-        checks["publish_negative_control"] = c_neg == 4 and "license" in o_neg.lower()
+        checks["publish_negative_control"] = c_neg == 4 and "npm authentication" in o_neg.lower()
         if not checks["publish_negative_control"]: fails.append("publish-ready negative control did not reject UNLICENSED state")
 
     # workflows: YAML parse + safety tokens
@@ -207,14 +207,14 @@ def main() -> int:
     disc = (ROOT / "docs/releases/repository-metadata.md").read_text()
     checks["channels_discovery"] = (
         channels.get("package_identity", {}).get("name") == "@harsimranjit2004/edgeflow-sdk" and
-        channels.get("package_identity", {}).get("license") == "UNLICENSED" and
+        channels.get("package_identity", {}).get("license") == "MIT" and
         all(v.get("published") is False for v in by_id.values()) and
         set(by_id) == {"npm-pilot", "github-pages-docs", "github-release", "android-maven-aar", "ios-spm-cocoapods"} and
         "blocked" in json.dumps(by_id["android-maven-aar"]).lower() and
         "blocked" in json.dumps(by_id["ios-spm-cocoapods"]).lower() and
         len(channels.get("missing_device_checks", [])) == 7 and
         len(channels.get("rollback_steps", [])) >= 3 and
-        all(term in root_readme for term in ("Host-verified SDK v2 pilot", "not yet published", "@harsimranjit2004/edgeflow-sdk", "physical Android device", "UNLICENSED")) and
+        all(term in root_readme for term in ("Host-verified SDK v2 pilot", "not yet published", "@harsimranjit2004/edgeflow-sdk", "physical Android device", "MIT")) and
         all(term in notes for term in ("NOT PUBLISHED", "@harsimranjit2004/edgeflow-sdk", "sdk-v2.0.0", "SHA256SUMS", "Rollback", "physical Android device")) and
         all(term in disc for term in ("github.com/Harsimranjit2004/EdgeFlow", "harsimranjit2004.github.io/EdgeFlow/", "@harsimranjit2004/edgeflow-sdk")) and
         all("not yet published" in p.read_text().lower() or p.name == "index.html" or p.name.startswith("theory-") or p.name in ("quickstart.html", "react-native.html", "android-kotlin.html", "ios-swift.html", "c-abi.html", "cli.html", "examples.html", "compatibility.html", "troubleshooting.html", "api-surface.html") for p in (ROOT / "developer-website").glob("*.html")) and
@@ -265,13 +265,13 @@ def main() -> int:
         "platform": f"{platform.system()}-{platform.release()}-{platform.machine()}-{platform.architecture()[0]}",
         "source_revision": {"commit": commit.strip(), "dirty": dirty, "status": filt.strip()},
         "sdk_version": "2.0.0", "c_abi": {"version": 1, "export_count": 151},
-        "package_identity": {"name": "@harsimranjit2004/edgeflow-sdk", "status": "proposed_not_published", "license": "UNLICENSED"},
+        "package_identity": {"name": "@harsimranjit2004/edgeflow-sdk", "status": "owner_approved_not_published", "license": "MIT"},
         "checks": checks, "failures": fails, "metrics": metrics,
         "publishing_blockers": metrics.get("publishing_blockers", []),
         "matrix": [{"requirement": r[0], "status": r[1], "note": r[2]} for r in CASES],
         "decision": {
             "host_release_pipeline_readiness": "PASS / GO for prepared host release pipeline and discovery docs",
-            "public_npm_publication": "NO-GO / BLOCKED — repo LICENSE missing and package license UNLICENSED; owner package-name/scope approval pending; npm authentication unavailable (npm whoami ENEEDAUTH); no npm trusted publisher configured",
+            "public_npm_publication": "NO-GO / BLOCKED — license MIT and package name owner-approved; npm authentication/scope ownership unavailable (npm whoami ENEEDAUTH); no npm trusted publisher configured; protected approval variables not set",
             "github_pages_deployment": "NOT EXECUTED — workflow prepared; owner approval variable, protected environment, Pages source enablement and public-visibility/license approval required",
             "github_release": "NOT EXECUTED — draft workflow and asset builder prepared; tag sdk-v2.0.0 and draft release not created; requires license/approval",
             "android_maven_distribution": "NO-GO / BLOCKED — physical device evidence, coordinates/ownership/signing, license absent",
@@ -286,11 +286,11 @@ def main() -> int:
             "examples/sdk-demo is a private reference demo package exercising every public SDK v2 value/class/method over the host mock async native-module contract; demo tests pass and it is not published.",
             "Release asset builder produces npm tarball, git-archive source, SHA256SUMS and release manifest; refuses publish-ready while license/name blockers remain; negative control detected.",
             "README/package/website/release docs consistently label SDK v2 as a host-verified pilot, proposed/unpublished package, UNLICENSED license blocker, gated M1-M10 methods, C ABI v1 151 unchanged and missing device checks.",
-            "No npm package, GitHub Pages site, GitHub Release/tag, Maven artifact or CocoaPods/SPM artifact was published.",
+            "License MIT is added and package identity owner-approved; no npm package, GitHub Pages site, GitHub Release/tag, Maven artifact or CocoaPods/SPM artifact was published yet.",
         ],
         "unverified": [
             "No npm publication, GitHub Pages deployment, GitHub Release/tag, Maven/CocoaPods/SPM publication or remote clean consumer resolution occurred.",
-            "Owner LICENSE selection and package-name/scope ownership confirmation are missing; npm authentication is absent.",
+            "npm authentication/scope ownership confirmation is absent; protected approval variables/environments and trusted publisher are not configured.",
             "Physical Android/iOS devices, Expo custom development build/RN native module, M14 simulator/emulator runs, R8/minification device validation, real mobile runtime and manual browser/screen-reader review remain Unverified.",
             "GitHub Actions workflows have not executed on GitHub runners; only local YAML parse + token audit + local Python preview/asset build were performed.",
         ],

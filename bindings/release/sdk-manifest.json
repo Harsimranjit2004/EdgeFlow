@@ -71,8 +71,8 @@
       "version": "2.0.0"
     },
     "react_native": {
-      "distribution": "public npm pilot prepared but NOT published; blocked pending owner license/name approval and npm authentication",
-      "license": "UNLICENSED",
+      "distribution": "public npm pilot prepared but NOT published; owner approved MIT license and package name; npm authentication/scope ownership still unconfirmed",
+      "license": "MIT",
       "name": "@harsimranjit2004/edgeflow-sdk",
       "path": "bindings/react-native",
       "status": "not_published_blocked",

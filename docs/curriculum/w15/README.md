@@ -4,7 +4,7 @@
 
 | Assignment | Page | Result |
 |---|---|---|
-| A01 Release identity and channel inventory | [A01](A01-release-identity-channels.md) | Channels/owner decisions; one proposed identity; license blocker |
+| A01 Release identity and channel inventory | [A01](A01-release-identity-channels.md) | Channels/owner decisions; one proposed identity; npm auth/scope blocker |
 | A02 npm package readiness | [A02](A02-npm-package-readiness.md) | Package metadata/tarball audited; publish blockers reported |
 | A03 npm publication automation | [A03](A03-npm-publication-automation.md) | Manual protected provenance workflow prepared; blocked by approval/license |
 | A04 GitHub Pages documentation | [A04](A04-github-pages-docs.md) | 19-page offline site + manual Pages workflow; not enabled |

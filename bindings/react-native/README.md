@@ -1,9 +1,9 @@
 # @harsimranjit2004/edgeflow-sdk — EdgeFlow SDK v2 host-verified pilot
 
 > **Status: host-verified pilot; NOT a universal mobile release and not yet published.**
-> Package identity (`@harsimranjit2004/edgeflow-sdk`) and license (`UNLICENSED`) are
-> **proposed / unresolved** pending owner approval and npm scope-ownership confirmation.
-> Do not publish until the W15 release gate reports publish-ready.
+> Package identity (`@harsimranjit2004/edgeflow-sdk`) is owner-approved for the pilot;
+> npm scope ownership and registry authentication are still unconfirmed. License: **MIT**
+> (repository `LICENSE`). Do not publish until the W15 release gate reports publish-ready.
 >
 > **Device checks still missing (Unverified):** physical Android device, physical iOS
 > device, Expo custom development build / React Native native module target, M14
@@ -86,6 +86,6 @@ theory, binding guides and the compatibility matrix.
 
 ## License
 
-**UNLICENSED / unresolved** — no repository `LICENSE` file exists yet. Public npm
-publication is blocked until the owner selects and adds a license and approves the package
-identity and public distribution.
+MIT — see the repository `LICENSE`. Copyright (c) 2026 Harsimranjit Singh.
+Public npm publication remains blocked until npm authentication/scope ownership and
+published-artifact checks pass.

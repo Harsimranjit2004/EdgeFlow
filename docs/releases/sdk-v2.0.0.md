@@ -1,10 +1,11 @@
 # EdgeFlow SDK v2.0.0 — host-verified pilot (release notes draft)
 
 > **Status: NOT PUBLISHED. Draft notes for tag `sdk-v2.0.0`.** Package identity
-> `@harsimranjit2004/edgeflow-sdk` is proposed; license is `UNLICENSED` (no
-> repository LICENSE yet). Public npm publication is blocked until the owner
-> approves the name/scope and adds a license. No GitHub tag, GitHub Release or
-> Pages deployment was created by W15 preparation.
+> `@harsimranjit2004/edgeflow-sdk` is owner-approved for the pilot; license is **MIT**
+> (`LICENSE`, Copyright 2026 Harsimranjit Singh). npm authentication/scope
+> confirmation is still required before public npm publication. GitHub Pages and
+> GitHub Release workflows are prepared; deployment/tag creation is pending owner
+> approval variables/environment setup.
 
 ## What this is
 EdgeFlow SDK **2.0.0** is a **host-verified pilot slice** of the M14 SDK surface:

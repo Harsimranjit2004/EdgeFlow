@@ -10,9 +10,7 @@ C ABI v1 **151** additive exports, `ctest` 67/67, M14 gate 16/16; see
   and workflows). Status: **proposed, not published**.
 - The earlier W7 React Native package name is retired from public metadata because
   the unrelated npm `@edgeflow` scope is not confirmed as project-owned.
-- License: **`UNLICENSED`** — no repository `LICENSE` exists. Owner must select and
-  add a license before public distribution (guardrail: public visibility only after
-  source/license/distribution confirmation).
+- License: **MIT** — repository `LICENSE` added (Copyright 2026 Harsimranjit Singh); owner approved the pilot package identity. npm authentication and scope ownership remain to be confirmed.
 - npm lookup evidence on build host: `npm view @harsimranjit2004/edgeflow-sdk`
   → 404; `npm whoami` → `ENEEDAUTH`. Ownership cannot be confirmed while logged out.
 
