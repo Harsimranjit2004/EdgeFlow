@@ -1,7 +1,7 @@
 // Real device entry (Expo custom development build / RN native module).
 // Not executed on the host: the SDK native module is not present outside a
 // development build; this file documents the exact call sites an app uses.
-import edgeflowSdk from "@harsimranjit2004/edgeflow-sdk";
+import edgeflowSdk from "@harsimranjit/edgeflow-sdk";
 const { createEdgeFlow, EdgeFlowError } = edgeflowSdk;
 
 export async function runOnDevice(storageRoot = "models") {

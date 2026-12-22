@@ -68,7 +68,7 @@ predictor.close()
 // `result` is a Swift [Float] copy; closing the predictor does not invalidate it.</code></pre></div></section>
 <section><h2 id="shutdown">Shutdown order</h2><ol><li>Stop issuing new work and cancel or wait owned runs.</li><li>Close runs, then predictors, then the engine (reverse creation order).</li><li>Release any retained buffers or stream payload tokens.</li><li>Do not retain handles past app teardown; closed wrappers must never be reused.</li></ol></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

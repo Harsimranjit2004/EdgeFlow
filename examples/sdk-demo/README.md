@@ -1,13 +1,13 @@
 # EdgeFlow SDK v2 reference demo package
 
 > **Host-verified pilot reference — NOT a published package.** Package name
-> `@harsimranjit2004/edgeflow-sdk-demo` is a private in-repo reference; the SDK
-> dependency `@harsimranjit2004/edgeflow-sdk@2.0.0` is **not yet published**
+> `@harsimranjit/edgeflow-sdk-demo` is a private in-repo reference; the SDK
+> dependency `@harsimranjit/edgeflow-sdk@2.0.0` is **not yet published**
 > (license `UNLICENSED` / no repository LICENSE yet). This demo uses the local
 > `file:../../bindings/react-native` dependency for host verification.
 
 This reference package exercises **every public value/class/method** exported by
-the SDK v2 facade over `@harsimranjit2004/edgeflow-sdk`:
+the SDK v2 facade over `@harsimranjit/edgeflow-sdk`:
 
 - constants: `SDK_VERSION`, `SURFACE_VERSION`, `ABI_VERSION`, `DEFAULT_TIMEOUT_MS`, `CAPABILITY_REPORT`
 - classes/errors: `EdgeFlowEngine`, `EdgeFlowPredictor`, `EdgeFlowRun`, `EdgeFlowError`, `EdgeFlowStatus`, `RunState`
@@ -35,7 +35,7 @@ After the package identity/license are approved and the SDK is published to npm,
 replace the dependency with the registry version:
 
 ```json
-{ "dependencies": { "@harsimranjit2004/edgeflow-sdk": "2.0.0" } }
+{ "dependencies": { "@harsimranjit/edgeflow-sdk": "2.0.0" } }
 ```
 
 ## Not claimed

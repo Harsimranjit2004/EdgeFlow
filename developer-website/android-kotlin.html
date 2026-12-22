@@ -74,7 +74,7 @@
 engine.createPredictorAsync("tinycnn", work, callback) { result -&gt; /* callback executor */ }</code></pre></div></section>
 <section><h2 id="toolchain">Toolchain and constraints</h2><ul><li>minSdk 26, compileSdk 36, JDK 17, Gradle 9.6.0, AGP 9.5.1, NDK 27.1.12297006.</li><li>Supported packaged ABIs: arm64-v8a and x86_64; 32-bit ABIs are not packaged or verified.</li><li>R8/consumer rules preserve JNI method names; see <code>consumer-rules.pro</code>.</li><li>Minification, dependency conflicts and native library load failure must be tested in a clean consumer app; native load failure maps to <code>NOT_SUPPORTED</code> with an actionable message.</li><li>File I/O and model loading run on caller-supplied worker executors.</li></ul><p><span class="badge unverified">Unverified</span> Physical Android device, thermal/memory, real runtime model inference; emulator runs from W8 are not M14 device evidence.</p></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

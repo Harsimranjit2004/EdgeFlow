@@ -34,4 +34,4 @@ the internal test harnesses.
 
 ## SDK v2 reference demo
 
-- `examples/sdk-demo/` — `@harsimranjit2004/edgeflow-sdk-demo` (private, not published) exercises every public SDK v2 value/class/method through the host mock async native-module contract; see its README.
+- `examples/sdk-demo/` — `@harsimranjit/edgeflow-sdk-demo` (private, not published) exercises every public SDK v2 value/class/method through the host mock async native-module contract; see its README.

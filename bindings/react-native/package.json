@@ -1,5 +1,5 @@
 {
-  "name": "@harsimranjit2004/edgeflow-sdk",
+  "name": "@harsimranjit/edgeflow-sdk",
   "version": "2.0.0",
   "private": false,
   "description": "EdgeFlow SDK v2 host-verified pilot \u2014 typed React Native/Expo facade over the frozen C ABI v1 (151 additive exports); not a universal mobile release",

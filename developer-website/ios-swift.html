@@ -72,7 +72,7 @@ predictor.predictAsync(input: [1, 2], work: workQueue, callback: callbackQueue) 
 }</code></pre></div></section>
 <section><h2 id="platform">Lifecycle &amp; packaging notes</h2><ul><li>Minimum iOS 16 / macOS 13; Xcode 27.3, Swift 6.4.4 (Swift 5 language mode).</li><li>Outputs are copied into Swift arrays before <code>ef_buf_release</code>; closing a predictor does not invalidate a returned result.</li><li>Explicit <code>close()</code> is primary; deinit fallback releases once if the caller forgets.</li><li>No raw native pointers escape to Swift; handles are opaque <code>OpaquePointer</code> values kept private by wrappers.</li><li>Simulator and device evidence must be reported separately; no simulator-as-device claim.</li></ul><p><span class="badge unverified">Unverified</span> Physical iPhone run, real ExecuTorch runtime in package, backend/accelerator claims, and device performance; M14 host tests exercise contract and real C ABI status strings only.</p></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

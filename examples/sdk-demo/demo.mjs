@@ -1,12 +1,12 @@
 /**
  * EdgeFlow SDK v2 reference demo — exercises every public value/class/method
- * exported by @harsimranjit2004/edgeflow-sdk 2.0.0 on the host using the
+ * exported by @harsimranjit/edgeflow-sdk 2.0.0 on the host using the
  * scripted async native-module contract. Real device use omits the mock:
  *   const edgeflow = createEdgeFlow(); // dev build with EdgeFlow native module
  */
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import edgeflowSdk from "@harsimranjit2004/edgeflow-sdk";
+import edgeflowSdk from "@harsimranjit/edgeflow-sdk";
 
 const {
   ABI_VERSION,

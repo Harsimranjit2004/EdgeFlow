@@ -1,7 +1,7 @@
-# @harsimranjit2004/edgeflow-sdk — EdgeFlow SDK v2 host-verified pilot
+# @harsimranjit/edgeflow-sdk — EdgeFlow SDK v2 host-verified pilot
 
 > **Status: host-verified pilot; NOT a universal mobile release and not yet published.**
-> Package identity (`@harsimranjit2004/edgeflow-sdk`) is owner-approved for the pilot;
+> Package identity (`@harsimranjit/edgeflow-sdk`) is owner-approved for the pilot;
 > npm scope ownership and registry authentication are still unconfirmed. License: **MIT**
 > (repository `LICENSE`). Do not publish until the W15 release gate reports publish-ready.
 >
@@ -29,7 +29,7 @@ EdgeFlow core.
 ## Install (after publication is approved and completed)
 
 ```bash
-npm install @harsimranjit2004/edgeflow-sdk@2.0.0
+npm install @harsimranjit/edgeflow-sdk@2.0.0
 ```
 
 Expo Go cannot load arbitrary custom native modules. Use an Expo **custom development
@@ -40,7 +40,7 @@ published; do not publish under an unowned scope.
 ## Usage (verified M0 workflow)
 
 ```ts
-import { createEdgeFlow, EdgeFlowError } from "@harsimranjit2004/edgeflow-sdk";
+import { createEdgeFlow, EdgeFlowError } from "@harsimranjit/edgeflow-sdk";
 
 const edgeflow = createEdgeFlow();
 if (!edgeflow.available) {
