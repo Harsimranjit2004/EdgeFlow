@@ -15,14 +15,19 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **M0 / W8 complete — M0 closed with owner-approved scope exception (ADR-0017): Go.**
+Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 core + public
+C ABI complete (ADR-0018, branch `m1-model-lifecycle`).**
 Host + emulator/simulator gates pass; iOS real-model E2E and physical-device feasibility pass on an
 iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`); Android
 real-model E2E (G13) and physical Android device feasibility (G15) remain Unverified, waived for M0
 and deferred to M1 — do not claim Android device/real-model support. Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0017-m0-closure-scope-exception.md`;
-W8 report/matrices in `docs/m0/`; evidence in `docs/evidence/w8/`. **M1 may start.** The FaceMesh
-example lives in `examples/facemesh-rn-app/` (`docs/examples/face-mesh.md`).
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0018-model-management-m1.md`;
+M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1}/`. **M1 model management**
+lives in `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp`
+(26 additive `ef_model_*` exports, 5 additive status codes; facades remain on the frozen 21-function
+M0 boundary; SEC01/SEC02 signatures out of M1 scope; multi-artifact install unsupported) with
+curriculum pages in `docs/curriculum/m1/`. The FaceMesh example lives in
+`examples/facemesh-rn-app/` (`docs/examples/face-mesh.md`).
 
 ## Build and test
 

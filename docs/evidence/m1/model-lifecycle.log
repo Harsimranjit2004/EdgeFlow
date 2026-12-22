@@ -1,0 +1,20 @@
+# M1 model lifecycle evidence (ADR-0018)
+generated: 2026-12-22T02:50:01Z
+
+## unit test
+MODEL LIFECYCLE UNIT OK: manifest, registry, install, lifecycle, cache, transfers, compatibility
+exit=0
+
+## C11 public-ABI conformance test
+MODEL ABI OK: manifest=aa05617e89167bed8ccf7858823d52cd75c10fb918e3689343b6396afbd3b47e
+MODEL ABI OK: register/install/activate/lease/rollback/remove/cache/transfer/compat/reconcile passed
+exit=0
+
+## public ABI inventory
+public ABI: 47 EF_API declaration(s) in headers, 47 name(s) in inventory
+Public ABI inventory OK: 47 approved functions match the headers
+
+## full host suite
+Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
+100% tests passed, 0 tests failed out of 48
+Total Test time (real) =  52.64 sec
