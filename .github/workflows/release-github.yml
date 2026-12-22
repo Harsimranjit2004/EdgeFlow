@@ -79,7 +79,7 @@ jobs:
           npm test
           cd ../..
           python3 scripts/build_w15_release_assets.py \
-            --tag "$TAG" --require-tag --require-publish-ready \
+            --tag "$TAG" --require-tag --require-release-ready \
             --out-dir release-assets | tee release-assets.log
           cd release-assets && sha256sum -c SHA256SUMS
 
