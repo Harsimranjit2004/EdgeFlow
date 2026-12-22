@@ -14,6 +14,14 @@ export const EdgeFlowStatus = {
   timeout: 9,
   runtimeError: 10,
   internalError: 11,
+  conflict: 12,
+  pinned: 13,
+  integrity: 14,
+  stale: 15,
+  quota: 16,
+  untrusted: 17,
+  archiveRejected: 18,
+  busy: 19,
 } as const;
 
 export type EdgeFlowStatusCode = (typeof EdgeFlowStatus)[keyof typeof EdgeFlowStatus];
@@ -31,6 +39,14 @@ const STATUS_NAMES: Record<number, string> = {
   9: "timeout",
   10: "runtime_error",
   11: "internal_error",
+  12: "conflict",
+  13: "pinned",
+  14: "integrity",
+  15: "stale",
+  16: "quota",
+  17: "untrusted",
+  18: "archive_rejected",
+  19: "busy",
 };
 
 /** Canonical name for a status code; mirrors ef_status_string without needing the module. */
@@ -115,4 +131,20 @@ export interface NativeEdgeFlowModule {
   cancelRun(runHandle: number): Promise<void>;
   runResult(runHandle: number): Promise<Float32Array>;
   releaseRun(runHandle: number): Promise<void>;
+}
+
+/** SDK info and gated capability row (M14-A01 canonical surface v2). */
+export interface SdkInfo {
+  readonly sdkVersion: string;
+  readonly abiVersion: number;
+  readonly surfaceVersion: string;
+}
+
+export interface SdkCapability {
+  readonly domain: string;
+  readonly milestone: string;
+  readonly status: "verified" | "gated";
+  readonly cAbi: "verified";
+  readonly binding: "verified" | "gated";
+  readonly note: string;
 }

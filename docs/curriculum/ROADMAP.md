@@ -33,7 +33,7 @@ delivery split that decomposes M0 into eleven weeks of features.
 | M11 | [Reference Workload A](milestones/M11-reference-workload-a.md) | Real-time stream-based ML validation | `planned` |
 | M12 | [Reference Workload B](milestones/M12-reference-workload-b.md) | Request-based multi-model workflow validation | `planned` |
 | M13 | [Additional Runtime Adapters](milestones/M13-additional-runtime-adapters.md) | Core ML, LiteRT and justified runtime integrations | `planned` |
-| M14 | [Packaging, CLI and Documentation](milestones/M14-packaging-cli-docs.md) | SDK packaging, native integration, manifest tooling, docs | `planned` |
+| M14 | [Packaging, CLI and Documentation](milestones/M14-packaging-cli-docs.md) | SDK packaging, native integration, manifest tooling, docs | `done` (host-verified SDK v2 pilot slice, ADR-0028; physical device/expo dev build/registry Unverified; universal mobile NO-GO) |
 
 ## 2. Delivery decomposition of M0 (Implementation Plan)
 

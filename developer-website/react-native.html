@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TypeScript facade for custom development builds.">
+<meta name="keywords" content="react native expo typescript npm promise turbomodule development build">
+<title>React Native / Expo — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html" aria-current="page">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / React Native / Expo</p>
+<h1>React Native / Expo</h1>
+
+<section><p class="lede"><code>@edgeflow/react-native</code> 2.0.0 is a typed async-only facade over the approved C ABI. It is transport and typing only; all policy remains in core.</p><h2 id="what">What is in the package</h2><table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td><code>src/types.ts</code></td><td>Status codes 0–19, <code>EdgeFlowError</code>, <code>TensorSpec</code>, <code>RunState</code>, native module contract, SDK capability types</td></tr><tr><td><code>src/native.ts</code></td><td>Default TurboModule/NativeModule lookup; returns null outside RN / in Expo Go</td></tr><tr><td><code>src/index.ts</code></td><td><code>createEdgeFlow</code>, engine/predictor/run classes, <code>SDK_VERSION</code>, <code>CAPABILITY_REPORT</code></td></tr><tr><td><code>test/edgeflow.test.ts</code></td><td>19 host tests over a scripted native module</td></tr></tbody></table></section>
+<section><h2 id="usage">Usage (verified M0 workflow)</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — host contract tests</span><button class="copy" type="button">Copy</button></div><pre><code>import { createEdgeFlow, EdgeFlowError, CAPABILITY_REPORT } from "@edgeflow/react-native";
+
+const edgeflow = createEdgeFlow();
+if (!edgeflow.available) {
+  console.warn(edgeflow.loadError); // Expo Go or missing custom dev build
+} else {
+  console.log(edgeflow.sdkInfo); // { sdkVersion: "2.0.0", abiVersion: 1, ... }
+  console.log(edgeflow.capabilityReport()); // 11 rows; M1-M10 gated
+  const engine = await edgeflow.createEngine({ maxSessions: 4, storageRoot: "models" });
+  try {
+    const predictor = await engine.createPredictor("tinycnn");
+    try {
+      await predictor.warm();
+      const output = await predictor.predict(new Float32Array([1, 2]));
+      void output; // copied Float32Array
+    } finally { await predictor.close(); }
+  } finally { await engine.close(); }
+}</code></pre></div></section>
+<section><h2 id="expo">Expo and development builds</h2><ul><li>Expo Go cannot load arbitrary custom native modules. Use a custom development build / prebuild with the EdgeFlow native module.</li><li>The native module contract is async-only: every method returns a Promise, and long work runs on a native worker.</li><li>New Architecture / TurboModule shape is <strong>proposed</strong> until the native module target is generated for a development build; legacy <code>NativeModules</code> bridge is selectable later.</li><li>No development build was produced or device-run in this environment — <span class="badge unverified">Unverified</span>.</li></ul></section>
+<section><h2 id="lifecycle">Lifecycle &amp; events</h2><ol><li>Wrap every predictor/run in <code>try/finally</code> with <code>await close()</code>.</li><li>Repeated close is a no-op; calls on a closed wrapper reject locally with <code>invalid_handle</code>.</li><li>Unmount/hot-reload must close all handles; do not retain hidden handles in hooks.</li><li>Events in SDK v2 are pull-based diagnostics; no callback subscription surface is shipped.</li></ol></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

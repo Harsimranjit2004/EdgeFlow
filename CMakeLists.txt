@@ -1521,6 +1521,18 @@ target_link_libraries(edgeflow_reliability_abi_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowReliabilityAbiTest COMMAND edgeflow_reliability_abi_test)
 
 # M10-A01..A06 stream data plane unit/soak tests.
+# M14-A06 host CLI and manifest tooling (reuses core canonical manifest + SHA-256).
+add_executable(edgeflow_cli
+    core/tools/edgeflow_cli.cpp
+    core/src/model/model_manifest.cpp
+    core/src/model/sha256.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_cli PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_cli PRIVATE cxx_std_17)
 add_executable(edgeflow_stream_test
     tests/unit/test_stream.cpp
     core/src/stream/stream_engine.cpp

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Exact model/version/variant/digest pins — never latest.">
+<meta name="keywords" content="theory model identity version variant manifest digest pins trust">
+<title>Model Identity &amp; Version Pins — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html" aria-current="page">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Model Identity &amp; Version Pins</p>
+<h1>Model Identity &amp; Version Pins</h1>
+
+<section><p class="lede">A model reference is an exact identity, not a name that resolves to “latest”. EdgeFlow separates model artifact, manifest, contract and predictor specification versions.</p><h2 id="identity">Identity fields (M1/M2/M8)</h2><table><thead><tr><th>Field</th><th>Meaning</th><th>Safety rule</th></tr></thead><tbody><tr><td><code>model_id</code>, <code>version</code>, <code>variant</code></td><td>Manifest identity dimensions</td><td>Exact pin; no fallback or silent retarget</td></tr><tr><td><code>manifest_digest</code></td><td>SHA-256 of canonical <code>edgeflow.model.manifest.v1</code> bytes</td><td>Trust verdict binds to this exact digest</td></tr><tr><td><code>artifact.sha256</code>, size, path</td><td>Content identity of installed file</td><td>Streaming integrity verification; mismatch is <code>EF_INTEGRITY</code></td></tr><tr><td><code>contract</code> version/digest</td><td>M8 typed boundary contract</td><td>Separate from model version; canonical text round-trip</td></tr><tr><td><code>predictor_id</code>, <code>predictor_version</code></td><td>M8 named predictor specification</td><td>Distinct from provider; exact dependency resolution digest</td></tr></tbody></table></section>
+<section><h2 id="untrusted">Trust and integrity are different questions</h2><p>M2 answers <em>is this manifest signed by an app-pinned trusted root and fresh?</em> Integrity answers <em>do the bytes match the declared digest?</em> Neither implies the other. The CLI reports <code>authenticity=not_checked</code> and <code>integrity=unverified</code> until the corresponding work is actually run.</p><div class="sample"><div class="sample-head"><span class="badge verified">Verified — CLI output separates integrity and authenticity</span><button class="copy" type="button">Copy</button></div><pre><code>$ edgeflow-cli validate manifest --artifacts-dir dir --json
+{
+  "schema": "edgeflow.cli.v1",
+  "manifest": "valid",
+  "integrity": "manifest_and_artifacts_match",
+  "authenticity": "not_checked",
+  "runtime_compatibility": "unverified",
+  "operator_inventory": "unknown"
+}</code></pre></div></section>
+<section><h2 id="pins">Version pinning checklist</h2><ul><li>Pin model id, version, variant and manifest digest together.</li><li>Pin runtime id/capability snapshot; never assume a backend exists because a device is new.</li><li>Record resolution digest for M8 predictors; no “latest” lookup after compile.</li><li>Keep manifest schemas versioned; unknown critical fields reject.</li></ul></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

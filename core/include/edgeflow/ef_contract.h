@@ -11,11 +11,11 @@
 #ifndef EDGEFLOW_EF_CONTRACT_H
 #define EDGEFLOW_EF_CONTRACT_H
 
-#include "edgeflow/ef_model.h"
-#include "edgeflow/ef_runtime.h"
-#include "edgeflow/ef_status.h"
-#include "edgeflow/ef_trust.h"
-#include "edgeflow/ef_types.h"
+#include "ef_model.h"
+#include "ef_runtime.h"
+#include "ef_status.h"
+#include "ef_trust.h"
+#include "ef_types.h"
 
 #include <stddef.h>
 #include <stdint.h>

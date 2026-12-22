@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Install, prepare and predict in a clean development build.">
+<meta name="keywords" content="quickstart install react native android ios cli development build">
+<title>Quickstart — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html" aria-current="page">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Quickstart</p>
+<h1>Quickstart</h1>
+
+<p class="lede">This quickstart uses only the verified M0 workflow exposed by the M14 facade v2. Everything else is marked <span class="badge proposed">Proposed</span> or <span class="badge unverified">Unverified</span>.</p>
+<section>
+<h2 id="install">1. Choose your target</h2>
+<table><thead><tr><th>Target</th><th>Package</th><th>Build requirement</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>React Native / Expo</td><td><code>@edgeflow/react-native</code> 2.0.0</td><td>Custom development build (Expo Go cannot load custom native modules)</td><td><span class="badge verified">Host tests 19/19</span></td></tr>
+<tr><td>Android</td><td><code>dev.edgeflow.android</code> library</td><td>minSdk 26, JDK 17, Gradle 9.6</td><td><span class="badge verified">JVM tests</span> · <span class="badge unverified">Device</span></td></tr>
+<tr><td>iOS</td><td>SwiftPM <code>EdgeFlow</code></td><td>iOS 16+, Xcode 27.3, static <code>CEdgeFlow.xcframework</code></td><td><span class="badge verified">Host 22/22</span> · <span class="badge unverified">Device</span></td></tr>
+<tr><td>C</td><td><code>core/include/edgeflow/*.h</code></td><td>C11 / C++17, ABI v1</td><td><span class="badge verified">151/151</span></td></tr>
+</tbody></table>
+</section>
+<section>
+<h2 id="predict">2. Prepare and predict</h2>
+<div class="sample"><div class="sample-head"><span class="badge verified">Verified — React Native host contract</span><button class="copy" type="button">Copy</button></div>
+<pre><code>import { createEdgeFlow } from "@edgeflow/react-native";
+
+const edgeflow = createEdgeFlow();
+if (!edgeflow.available) throw new Error(edgeflow.loadError ?? "unavailable");
+
+const engine = await edgeflow.createEngine({ maxSessions: 4, storageRoot: "models" });
+try {
+  const predictor = await engine.createPredictor("tinycnn");
+  try {
+    await predictor.warm();
+    const input = new Float32Array([1, 2, 3, 4]);
+    const output = await predictor.predict(input); // copied Float32Array
+    console.log(output);
+  } finally {
+    await predictor.close(); // exactly once; repeat close is a no-op
+  }
+} finally {
+  await engine.close();
+}</code></pre></div>
+<p class="note">Standalone mobile packages register no ExecuTorch runtime in W7/M14 packages; <code>createPredictor</code> returns a typed <code>NOT_FOUND</code> error until a runtime is linked. Host tests cover the contract with scripted native modules and real C ABI host tests cover core status behavior.</p>
+</section>
+<section>
+<h2 id="labels">3. Read the labels</h2>
+<ul class="legend"><li><span class="badge verified">Verified</span> exercised by tests in this repository on host (JVM, Swift macOS, Node, C consumer).</li><li><span class="badge proposed">Proposed</span> planned or gated API; do not treat as copy/paste-ready.</li><li><span class="badge unverified">Unverified</span> requires physical device or provider evidence that was not available.</li></ul>
+</section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

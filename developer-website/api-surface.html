@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="SDK v2 nouns, methods, status table and gated capability rows.">
+<meta name="keywords" content="api surface sdk version status codes methods capability report gated">
+<title>API Surface — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html" aria-current="page">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / API Surface</p>
+<h1>API Surface</h1>
+
+<section><p class="lede">The canonical surface is <code>bindings/contract/public-surface.v2.json</code> (<code>edgeflow.sdk.surface.v2</code>, SDK <code>2.0.0</code>). It audits every C export and defines the curated facade.</p><h2 id="nouns">Public nouns</h2><table><thead><tr><th>Noun</th><th>Role</th><th>Exposed in v2</th></tr></thead><tbody><tr><td><code>EdgeFlow</code> / facade</td><td>Entry point, version, load state, engine creation, sdkInfo, capabilityReport</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>EdgeFlowEngine</code></td><td>Lifecycle owner; creates predictors</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>EdgeFlowPredictor</code></td><td>Specs, warm, predict, submit</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>EdgeFlowRun</code></td><td>Async execution poll/wait/cancel/result/release</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>EdgeFlowError</code>, <code>EdgeFlowResult</code></td><td>Typed status mapping (0–19)</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>SdkInfo</code>, <code>SdkCapability</code></td><td>Version pins and capability rows</td><td><span class="badge verified">Verified</span></td></tr><tr><td>Model/Trust/Runtime/Session/Scheduler/Pipeline/Telemetry/Contract/Reliability/Stream</td><td>Advanced C ABI domains</td><td><span class="badge proposed">Gated</span></td></tr></tbody></table></section>
+<section><h2 id="methods">Facade methods and C mappings</h2><table><thead><tr><th>Facade method family</th><th>C export mapping</th><th>Tests</th></tr></thead><tbody><tr><td>abiVersion / version / loadError</td><td><code>ef_abi_version</code>, <code>ef_version</code>, loader state</td><td>TS/Kotlin/Swift host</td></tr><tr><td>createEngine / engine.close</td><td><code>ef_engine_create</code>, <code>ef_engine_destroy</code></td><td>all three facades</td></tr><tr><td>createPredictor / warm / specs</td><td><code>ef_predictor_create</code>, <code>ef_predictor_warm</code>, <code>ef_predictor_input_spec</code>, <code>ef_predictor_output_spec</code></td><td>all three + Swift C ABI</td></tr><tr><td>predict</td><td><code>ef_predictor_predict</code> + <code>ef_buf_data</code>/<code>ef_buf_release</code></td><td>all three</td></tr><tr><td>submit / run.*</td><td><code>ef_predictor_submit</code>, <code>ef_run_poll</code>, <code>ef_run_wait</code>, <code>ef_run_cancel</code>, <code>ef_run_result</code>, <code>ef_run_release</code></td><td>all three</td></tr><tr><td>sdkVersion / capabilityReport</td><td>canonical surface constants (no hidden policy)</td><td>M14 SDK tests</td></tr></tbody></table></section>
+<section><h2 id="capabilities">Capability rows (11 domains)</h2><table><thead><tr><th>Domain</th><th>Milestone</th><th>C ABI</th><th>Language binding</th><th>Status</th></tr></thead><tbody>
+<tr><td>core</td><td>M0</td><td>verified</td><td>verified</td><td><span class="badge verified">verified</span></td></tr>
+<tr><td>models</td><td>M1</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>trust</td><td>M2</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>runtime</td><td>M3</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>sessions</td><td>M4</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>scheduler</td><td>M5</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>pipeline</td><td>M6</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>telemetry</td><td>M7</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>contracts_predictor</td><td>M8</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>reliability</td><td>M9</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+<tr><td>streaming</td><td>M10</td><td>verified</td><td>gated</td><td><span class="badge proposed">gated</span></td></tr>
+</tbody></table></section>
+<section><h2 id="status">Status code table</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — parity across all three facades and C enum</span><button class="copy" type="button">Copy</button></div><pre><code>0 OK · 1 INVALID_ARGUMENT · 2 INVALID_HANDLE · 3 OUT_OF_MEMORY · 4 NOT_FOUND
+5 NOT_SUPPORTED · 6 INVALID_STATE · 7 RESOURCE_EXHAUSTED · 8 CANCELLED · 9 TIMEOUT
+10 RUNTIME_ERROR · 11 INTERNAL_ERROR · 12 CONFLICT · 13 PINNED · 14 INTEGRITY
+15 STALE · 16 QUOTA · 17 UNTRUSTED · 18 ARCHIVE_REJECTED · 19 BUSY</code></pre></div><p>Language naming maps to canonical codes: TypeScript camelCase keys in <code>EdgeFlowStatus</code> and snake_case names via <code>statusNameFor</code>; Kotlin <code>EdgeFlowStatus.*</code>; Swift <code>EdgeFlowStatus.*</code>.</p></section>
+<section><h2 id="semver">Facade evolution</h2><ul><li>SDK 2.0.0 is additive-only within v2. C ABI remains v1 unchanged.</li><li>Deferred/gated domains must stay absent from callable APIs until bound and tested; unknown/unverified rows stay visible.</li><li>No raw pointers, no public C++ ABI, no duplicate core policy in facades.</li></ul></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

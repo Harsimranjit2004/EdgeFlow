@@ -19,6 +19,8 @@ import type {
   NativeEdgeFlowModule,
   NativeErrorPayload,
   RunStateValue,
+  SdkCapability,
+  SdkInfo,
   TensorSpec,
 } from "./types";
 
@@ -28,10 +30,30 @@ export type {
   NativeEdgeFlowModule,
   NativeErrorPayload,
   RunStateValue,
+  SdkCapability,
+  SdkInfo,
   TensorSpec,
 } from "./types";
 
+export const SDK_VERSION = "2.0.0";
+export const SURFACE_VERSION = "edgeflow.sdk.surface.v2";
+export const ABI_VERSION = 1;
 export const DEFAULT_TIMEOUT_MS = 30_000;
+
+/** Canonical capability matrix (M14-A01); only M0 is exposed in facade v2. */
+export const CAPABILITY_REPORT: readonly SdkCapability[] = [
+  { domain: "core", milestone: "M0", status: "verified", cAbi: "verified", binding: "verified", note: "Curated engine/predictor/run/buffer workflow." },
+  { domain: "models", milestone: "M1", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "trust", milestone: "M2", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "runtime", milestone: "M3", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "sessions", milestone: "M4", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "scheduler", milestone: "M5", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "pipeline", milestone: "M6", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "telemetry", milestone: "M7", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "contracts_predictor", milestone: "M8", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "reliability", milestone: "M9", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "streaming", milestone: "M10", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+];
 
 const MISSING_MODULE_MESSAGE =
   "EdgeFlow native module is not available. EdgeFlow requires a custom React Native / Expo " +
@@ -77,6 +99,9 @@ export interface EdgeFlowFacade {
   readonly version: string;
   readonly loadError: string | null;
   readonly available: boolean;
+  readonly sdkInfo: SdkInfo;
+  readonly sdkVersion: string;
+  capabilityReport(): readonly SdkCapability[];
   createEngine(options: EdgeFlowEngineOptions): Promise<EdgeFlowEngine>;
 }
 
@@ -102,6 +127,18 @@ class DefaultEdgeFlowFacade implements EdgeFlowFacade {
 
   get available(): boolean {
     return this.native !== null;
+  }
+
+  get sdkInfo(): SdkInfo {
+    return { sdkVersion: SDK_VERSION, abiVersion: ABI_VERSION, surfaceVersion: SURFACE_VERSION };
+  }
+
+  get sdkVersion(): string {
+    return SDK_VERSION;
+  }
+
+  capabilityReport(): readonly SdkCapability[] {
+    return CAPABILITY_REPORT.map((row) => ({ ...row }));
   }
 
   get abiVersion(): number {

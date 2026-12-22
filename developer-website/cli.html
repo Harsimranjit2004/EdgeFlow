@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Validate, inspect and digest canonical manifests with stable exit codes.">
+<meta name="keywords" content="cli manifest validate inspect digest sha256 integrity authenticity exit codes">
+<title>CLI &amp; Manifest Tooling — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html" aria-current="page">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / CLI &amp; Manifest Tooling</p>
+<h1>CLI &amp; Manifest Tooling</h1>
+
+<section><p class="lede"><code>edgeflow-cli</code> is a host tool that reuses core's canonical manifest parser and SHA-256 implementation. It never installs, downloads or executes models by default.</p><h2 id="commands">Commands</h2><table><thead><tr><th>Command</th><th>Purpose</th><th>Side effects</th></tr></thead><tbody><tr><td><code>validate &lt;manifest&gt; [--artifacts-dir DIR]</code></td><td>Strict canonical manifest validation; optional artifact size/SHA-256 verification</td><td>Read-only</td></tr><tr><td><code>inspect &lt;manifest&gt;</code></td><td>Structured manifest report (model id, version, variant, digest, ops, artifacts)</td><td>Read-only</td></tr><tr><td><code>digest &lt;manifest&gt;</code></td><td>Canonical manifest digest (SHA-256 of canonical bytes)</td><td>Read-only</td></tr></tbody></table><p>Flags: <code>--json</code> emits stable schema <code>edgeflow.cli.v1</code>; <code>--require-installable</code> exits 5 for multi-artifact manifests (M1 install supports single artifact).</p></section>
+<section><h2 id="exit">Stable exit codes</h2><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td>Command succeeded; unverified facts are reported honestly (integrity/authenticity/runtime compatibility may remain unverified/unknown)</td></tr><tr><td>2</td><td>Usage error</td></tr><tr><td>3</td><td>Manifest invalid (non-canonical, malformed, unknown critical key, bounds)</td></tr><tr><td>4</td><td>Artifact unreadable or size/SHA-256 mismatch</td></tr><tr><td>5</td><td>Unsupported multi-artifact install (<code>--require-installable</code>)</td></tr><tr><td>6</td><td>I/O error reading manifest</td></tr></tbody></table></section>
+<section><h2 id="example">Machine output example</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — M14 CLI fixture test</span><button class="copy" type="button">Copy</button></div><pre><code>$ ./build/edgeflow_cli validate tests/fixtures/m14/valid.manifest \
+    --artifacts-dir tests/fixtures/m14 --json
+{
+  "schema": "edgeflow.cli.v1",
+  "manifest": "valid",
+  "model_id": "m14.tinycnn",
+  "manifest_digest": "0910641bf72688745500b9bb08a54eff78c551ac44e2d608ee2930717ea496d8",
+  "integrity": "manifest_and_artifacts_match",
+  "authenticity": "not_checked",
+  "publisher_trust": "not_checked",
+  "runtime_compatibility": "unverified",
+  "operator_inventory": "unknown",
+  "install_support": "supported_single_artifact"
+}</code></pre></div><p>Integrity and authenticity are separate fields. Hash agreement never claims publisher authenticity; unknown operator inventory never prints “compatible”.</p></section>
+<section><h2 id="ci">CI usage</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — exit-code handling pattern</span><button class="copy" type="button">Copy</button></div><pre><code>set -e
+./build/edgeflow_cli validate model.manifest --artifacts-dir artifacts --json &gt; report.json
+# exit 0: valid (check integrity/runtime fields before promoting)
+# exit 3/4/5: fail the job; do not parse a success from partial output
+</code></pre></div></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

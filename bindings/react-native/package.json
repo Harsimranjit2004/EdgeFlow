@@ -1,8 +1,8 @@
 {
   "name": "@edgeflow/react-native",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Typed React Native / Expo facade over the approved EdgeFlow C ABI (W7-A04)",
+  "description": "Typed React Native / Expo facade over the approved EdgeFlow C ABI (M14 SDK v2)",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "files": [

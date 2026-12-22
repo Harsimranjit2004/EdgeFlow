@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Opaque handles, borrowed input, owned output, exactly-once release.">
+<meta name="keywords" content="theory abi ownership handles buffers release double release lifetime">
+<title>ABI &amp; Ownership — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html">Architecture Theory</a>
+<a href="theory-abi-ownership.html" aria-current="page">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / ABI &amp; Ownership</p>
+<h1>ABI &amp; Ownership</h1>
+
+<section><p class="lede">Ownership is the first thing to learn and the last thing to debug. The four rules below are enforced by core tests and mirrored by every wrapper.</p><h2 id="handles">Opaque handles</h2><ul><li>A handle (<code>ef_engine_t*</code>, <code>ef_predictor_t*</code>, <code>ef_run_t*</code>) is a map key in core — never a real object pointer and never dereferenced by a binding.</li><li>Each language wrapper owns one handle. <code>close()</code> releases it once and marks the wrapper closed locally.</li><li>Second <code>close()</code> is a no-op. Any call after close returns a local <code>INVALID_HANDLE</code> error without touching native code.</li><li>A handle from a different engine/process generation is rejected by core with a stable status, never undefined behavior.</li></ul></section>
+<section><h2 id="buffers">Buffers and outputs</h2><table><thead><tr><th>Object</th><th>Owner before call</th><th>Owner after call</th><th>Release rule</th></tr></thead><tbody><tr><td>Input tensor bytes</td><td>Caller</td><td>Caller (borrowed)</td><td>Caller frees; core copies as needed</td></tr><tr><td>Prediction output <code>ef_buf_t*</code></td><td>Core returns new handle</td><td>Caller</td><td><code>ef_buf_release</code> exactly once</td></tr><tr><td>Copied JS <code>Float32Array</code> / Kotlin <code>FloatArray</code> / Swift <code>[Float]</code></td><td>Facade</td><td>App</td><td>GC/ARC; valid after predictor closes</td></tr><tr><td>Model lease</td><td>Registry</td><td>Caller lease token</td><td><code>ef_model_lease_release</code> exactly once</td></tr><tr><td>Stream payload token (M10)</td><td>Stream manager</td><td>Consumer after pop</td><td><code>ef_stream_packet_release</code> once; double release explicit</td></tr></tbody></table></section>
+<section><h2 id="lifetime">Lifetime examples</h2><div class="sample"><div class="sample-head"><span class="badge verified">Verified — C ABI ownership test pattern</span><button class="copy" type="button">Copy</button></div><pre><code>ef_buf_t* out = NULL;
+ef_status_t s = ef_predictor_predict(predictor, &amp;input_desc, &amp;out);
+if (s == EF_OK) {
+    const void* data = NULL;
+    size_t size = 0;
+    if (ef_buf_data(out, &amp;data, &amp;size) == EF_OK) {
+        /* consume copied bytes; do not free data */
+    }
+    ef_buf_release(out); /* exactly one owner */
+}</code></pre></div><div class="sample"><div class="sample-head"><span class="badge verified">Verified — Swift copied output survives predictor close</span><button class="copy" type="button">Copy</button></div><pre><code>let result = try predictor.predict(input: [1, 2, 3, 4]).get()
+predictor.close()
+// `result` is a Swift [Float] copy; closing the predictor does not invalidate it.</code></pre></div></section>
+<section><h2 id="shutdown">Shutdown order</h2><ol><li>Stop issuing new work and cancel or wait owned runs.</li><li>Close runs, then predictors, then the engine (reverse creation order).</li><li>Release any retained buffers or stream payload tokens.</li><li>Do not retain handles past app teardown; closed wrappers must never be reused.</li></ol></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

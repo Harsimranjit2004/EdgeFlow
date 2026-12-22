@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(edgeflow_jni LANGUAGES CXX)
+project(edgeflow_jni LANGUAGES C CXX)
 
 # W7-A02 — JNI bridge over the approved EdgeFlow C ABI only (ADR-0011/0012).
 # Built with the Android NDK toolchain. The core library is configured in

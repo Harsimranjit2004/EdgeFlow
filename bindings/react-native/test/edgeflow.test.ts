@@ -8,6 +8,10 @@ import assert from "node:assert/strict";
 import {
   DEFAULT_TIMEOUT_MS,
   EdgeFlowError,
+  ABI_VERSION,
+  CAPABILITY_REPORT,
+  SDK_VERSION,
+  SURFACE_VERSION,
   EdgeFlowStatus,
   RunState,
   createEdgeFlow,
@@ -350,4 +354,57 @@ test("predict is asynchronous and does not block the JS thread", async () => {
   const output = await pending;
   assert.equal(started, 1);
   assert.equal(output[0], 3.75);
+});
+
+test("M14 SDK info and capability report expose only gated surface truth", () => {
+  const facade = createEdgeFlow(new FakeNativeModule());
+  assert.equal(SDK_VERSION, "2.0.0");
+  assert.equal(SURFACE_VERSION, "edgeflow.sdk.surface.v2");
+  assert.equal(ABI_VERSION, 1);
+  assert.equal(facade.sdkVersion, "2.0.0");
+  assert.deepEqual(facade.sdkInfo, {
+    sdkVersion: "2.0.0",
+    abiVersion: 1,
+    surfaceVersion: "edgeflow.sdk.surface.v2",
+  });
+  const report = facade.capabilityReport();
+  assert.equal(report.length, 11);
+  assert.equal(CAPABILITY_REPORT.length, 11);
+  assert.deepEqual(report.map((row) => row.milestone), [
+    "M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10",
+  ]);
+  assert.equal(report[0].status, "verified");
+  for (const row of report.slice(1)) {
+    assert.equal(row.status, "gated");
+    assert.equal(row.cAbi, "verified");
+    assert.equal(row.binding, "gated");
+  }
+});
+
+test("M14 additive status codes map names and errors without empty success", async () => {
+  const expected: Array<[number, string]> = [
+    [12, "conflict"], [13, "pinned"], [14, "integrity"], [15, "stale"],
+    [16, "quota"], [17, "untrusted"], [18, "archive_rejected"], [19, "busy"],
+  ];
+  for (const [code, name] of expected) {
+    assert.equal(statusNameFor(code), name);
+  }
+  const fake = new FakeNativeModule();
+  const facade = createEdgeFlow(fake);
+  fake.engineStatus = EdgeFlowStatus.untrusted;
+  fake.lastError = "signed manifest trust rejected";
+  const error = await expectRejection(facade.createEngine({ maxSessions: 1, storageRoot: "x" }));
+  assert.equal(error.status, 17);
+  assert.equal(error.statusName, "untrusted");
+  assert.equal(error.message, "signed manifest trust rejected");
+});
+
+test("M14 gated capability rows never imply callable language APIs", () => {
+  const facade = createEdgeFlow(new FakeNativeModule());
+  const gated = facade.capabilityReport().filter((row) => row.status === "gated");
+  assert.equal(gated.length, 10);
+  for (const row of gated) {
+    assert.equal(row.binding, "gated");
+    assert.match(row.note, /deferred/);
+  }
 });

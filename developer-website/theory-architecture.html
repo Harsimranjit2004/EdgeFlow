@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="One native core, one ABI, thin language facades.">
+<meta name="keywords" content="theory architecture core abi facade policy boundary layering">
+<title>Architecture Theory — EdgeFlow SDK v2</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="brand"><a href="index.html"><span class="logo" aria-hidden="true">EF</span> EdgeFlow SDK <span class="ver">v2.0.0</span></a></div>
+  <button id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+</header>
+<div class="layout">
+  <nav class="sidebar" aria-label="Site navigation">
+    <label class="search-label" for="site-search">Filter pages</label>
+    <input id="site-search" type="search" placeholder="Search docs…" autocomplete="off">
+    <div class="nav-links" id="nav-links">
+<a href="index.html">Overview</a>
+<a href="quickstart.html">Quickstart</a>
+<a href="theory-architecture.html" aria-current="page">Architecture Theory</a>
+<a href="theory-abi-ownership.html">ABI &amp; Ownership</a>
+<a href="theory-async-threading.html">Async &amp; Threading</a>
+<a href="theory-model-identity.html">Model Identity &amp; Version Pins</a>
+<a href="theory-runtime-capability.html">Runtime Capability Truthfulness</a>
+<a href="theory-errors-cancellation.html">Errors &amp; Cancellation</a>
+<a href="theory-streaming-observability.html">Streaming &amp; Observability</a>
+<a href="react-native.html">React Native / Expo</a>
+<a href="android-kotlin.html">Android / Kotlin</a>
+<a href="ios-swift.html">iOS / Swift</a>
+<a href="c-abi.html">C ABI</a>
+<a href="cli.html">CLI &amp; Manifest Tooling</a>
+<a href="examples.html">Examples</a>
+<a href="compatibility.html">Compatibility &amp; Release</a>
+<a href="troubleshooting.html">Troubleshooting</a>
+<a href="api-surface.html">API Surface</a>
+    </div>
+    <p class="nav-note">Offline docs · no external runtime · <span class="badge verified">Verified</span> / <span class="badge proposed">Proposed</span> / <span class="badge unverified">Unverified</span></p>
+  </nav>
+  <main id="main" class="content" tabindex="-1">
+    <p class="crumbs"><a href="index.html">Docs</a> / Architecture Theory</p>
+<h1>Architecture Theory</h1>
+
+<section><p class="lede">EdgeFlow keeps one policy core and many thin transports. Facades translate values and lifecycle; they never implement a parallel registry, scheduler or fallback policy.</p>
+<h2 id="layers">Layered architecture</h2>
+<div class="diagram" role="img" aria-label="App layer, facade layer, C ABI v1, Core policy modules, Runtime adapters"><div class="layer">App code (TS / Kotlin / Swift)</div><div class="arrow">▼ typed calls, no C++</div><div class="layer">Facade layer — values, errors, async wrappers, handle lifetimes</div><div class="arrow">▼ opaque handles, bounded structs</div><div class="layer strong">C ABI v1 — 151 additive exports, C11/C++17 clean</div><div class="arrow">▼ ownership and policy</div><div class="layer">Core — M0 engine · M1 models · M2 trust · M3 runtime · M4 sessions · M5 scheduler · M6 pipeline · M7 telemetry · M8 contracts · M9 reliability · M10 streaming</div><div class="layer small">Private runtime adapters — ExecuTorch host slice / standalone mobile core</div></div>
+</section>
+<section><h2 id="rules">Non-negotiable rules</h2><ol><li><strong>The public headers are the product.</strong> No <code>core/src/</code> types or vendor types appear in them; no public C++ ABI.</li><li><strong>No exception crosses the ABI.</strong> Every export wraps in the error boundary; a success clears the last error.</li><li><strong>Handles are tokens, never pointers.</strong> Wrappers keep them private and close exactly once.</li><li><strong>Borrowed input, owned output.</strong> Caller bytes are borrowed for the call; outputs are copied into EdgeFlow-owned buffers released by one owner.</li><li><strong>Additive evolution.</strong> New fields go at the end with a struct version bump; a signature change is a soname change.</li></ol></section>
+<section><h2 id="m14">Where M14 fits</h2><table><thead><tr><th>Layer</th><th>Version identity</th><th>Owner</th></tr></thead><tbody><tr><td>SDK surface / semantic facade</td><td><code>2.0.0</code> (<code>edgeflow.sdk.surface.v2</code>)</td><td>bindings + docs + release gate</td></tr><tr><td>C ABI</td><td>v1, 151 additive exports</td><td>core public headers + inventory check</td></tr><tr><td>Native runtime adapter</td><td>independent package/runtime pin (ExecuTorch 1.5.0 host)</td><td>adapter, private symbols</td></tr><tr><td>Model / contract / manifest schema</td><td>manifest v1, contract v1, etc.</td><td>core schemas</td></tr></tbody></table><p>The SDK version never silently retargets models or runtimes. Exact pins live in manifests and resolution records.</p></section>
+<section><h2 id="gated">Gated capability exposure</h2><p>M1–M10 gates pass on host and their C exports are shipped, but the M14 language facades expose only the curated M0 workflow plus diagnostic constants in v2. Advanced language APIs are advertised as <code>gated</code> in the canonical capability report. This prevents an app from calling an untested binding or claiming device support without evidence.</p></section>
+
+    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+  </main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

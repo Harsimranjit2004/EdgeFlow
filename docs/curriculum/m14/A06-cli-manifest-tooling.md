@@ -1,0 +1,5 @@
+# M14-A06 — CLI and Manifest Tooling
+**Status:** done host (ADR-0028) · **Binary:** `build/edgeflow_cli`
+- `core/tools/edgeflow_cli.cpp` links core's canonical `model_manifest` parser, canonical serializer/digest and SHA-256; no parallel manifest truth, no registry DB access, no download/install/run side effects.
+- Commands: `validate <manifest> [--artifacts-dir DIR] [--require-installable]`, `inspect`, `digest`; `--json` emits stable `edgeflow.cli.v1`; human output bounded. Exit codes documented: 0 success/unverified facts reported, 2 usage, 3 invalid manifest (non-canonical/malformed/unknown critical key), 4 artifact unreadable or size/digest mismatch, 5 multi-artifact install unsupported, 6 manifest I/O.
+- Fixtures: valid canonical manifest + tiny artifact, malformed schema, unknown critical key, multi-artifact canonical ordering, artifact mismatch. Output separates `integrity` (`manifest_and_artifacts_match`/`mismatch`/`unverified`) from `authenticity`/`publisher_trust` (`not_checked`), `runtime_compatibility` (`unverified`) and `operator_inventory` (`unknown`); unknown never prints compatible.
