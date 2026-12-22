@@ -37,7 +37,7 @@ REQUIRED_CASES = {
     "runtime_unavailable_explicit",
 }
 
-FORBIDDEN_PUBLIC_TOKENS = ("executorch", "ExecuTorch", "torch::executor", "et_program")
+FORBIDDEN_PUBLIC_TOKENS = ("executorch/", "executorch.h", "torch::", "ATen", "ExecuTorchAdapter", "et_program")
 
 COMPATIBILITY_ROWS = [
     ("tinycnn-1-fp32-pte-float32-cpu-caps", "Pass", "host arm64"),
@@ -138,13 +138,16 @@ def main() -> int:
     if code == 0 and "Public ABI inventory OK" not in inventory_output:
         failures.append("public ABI inventory check did not confirm OK")
 
-    # Public headers must stay runtime-neutral.
+    # Public headers must stay runtime-neutral. Comments may name the runtime
+    # in prose; the check strips comments and only inspects code/declarations.
     public_tokens_found: list[str] = []
     header_dir = ROOT / "core" / "include" / "edgeflow"
     for header in sorted(header_dir.glob("*.h")):
         text = header.read_text(errors="replace")
+        code = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        code = re.sub(r"//[^\n]*", "", code)
         for token in FORBIDDEN_PUBLIC_TOKENS:
-            if token in text:
+            if token in code:
                 public_tokens_found.append(f"{header.name}:{token}")
     if public_tokens_found:
         failures.append(f"runtime-specific token leaked into public headers: {public_tokens_found}")
