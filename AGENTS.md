@@ -15,21 +15,24 @@ Read these before starting work; they are the intent, while the code is the stat
 | `docs/curriculum/m0/w2/A0X-*.md` | One page per assignment: deliverables, acceptance criteria, evidence |
 | `docs/reference/` | Vendored **PROPOSED** upstream design docs — not normative; code and tests are |
 
-Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 (model life-cycle)
-and M2 (trust and integrity host/core slice) complete and merged to `main` (ADR-0018, ADR-0019; former
-branches `m1-model-lifecycle`, `m2-trust-integrity`).**
+Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 (model life-cycle),
+M2 (trust and integrity host/core slice), and M3 (runtime adapter host/core slice) complete and merged to
+`main` (ADR-0018, ADR-0019, ADR-0020; former branches `m1-model-lifecycle`, `m2-trust-integrity`,
+`m3-runtime-adapter`).**
 Host + emulator/simulator gates pass; iOS real-model E2E and physical-device feasibility pass on an
 iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`). **Open /
 Unverified:** Android real-model E2E (G13) and physical Android device feasibility (G15) remain
-Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1/M2 were delivered on
-host without a device, so they stay open and must be closed by Android device evidence before any
-Android support claim (carry forward to M3 or whenever hardware is available). Physical Android/iOS
-trust lanes for M2 are also Unverified (host arm64 only). Do not claim Android device/real-model or
-mobile trust-lane support. Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0019-m2-trust-integrity.md`; M0
-report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2}/`. Current host suite:
-`ctest` **50 / 50**, public ABI inventory **57 / 57** (M0 21 + M1 26 + M2 10 additive functions),
-M2 gate `python3 scripts/run_m2_trust_gate.py` PASS. **M1 model management** lives in
+Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1/M2/M3 were delivered
+on host without a device, so they stay open and must be closed by Android device evidence before any
+Android support claim (carry forward to M4 or whenever hardware is available). Physical Android/iOS
+trust lanes for M2 and M3 execution lanes (physical Android/iOS, emulators/simulators, Release and
+sanitizer-instrumented runtime archives, models beyond tinycnn) are also Unverified (host arm64 only).
+Do not claim Android device/real-model, mobile trust-lane or mobile runtime-adapter support. Contracts
+live in `docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0020-m3-runtime-adapter.md`;
+M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3}/`. Current host suite:
+`ctest` **53 / 53**, public ABI inventory **63 / 63** (M0 21 + M1 26 + M2 10 + M3 6 additive
+functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
+`python3 scripts/run_m3_runtime_gate.py` PASS. **M1 model management** lives in
 `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp` (5 additive
 status codes; facades remain on the frozen 21-function M0 boundary; multi-artifact install
 unsupported) with curriculum pages in `docs/curriculum/m1/`. **M2 trust & integrity** lives in
@@ -39,9 +42,20 @@ freshness/replay/rollback-epoch/clock floors with fail-closed corrupt state + ex
 streaming exact-size/SHA-256 integrity, hardened uncompressed ustar TAR bundle extraction,
 `ef_model_import_signed`; statuses `EF_UNTRUSTED`/`EF_ARCHIVE_REJECTED`; compressed archives and
 TUF/PKI out of scope) with pages in `docs/curriculum/m2/` and gate evidence in `docs/m2/` +
-`docs/evidence/m2/`. Remaining host-side follow-ups are documented scope notes (mobile binding/facade
-exposure of M1/M2 APIs, multi-artifact install, compressed archives); the FaceMesh example lives in
-`examples/facemesh-rn-app/` (`docs/examples/face-mesh.md`).
+`docs/evidence/m2/`. **M3 runtime adapter** lives in `core/include/edgeflow/ef_runtime.h`,
+`core/src/adapter/runtime_adapter.h`, `core/src/runtime/runtime_capabilities.{h,cpp}`,
+`core/src/adapter/executorch/executorch_runtime_adapter.{h,cpp}`,
+`core/src/adapter/runtime_provider.{h,cpp}`, `core/src/api/c_api_runtime.cpp` (internal adapter
+lifecycle seam + fake contract tests, provenance-bearing tri-state capability snapshot with canonical
+snapshot key/staleness/serialization, pinned model/runtime resolver `ef_runtime_resolve_model`
+requiring an M2 trust verdict for the exact manifest digest, and `ef_runtime_predictor_create`
+loading the exact pinned M1 artifact through the ExecuTorch adapter behind the existing M0 predictor
+path; operator inventory unknown/probe-needed, observed backend unknown, host arm64 only) with pages
+in `docs/curriculum/m3/` and gate evidence in `docs/m3/` + `docs/evidence/m3/`. Remaining host-side
+follow-ups are documented scope notes (mobile binding/facade exposure of M1/M2/M3 APIs, multi-artifact
+install, compressed archives, operator inventory extraction, large-model arena sizing, physical
+Android G13/G15); the FaceMesh example lives in `examples/facemesh-rn-app/`
+(`docs/examples/face-mesh.md`).
 
 ## Build and test
 

@@ -285,8 +285,11 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
     add_library(edgeflow_executorch_adapter STATIC
         core/src/adapter/executorch/executorch_adapter.cpp
         core/src/adapter/executorch/executorch_capabilities.cpp
+        core/src/adapter/executorch/executorch_capabilities_snapshot.cpp
         core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/executorch_runtime_adapter.cpp
         core/src/adapter/executorch/register_builtin.cpp
+        core/src/adapter/executorch/register_runtime.cpp
     )
     add_library(edgeflow::executorch_adapter ALIAS edgeflow_executorch_adapter)
     target_compile_features(edgeflow_executorch_adapter PRIVATE cxx_std_17)
@@ -653,6 +656,83 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
             ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
     )
     set_tests_properties(EdgeFlowExecuTorchCompatibilityIntegrationTest PROPERTIES TIMEOUT 120)
+
+    # M3-A04/A05 — runtime adapter conformance through the public C ABI: real
+    # ExecuTorch adapter behind the M3 RuntimeAdapter seam, capability
+    # provenance, pinned M1 resolution with M2 trust verdicts, and TinyCNN
+    # execution through ef_runtime_predictor_create + ef_predictor_predict.
+    add_executable(edgeflow_runtime_abi_test
+        tests/conformance/test_runtime_abi.c
+        tests/fixtures/runtime_test_support.cpp
+        core/src/adapter/runtime_provider.cpp
+        core/src/adapter/runtime_adapter_bridge.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_capabilities.cpp
+        core/src/adapter/executorch/executorch_capabilities_snapshot.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/executorch_runtime_adapter.cpp
+        core/src/adapter/executorch/register_runtime.cpp
+        core/src/api/c_api.cpp
+        core/src/api/c_api_buf.cpp
+        core/src/api/c_api_model.cpp
+        core/src/api/c_api_trust.cpp
+        core/src/api/c_api_runtime.cpp
+        core/src/api/c_api_predictor.cpp
+        core/src/api/c_api_run.cpp
+        core/src/buffer/output_owner.cpp
+        core/src/compat/compatibility.cpp
+        core/src/engine/version.cpp
+        core/src/model/model_manifest.cpp
+        core/src/model/model_registry.cpp
+        core/src/model/sha256.cpp
+        core/src/runtime/runtime_capabilities.cpp
+        core/src/trust/archive.cpp
+        core/src/trust/ed25519.cpp
+        core/src/trust/integrity.cpp
+        core/src/trust/trust_store.cpp
+        core/src/trust/trust_verify.cpp
+        core/src/trust/third_party/tweetnacl.c
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_runtime_abi_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_compile_definitions(edgeflow_runtime_abi_test PRIVATE
+        EDGEFLOW_EXECUTORCH_VERSION="${EDGEFLOW_EXECUTORCH_VERSION}"
+        EDGEFLOW_EXECUTORCH_COMMIT="${EDGEFLOW_EXECUTORCH_COMMIT}"
+    )
+    target_link_libraries(edgeflow_runtime_abi_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_runtime_abi_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_runtime_abi_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    set_target_properties(edgeflow_runtime_abi_test PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+    )
+    add_test(NAME EdgeFlowRuntimeAbiTest
+        COMMAND edgeflow_runtime_abi_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
+    )
+    set_tests_properties(EdgeFlowRuntimeAbiTest PROPERTIES TIMEOUT 180)
 endif()
 
 add_executable(edgeflow_tests tests/test_edgeflow.cpp)
@@ -748,6 +828,38 @@ add_test(NAME EdgeFlowModelLifecycleTest COMMAND edgeflow_model_lifecycle_test)
 # ---------------------------------------------------------------------------
 # M2 — Trust and integrity (ADR-0019).
 # ---------------------------------------------------------------------------
+# M3-A01/A04 — internal RuntimeAdapter seam contract, fake adapter lifecycle,
+# error/cleanup/ownership rules, bridge and provider registration.
+add_executable(edgeflow_runtime_adapter_test
+    tests/unit/test_runtime_adapter.cpp
+    core/src/adapter/runtime_provider.cpp
+    core/src/adapter/runtime_adapter_bridge.cpp
+    core/src/buffer/buffer.cpp
+    core/src/tensor/dtype.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_runtime_adapter_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_runtime_adapter_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_runtime_adapter_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowRuntimeAdapterUnitTest COMMAND edgeflow_runtime_adapter_test)
+
+# M3-A02 — capability provenance validation, canonical serialization and
+# snapshot staleness (runtime-neutral internal helpers).
+add_executable(edgeflow_runtime_capabilities_test
+    tests/unit/test_runtime_capabilities.cpp
+    core/src/runtime/runtime_capabilities.cpp
+    core/src/model/sha256.cpp
+)
+target_include_directories(edgeflow_runtime_capabilities_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_runtime_capabilities_test PRIVATE cxx_std_17)
+add_test(NAME EdgeFlowRuntimeCapabilitiesUnitTest COMMAND edgeflow_runtime_capabilities_test)
+
 add_executable(edgeflow_trust_integrity_test
     tests/unit/test_trust_integrity.cpp
     core/src/trust/ed25519.cpp
