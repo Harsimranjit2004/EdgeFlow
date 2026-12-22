@@ -90,6 +90,7 @@ jobs:
           set -euo pipefail
           gh release create "$TAG" \
             release-assets/*.tgz \
+            release-assets/*.tar.gz \
             release-assets/SHA256SUMS \
             release-assets/release-manifest.json \
             --verify-tag \

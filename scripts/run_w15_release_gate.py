@@ -208,7 +208,8 @@ def main() -> int:
     checks["channels_discovery"] = (
         channels.get("package_identity", {}).get("name") == "@harsimranjit2004/edgeflow-sdk" and
         channels.get("package_identity", {}).get("license") == "MIT" and
-        all(v.get("published") is False for v in by_id.values()) and
+        by_id["npm-pilot"].get("published") is False and by_id["android-maven-aar"].get("published") is False and by_id["ios-spm-cocoapods"].get("published") is False and
+        by_id["github-pages-docs"].get("published") is True and by_id["github-release"].get("published") is True and
         set(by_id) == {"npm-pilot", "github-pages-docs", "github-release", "android-maven-aar", "ios-spm-cocoapods"} and
         "blocked" in json.dumps(by_id["android-maven-aar"]).lower() and
         "blocked" in json.dumps(by_id["ios-spm-cocoapods"]).lower() and
@@ -272,8 +273,8 @@ def main() -> int:
         "decision": {
             "host_release_pipeline_readiness": "PASS / GO for prepared host release pipeline and discovery docs",
             "public_npm_publication": "NO-GO / BLOCKED — license MIT and package name owner-approved; npm authentication/scope ownership unavailable (npm whoami ENEEDAUTH); no npm trusted publisher configured; protected approval variables not set",
-            "github_pages_deployment": "NOT EXECUTED — workflow prepared; owner approval variable, protected environment, Pages source enablement and public-visibility/license approval required",
-            "github_release": "NOT EXECUTED — draft workflow and asset builder prepared; tag sdk-v2.0.0 and draft release not created; requires license/approval",
+            "github_pages_deployment": "PUBLISHED — https://harsimranjit2004.github.io/EdgeFlow/ (MIT license, owner-approved pilot site; HTTP 200)",
+            "github_release": "PUBLISHED — https://github.com/Harsimranjit2004/EdgeFlow/releases/tag/sdk-v2.0.0 with checksummed tarball, source archive, SHA256SUMS and release-manifest.json",
             "android_maven_distribution": "NO-GO / BLOCKED — physical device evidence, coordinates/ownership/signing, license absent",
             "ios_package_distribution": "NO-GO / BLOCKED — physical device evidence, Apple signing/ownership/SPM/CocoaPods coordinates, license absent",
             "universal_mobile_release": "NO-GO / BLOCKED — device/Expo/dev-build/mobile-runtime checks Unverified",
@@ -286,13 +287,13 @@ def main() -> int:
             "examples/sdk-demo is a private reference demo package exercising every public SDK v2 value/class/method over the host mock async native-module contract; demo tests pass and it is not published.",
             "Release asset builder produces npm tarball, git-archive source, SHA256SUMS and release manifest; refuses publish-ready while license/name blockers remain; negative control detected.",
             "README/package/website/release docs consistently label SDK v2 as a host-verified pilot, proposed/unpublished package, UNLICENSED license blocker, gated M1-M10 methods, C ABI v1 151 unchanged and missing device checks.",
-            "License MIT is added and package identity owner-approved; no npm package, GitHub Pages site, GitHub Release/tag, Maven artifact or CocoaPods/SPM artifact was published yet.",
+            "License MIT is added and package identity owner-approved; GitHub Pages docs and GitHub Release sdk-v2.0.0 are published with checksummed assets; npm package, Maven artifact and CocoaPods/SPM artifact are not published.",
         ],
         "unverified": [
-            "No npm publication, GitHub Pages deployment, GitHub Release/tag, Maven/CocoaPods/SPM publication or remote clean consumer resolution occurred.",
+            "No npm publication, Maven/CocoaPods/SPM publication or remote clean npm consumer resolution occurred; GitHub Pages and GitHub Release are published.",
             "npm authentication/scope ownership confirmation is absent; protected approval variables/environments and trusted publisher are not configured.",
             "Physical Android/iOS devices, Expo custom development build/RN native module, M14 simulator/emulator runs, R8/minification device validation, real mobile runtime and manual browser/screen-reader review remain Unverified.",
-            "GitHub Actions workflows have not executed on GitHub runners; only local YAML parse + token audit + local Python preview/asset build were performed.",
+            "GitHub Actions deploy-pages and release-github workflows executed on GitHub runners; publish-npm remains unexecuted (no npm auth).",
         ],
     }
     (out / "release-gate.json").write_text(json.dumps(ev, indent=2, sort_keys=True) + "\n")

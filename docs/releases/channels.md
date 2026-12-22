@@ -18,9 +18,9 @@ C ABI v1 **151** additive exports, `ctest` 67/67, M14 gate 16/16; see
 
 | Channel | Artifact | Prepared | Published | Blockers |
 |---|---|---|---|---|
-| npm pilot | `bindings/react-native` tarball (README, package.json, `dist/src` JS+d.ts) | audit + `publish-npm.yml` | **No** | LICENSE/UNLICENSED; npm auth/scope ownership; owner approval; `NPM_PUBLISH_APPROVED` variable + protected `npm-publish` environment |
-| GitHub Pages docs | `developer-website/` 19 static pages + sitemap/robots | generator + `deploy-pages.yml` | **No** (Pages not enabled) | owner public-visibility/license approval; `W15_PAGES_APPROVED`; Pages source set to GitHub Actions |
-| GitHub Release | tag `sdk-v2.0.0`, npm tarball, source tar.gz, SHA256SUMS, release-manifest.json | asset builder + `release-github.yml` | **No** (no tag/draft created) | license/approval; `W15_RELEASE_APPROVED`; protected `release` environment; draft created only from tagged commit |
+| npm pilot | `bindings/react-native` tarball (README, LICENSE, package.json, `dist/src` JS+d.ts) | audit + `publish-npm.yml` | **No** | npm auth/scope ownership; `NPM_PUBLISH_APPROVED` variable + protected `npm-publish` environment |
+| GitHub Pages docs | `developer-website/` 19 static pages + sitemap/robots | generator + `deploy-pages.yml` | **Yes** — https://harsimranjit2004.github.io/EdgeFlow/ | none (MIT license, owner-approved pilot) |
+| GitHub Release | tag `sdk-v2.0.0`, npm tarball, source tar.gz, SHA256SUMS, release-manifest.json | asset builder + `release-github.yml` | **Yes** — https://github.com/Harsimranjit2004/EdgeFlow/releases/tag/sdk-v2.0.0 | none (pilot release with checksummed assets) |
 | Android Maven/AAR | local `dev.edgeflow.android` AAR | local host AAR | **No** | physical Android device gates, Maven coordinates/ownership/signing, license |
 | iOS SwiftPM/CocoaPods | local SwiftPM + xcframework | local host build | **No** | physical iOS device gates, Apple distribution identity/signing/coordinates, license |
 

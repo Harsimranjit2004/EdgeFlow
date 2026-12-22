@@ -8,8 +8,7 @@
       "artifact": "bindings/react-native tarball",
       "blockers": [
         "npm authentication unavailable (npm whoami ENEEDAUTH)",
-        "npm scope ownership unconfirmed",
-        "protected environment/workflow approval variables not configured"
+        "npm scope ownership unconfirmed"
       ],
       "id": "npm-pilot",
       "published": false,
@@ -18,24 +17,21 @@
     },
     {
       "artifact": "developer-website/ (19 static pages)",
-      "blockers": [
-        "Pages source not enabled",
-        "approval variable/environment not configured"
-      ],
+      "blockers": [],
       "id": "github-pages-docs",
-      "published": false,
-      "status": "prepared_not_deployed",
+      "published": true,
+      "status": "deployed",
+      "url": "https://harsimranjit2004.github.io/EdgeFlow/",
       "workflow": ".github/workflows/deploy-pages.yml"
     },
     {
       "artifact": "sdk-v2.0.0 tag + checksummed npm tarball + source archive + SHA256SUMS + release-manifest.json",
-      "blockers": [
-        "tag not created",
-        "approval variable/environment not configured"
-      ],
+      "blockers": [],
       "id": "github-release",
-      "published": false,
-      "status": "prepared_not_created",
+      "notes": "published with checksummed npm tarball, source archive, SHA256SUMS, release-manifest.json",
+      "published": true,
+      "status": "published_pilot_release",
+      "url": "https://github.com/Harsimranjit2004/EdgeFlow/releases/tag/sdk-v2.0.0",
       "workflow": ".github/workflows/release-github.yml"
     },
     {
@@ -73,8 +69,7 @@
   "owner_decisions_required": [
     "confirm npm scope ownership while logged in",
     "configure npm trusted publishing or reviewed token",
-    "set protected environments + repository variables NPM_PUBLISH_APPROVED/W15_PAGES_APPROVED/W15_RELEASE_APPROVED",
-    "enable GitHub Pages (GitHub Actions source)",
+    "set NPM_PUBLISH_APPROVED + protected npm-publish environment",
     "physical-device checks before Maven/CocoaPods/SPM publication"
   ],
   "package_identity": {
