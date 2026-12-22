@@ -55,6 +55,8 @@ class Collector(HTMLParser):
                     continue
                 if tag == "meta":
                     continue
+                if tag == "a" and a[attr].startswith(("https://www.npmjs.com/package/@harsimranjit/edgeflow-sdk", "https://github.com/Harsimranjit2004/EdgeFlow")):
+                    continue
                 self.ext.append(f"<{tag} {attr}={a[attr]}>")
         if tag in ("iframe", "frame", "object", "embed"): self.devtags += 1
     def handle_endtag(self, tag):
@@ -105,6 +107,8 @@ for rel in REQUIRED:
             check(f'id="{frag}"' in dest.read_text(), f"{rel}: broken fragment {target}")
     for href in re.findall(r'<a[^>]+href="([^"]+)"', html):
         if href.startswith(("http:", "https:", "//")):
+            if href.startswith(("https://www.npmjs.com/package/@harsimranjit/edgeflow-sdk", "https://github.com/Harsimranjit2004/EdgeFlow")):
+                continue
             check(False, f"{rel}: external link {href}")
         elif href.endswith(".html"):
             check((SITE / href).is_file(), f"{rel}: broken page link {href}")
@@ -123,7 +127,7 @@ for lang, terms in {
     "react-native.html": ["Expo Go", "development build", "capabilityReport", "closed"],
     "android-kotlin.html": ["Executor", "JNI", "AAR", "Unverified", "minSdk"],
     "ios-swift.html": ["XCFramework", "DispatchQueue", "Unverified", "CEdgeFlow"],
-    "package.html": ["@harsimranjit/edgeflow-sdk", "MIT", "Not published", "github.io/EdgeFlow"],
+    "package.html": ["@harsimranjit/edgeflow-sdk", "MIT", "Published on npm", "github.io/EdgeFlow"],
     "c-abi.html": ["151", "C11", "ef_engine_create", "struct_size"],
     "cli.html": ["edgeflow.cli.v1", "exit", "authenticity", "unverified"],
     "theory-streaming-observability.html": ["GAP", "payload_token", "disabled by default", "bounded"],

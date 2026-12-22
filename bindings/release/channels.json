@@ -6,12 +6,14 @@
   "channels": [
     {
       "artifact": "bindings/react-native tarball",
-      "blockers": [
-        "npm publish requires 2FA OTP or trusted publisher configuration; CLI logged in as harsimranjit without bypass token"
-      ],
+      "blockers": [],
       "id": "npm-pilot",
-      "published": false,
-      "status": "prepared_license_ok_blocked_npm_auth",
+      "integrity": "sha512-nRG87adTIhvgDz7MhpAi7kJWQU/PLSebj7jq7UhPEATE9RgmTmfwPRaV+b0GTz2oifouPGDeoWd51D7IirE9OA==",
+      "published": true,
+      "published_version": "2.0.0",
+      "shasum": "5a36fb49cba727f46db50ca46593fbafd5f80d1f",
+      "status": "published_pilot",
+      "url": "https://www.npmjs.com/package/@harsimranjit/edgeflow-sdk",
       "workflow": ".github/workflows/publish-npm.yml"
     },
     {
@@ -55,6 +57,10 @@
     }
   ],
   "decision_date": "2026-12-22",
+  "future_publish_requirements": [
+    "interactive security-key approval (or trusted publisher configured on npm once package exists)",
+    "protected npm-publish environment + NPM_PUBLISH_APPROVED variable for workflow"
+  ],
   "immutable_source_policy": "Release assets are built only from the exact tag commit; tag must match HEAD; draft release uploaded from tagged commit with SHA256SUMS and release-manifest.json; no locally rebuilt binary may be uploaded.",
   "missing_device_checks": [
     "physical Android device",
@@ -77,7 +83,7 @@
     "name": "@harsimranjit/edgeflow-sdk",
     "public_access": "owner_approved_public_pilot; npm publish blocked pending registry auth/scope confirmation",
     "registry_lookup": "npm view returned 404 on unauthenticated host; npm whoami returned ENEEDAUTH (ownership cannot be confirmed while logged out)",
-    "status": "owner_created_npm_account_harsimranjit; login active; publish blocked by 2FA/trusted-publisher requirement"
+    "status": "published_npm_2_0_0_under_owner_scope_@harsimranjit"
   },
   "public_surface_scope": "Host-verified SDK v2 pilot: M0 workflow facades, local packaging, CLI and docs only. M1-M10 language facades gated; physical device, Expo dev build/RN native module, M14 simulator/emulator, registry publication and manual browser/screen-reader review Unverified.",
   "rollback_steps": [

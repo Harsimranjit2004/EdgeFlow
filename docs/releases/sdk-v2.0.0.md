@@ -1,6 +1,6 @@
 # EdgeFlow SDK v2.0.0 — host-verified pilot (release notes draft)
 
-> **Status: GitHub Release published for tag `sdk-v2.0.0` as host-verified pilot; npm package NOT PUBLISHED.** Package identity
+> **Status: npm package @harsimranjit/edgeflow-sdk@2.0.0 PUBLISHED; GitHub Release published for tag `sdk-v2.0.0` as host-verified pilot.** Package identity
 > `@harsimranjit/edgeflow-sdk` is owner-approved for the pilot; license is **MIT**
 > (`LICENSE`, Copyright 2026 Harsimranjit Singh). npm authentication/scope
 > confirmation is still required before public npm publication. GitHub Pages and

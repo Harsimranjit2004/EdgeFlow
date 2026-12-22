@@ -71,7 +71,7 @@
       "version": "2.0.0"
     },
     "react_native": {
-      "distribution": "public npm pilot prepared but NOT published; owner approved MIT license and package name; npm authentication/scope ownership still unconfirmed",
+      "distribution": "published on npm as @harsimranjit/edgeflow-sdk@2.0.0 (https://www.npmjs.com/package/@harsimranjit/edgeflow-sdk); pilot only",
       "license": "MIT",
       "name": "@harsimranjit/edgeflow-sdk",
       "path": "bindings/react-native",

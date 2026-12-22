@@ -1,12 +1,11 @@
 # EdgeFlow release documentation (W15)
 
 Public-distribution status for the **M14 host-verified SDK v2 pilot**. Current status:
+**npm package `@harsimranjit/edgeflow-sdk@2.0.0` is published** (https://www.npmjs.com/package/@harsimranjit/edgeflow-sdk),
 **GitHub Pages docs are deployed** (https://harsimranjit2004.github.io/EdgeFlow/) and
 **GitHub Release `sdk-v2.0.0` is published** with checksummed artifacts
-(https://github.com/Harsimranjit2004/EdgeFlow/releases/tag/sdk-v2.0.0). **npm registry
-publication remains BLOCKED** (2FA OTP/trusted-publisher configuration required) and mobile
-binary channels remain blocked by missing physical-device evidence and distribution
-ownership.
+(https://github.com/Harsimranjit2004/EdgeFlow/releases/tag/sdk-v2.0.0). Mobile binary
+channels remain blocked by missing physical-device evidence and distribution ownership.
 
 | Document | Purpose |
 |---|---|
