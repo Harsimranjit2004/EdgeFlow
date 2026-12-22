@@ -131,6 +131,56 @@ export interface NativeEdgeFlowModule {
   cancelRun(runHandle: number): Promise<void>;
   runResult(runHandle: number): Promise<Float32Array>;
   releaseRun(runHandle: number): Promise<void>;
+  /** Native live-metrics snapshot; optional because host/fake modules may omit it. */
+  getLiveStats?(): Promise<LiveMetrics>;
+}
+
+/** Measured native live-stream metrics from the packaged reference camera view. */
+export interface LiveMetrics {
+  readonly queueCapacity: number;
+  readonly cameraFrames: number;
+  readonly processedFrames: number;
+  readonly queueDrops: number;
+  readonly queueHighWater: number;
+  readonly queueDepth: number;
+  readonly staleResults: number;
+  readonly staleThresholdMs: number;
+  readonly predictErrors: number;
+  readonly lastResultSeq: number;
+  readonly lastCaptureTimestampMs: number;
+  readonly lastAgeMs: number;
+  readonly footprintMB: number;
+  readonly cameraFps: number;
+  readonly inferFps: number;
+  readonly renderFps: number;
+  readonly inferMs: number;
+  readonly e2eMs: number;
+  readonly inferP50Ms: number;
+  readonly inferP95Ms: number;
+  readonly inferP99Ms: number;
+  readonly e2eP50Ms: number;
+  readonly e2eP95Ms: number;
+  readonly e2eP99Ms: number;
+  readonly renderFrames: number;
+  readonly faceDetected: boolean;
+  readonly presence: number;
+  readonly streamState: string;
+  readonly lastError: string;
+  readonly samples: number;
+}
+
+/** Bundled FaceMesh reference model metadata (no registry/trust verification is implied). */
+export interface BundledFaceMeshModel {
+  readonly name: string;
+  readonly version: string;
+  readonly source: string;
+  readonly license: string;
+  readonly sizeBytes: number;
+  readonly sha256: string;
+  readonly input: string;
+  readonly output: string;
+  readonly trustStatus: string;
+  readonly runtime: string;
 }
 
 /** SDK info and gated capability row (M14-A01 canonical surface v2). */

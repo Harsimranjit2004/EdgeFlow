@@ -45,3 +45,9 @@ examples/facemesh-rn-app/android/
 examples/facemesh-rn-app/ios/
 examples/facemesh-rn-app/assets/models/*.pte
 examples/sdk-demo/node_modules/
+
+# local devcheck copy for unpublished SDK builds
+examples/edgeflow-lens-devcheck/
+
+# npm pack output
+bindings/react-native/*.tgz

@@ -1,14 +1,18 @@
 {
   "name": "@harsimranjit/edgeflow-sdk",
-  "version": "2.0.0",
+  "version": "2.3.0",
   "private": false,
-  "description": "EdgeFlow SDK v2 host-verified pilot \u2014 typed React Native/Expo facade over the frozen C ABI v1 (151 additive exports); not a universal mobile release",
+  "description": "EdgeFlow SDK v2.3 iOS native module + React Native/Expo facade over frozen C ABI v1: M0 engine/predictor/run, M1 model lifecycle, M2 signed trust, M3 runtime resolution (EdgeFlowModel), FaceMesh reference camera view",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "files": [
     "dist/src/**/*.js",
     "dist/src/**/*.d.ts",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "native/ios/**",
+    "plugins/**",
+    "app.plugin.js"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -57,5 +61,13 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
   }
 }

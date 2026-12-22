@@ -42,16 +42,43 @@ fetch_et threadpool e036395eadd549dba201e5a9660976cabf978d54e8972d5c37d799d3859e
 torch_dir=$("$python" -c "import torch, pathlib; print(pathlib.Path(torch.__file__).parent)")
 
 core_sources=(
+    # --- M0 core + API ---
     core/src/api/c_api.cpp
     core/src/api/c_api_buf.cpp
     core/src/api/c_api_predictor.cpp
     core/src/api/c_api_run.cpp
+    # --- M1–M10 additive C ABI ---
+    core/src/api/c_api_model.cpp
+    core/src/api/c_api_trust.cpp
+    core/src/api/c_api_runtime.cpp
+    core/src/api/c_api_session.cpp
+    core/src/api/c_api_scheduler.cpp
+    core/src/api/c_api_pipeline.cpp
+    core/src/api/c_api_telemetry.cpp
+    core/src/api/c_api_contract.cpp
+    core/src/api/c_api_contract_predictor.cpp
+    core/src/api/c_api_reliability.cpp
+    core/src/api/c_api_stream.cpp
     core/src/buffer/buffer.cpp
     core/src/buffer/output_owner.cpp
     core/src/compat/compatibility.cpp
     core/src/compat/requirements.cpp
     core/src/compat/rules.cpp
     core/src/compat/resolver.cpp
+    core/src/contract/contract_engine.cpp
+    core/src/contract/predictor_registry.cpp
+    core/src/model/model_manifest.cpp
+    core/src/model/model_registry.cpp
+    core/src/model/sha256.cpp
+    core/src/trust/ed25519.cpp
+    core/src/trust/integrity.cpp
+    core/src/trust/archive.cpp
+    core/src/trust/trust_verify.cpp
+    core/src/trust/trust_store.cpp
+    core/src/trust/third_party/tweetnacl.c
+    core/src/runtime/runtime_capabilities.cpp
+    core/src/reliability/reliability.cpp
+    core/src/stream/stream_engine.cpp
     core/src/resource/accounting.cpp
     core/src/resource/budget.cpp
     core/src/resource/eviction.cpp
@@ -65,12 +92,27 @@ core_sources=(
     core/src/execution/execution_dispatcher.cpp
     core/src/predictor/predictor.cpp
     core/src/run/run.cpp
+    core/src/scheduler/scheduler.cpp
+    core/src/scheduler/scheduler_policy.cpp
+    core/src/scheduler/scheduler_tokens.cpp
+    core/src/pipeline/pipeline_compiler.cpp
+    core/src/pipeline/pipeline_router.cpp
+    core/src/pipeline/pipeline_executor.cpp
+    core/src/telemetry/telemetry_hub.cpp
+    core/src/session/session_manager.cpp
+    core/src/session/session_tokens.cpp
     core/src/tensor/dtype.cpp
     core/src/tensor/tensor_validation.cpp
+    core/src/adapter/runtime_provider.cpp
+    core/src/adapter/runtime_adapter_bridge.cpp
+    # --- ExecuTorch adapter + builtin resolver/runtime provider ---
     core/src/adapter/executorch/executorch_adapter.cpp
     core/src/adapter/executorch/executorch_capabilities.cpp
+    core/src/adapter/executorch/executorch_capabilities_snapshot.cpp
     core/src/adapter/executorch/executorch_error.cpp
+    core/src/adapter/executorch/executorch_runtime_adapter.cpp
     core/src/adapter/executorch/register_builtin.cpp
+    core/src/adapter/executorch/register_runtime.cpp
 )
 
 includes=(
@@ -88,14 +130,21 @@ build_slice() {
     local dir="$out/$name"
     rm -rf "$dir/obj"
     mkdir -p "$dir/obj"
+    local et_commit
+    et_commit=$(tr -d '[:space:]' < "$root/docs/evidence/m0-executorch-commit.txt")
     local flags=(-std=c++17 -O2 -DNDEBUG -fvisibility=hidden -fvisibility-inlines-hidden
+        -DEDGEFLOW_EXECUTORCH_VERSION='"1.5.0"'
+        -DEDGEFLOW_EXECUTORCH_COMMIT="\"$et_commit\""
         -isysroot "$(xcrun --sdk "$sdk" --show-sdk-path)" -target "$target" "${includes[@]}")
     local pids=()
     local index=0
     for source in "${core_sources[@]}"; do
         local object="$dir/obj/$(printf '%02d' $index)_$(basename "${source%.cpp}").o"
         index=$((index + 1))
-        xcrun --sdk "$sdk" clang++ "${flags[@]}" -c "$root/$source" -o "$object" &
+        case "$source" in
+            *.c) xcrun --sdk "$sdk" clang -std=gnu11 -O2 -DNDEBUG -fvisibility=hidden                      -isysroot "$(xcrun --sdk "$sdk" --show-sdk-path)" -target "$target" "${includes[@]}"                      -c "$root/$source" -o "$object" & ;;
+            *)   xcrun --sdk "$sdk" clang++ "${flags[@]}" -c "$root/$source" -o "$object" & ;;
+        esac
         pids+=($!)
         if [ "${#pids[@]}" -ge 6 ]; then
             wait "${pids[0]}"

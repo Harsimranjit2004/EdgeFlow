@@ -7,6 +7,8 @@
 // native worker (never on the JS thread); there is no scheduler or policy in
 // the facade — callers choose how to dispatch and observe promises.
 import { loadDefaultNativeModule } from "./native";
+import { getModelNativeModule } from "./model";
+import type { EdgeFlowModelRegistry, RuntimeResolution } from "./model";
 import {
   EdgeFlowError,
   EdgeFlowStatus,
@@ -16,6 +18,8 @@ import {
   statusNameFor,
 } from "./types";
 import type {
+  BundledFaceMeshModel,
+  LiveMetrics,
   NativeEdgeFlowModule,
   NativeErrorPayload,
   RunStateValue,
@@ -25,8 +29,57 @@ import type {
 } from "./types";
 
 export { EdgeFlowError, EdgeFlowStatus, RunState, statusNameFor } from "./types";
+export {
+  EdgeFlowModelRegistry,
+  EdgeFlowTrustStore,
+  MODEL_STATE,
+  MODEL_VERDICT,
+  TRUST_VERDICT,
+  finalizeRuntimeCapabilities,
+  getModelNativeModule,
+  isRuntimeCapabilitiesStale,
+  loadDefaultEdgeFlowModelModule,
+  modelManifestDigest,
+  openModelRegistry,
+  openTrustStore,
+  probeRuntimeCapabilities,
+  serializeRuntimeCapabilities,
+  signedManifestPayload,
+  verifyEd25519,
+  verifyFileIntegrity,
+  wrapEdgeFlowModelNative,
+} from "./model";
 export type {
+  CapabilitySnapshot,
+  CompatibilityResult,
+  DiscoverCompatibleResult,
+  IntegrityResult,
+  LeaseAcquisition,
+  ModelArtifactSpec,
+  ModelCacheStats,
+  ModelConstraints,
+  ModelManifest,
+  ModelRecord,
+  NativeEdgeFlowModelModule,
+  OpenModelRegistryOptions,
+  OpenTrustStoreOptions,
+  ReconcileReport,
+  ResolveModelQuery,
+  RuntimeCapabilities,
+  RuntimeResolution,
+  SignedImportOptions,
+  SignedImportResult,
+  SignedManifest,
+  SignedManifestSignature,
+  TensorContract,
+  TrustKey,
+  TrustState,
+  TrustVerdictReport,
+} from "./model";
+export type {
+  BundledFaceMeshModel,
   EdgeFlowStatusCode,
+  LiveMetrics,
   NativeEdgeFlowModule,
   NativeErrorPayload,
   RunStateValue,
@@ -35,17 +88,40 @@ export type {
   TensorSpec,
 } from "./types";
 
-export const SDK_VERSION = "2.0.0";
+export const SDK_VERSION = "2.3.0";
 export const SURFACE_VERSION = "edgeflow.sdk.surface.v2";
 export const ABI_VERSION = 1;
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
+/** Native component name exported by the package's Expo config plugin (iOS reference view). */
+export const LIVE_REFERENCE_CAMERA_COMPONENT = "EdgeFlowCameraView";
+export const LIVE_FILTER_STYLES = ["none", "glasses", "hat", "paint", "neon"] as const;
+export type LiveFilterStyle = (typeof LIVE_FILTER_STYLES)[number];
+
+/**
+ * Bundled FaceMesh reference model shipped with the package's iOS reference
+ * module. It is staged from the app bundle into the engine storage root; it is
+ * NOT signed/verified through the M1/M2 registry/trust APIs.
+ */
+export const BUNDLED_FACEMESH_MODEL: BundledFaceMeshModel = {
+  name: "facemesh",
+  version: "1.0.0",
+  source: "@harsimranjit/edgeflow-sdk native/ios/assets/facemesh.pte (bundled resource)",
+  license: "Apache-2.0 (FACEMESH_LICENSE.txt)",
+  sizeBytes: 2_470_068,
+  sha256: "01a62af25f9038801edf65e5433348b83d0f40359e4c800114d9fa70e3b2ee8a",
+  input: "[1,3,192,192] float32 RGB [0,1], channels-first; Apple Vision face-box square crop",
+  output: "[1,1405] float32 = 468 landmarks x 3 coordinates + 1 presence score",
+  trustStatus: "bundled reference artifact; not M1/M2 registry-verified",
+  runtime: "ExecuTorch 1.5.0 portable kernels (float32); EdgeFlow C ABI v1",
+};
+
 /** Canonical capability matrix (M14-A01); only M0 is exposed in facade v2. */
 export const CAPABILITY_REPORT: readonly SdkCapability[] = [
-  { domain: "core", milestone: "M0", status: "verified", cAbi: "verified", binding: "verified", note: "Curated engine/predictor/run/buffer workflow." },
-  { domain: "models", milestone: "M1", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
-  { domain: "trust", milestone: "M2", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
-  { domain: "runtime", milestone: "M3", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "core", milestone: "M0", status: "verified", cAbi: "verified", binding: "verified", note: "Curated engine/predictor/run/buffer workflow; iOS native reference module + bundled FaceMesh camera view." },
+  { domain: "models", milestone: "M1", status: "verified", cAbi: "verified", binding: "verified", note: "Model registry/register/import/activate/lease/rollback/remove/cache/reconcile/compatibility bound via EdgeFlowModel. Delegated transfer callbacks remain unbound." },
+  { domain: "trust", milestone: "M2", status: "verified", cAbi: "verified", binding: "verified", note: "Pinned roots, signed-manifest verification, durable freshness state, integrity verify and signed import bound via EdgeFlowModel." },
+  { domain: "runtime", milestone: "M3", status: "verified", cAbi: "verified", binding: "verified", note: "Runtime probe/finalize/serialize/staleness, pinned resolution and resolved predictor creation bound via EdgeFlowModel." },
   { domain: "sessions", milestone: "M4", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
   { domain: "scheduler", milestone: "M5", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
   { domain: "pipeline", milestone: "M6", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
@@ -102,6 +178,7 @@ export interface EdgeFlowFacade {
   readonly sdkInfo: SdkInfo;
   readonly sdkVersion: string;
   capabilityReport(): readonly SdkCapability[];
+  liveMetrics(): Promise<LiveMetrics>;
   createEngine(options: EdgeFlowEngineOptions): Promise<EdgeFlowEngine>;
 }
 
@@ -151,6 +228,18 @@ class DefaultEdgeFlowFacade implements EdgeFlowFacade {
     return this.native.getConstants().version;
   }
 
+  async liveMetrics(): Promise<LiveMetrics> {
+    if (this.native === null) throw unavailableError(MISSING_MODULE_MESSAGE);
+    if (typeof this.native.getLiveStats !== "function") {
+      throw unavailableError("live metrics are not available from this native module");
+    }
+    try {
+      return await this.native.getLiveStats();
+    } catch (caught) {
+      throw mapNativeError(caught);
+    }
+  }
+
   async createEngine(options: EdgeFlowEngineOptions): Promise<EdgeFlowEngine> {
     if (this.native === null) throw unavailableError(MISSING_MODULE_MESSAGE);
     const native = this.native;
@@ -190,6 +279,38 @@ export class EdgeFlowEngine {
           EdgeFlowStatus.internalError,
           "native predictor create returned no handle",
         );
+      }
+      return new EdgeFlowPredictor(this.native, handle);
+    } catch (caught) {
+      throw mapNativeError(caught);
+    }
+  }
+
+  /**
+   * Creates a predictor bound to an exact M3 pinned resolution (ef_runtime_predictor_create):
+   * re-verifies the M1 record, digest, artifact blob, runtime snapshot freshness and tensor
+   * contract through the registered runtime adapter, then returns an ordinary predictor handle.
+   */
+  async createResolvedPredictor(
+    registry: EdgeFlowModelRegistry,
+    resolution: RuntimeResolution,
+  ): Promise<EdgeFlowPredictor> {
+    const current = this.handle;
+    if (current === null) throw closedError("engine");
+    const modelNative = getModelNativeModule();
+    if (modelNative === null) {
+      throw unavailableError(
+        "EdgeFlow model/runtime native module (EdgeFlowModel) is not available in this build",
+      );
+    }
+    try {
+      const handle = await modelNative.runtimePredictorCreate(
+        current,
+        registry.handle,
+        JSON.stringify(resolution),
+      );
+      if (handle === 0) {
+        throw localError(EdgeFlowStatus.internalError, "native resolved predictor create returned no handle");
       }
       return new EdgeFlowPredictor(this.native, handle);
     } catch (caught) {
