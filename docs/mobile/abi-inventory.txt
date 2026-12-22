@@ -97,3 +97,9 @@ ef_scheduler_task_status
 ef_scheduler_task_take_output
 ef_scheduler_task_release
 ef_scheduler_get_stats
+# ef_pipeline_* symbols are the additive M6 model-call DAG ABI (ADR-0023);
+# runtime-neutral, no ExecuTorch types, frozen M0 facade boundary unchanged.
+ef_pipeline_compile
+ef_pipeline_plan_digest
+ef_pipeline_plan_destroy
+ef_pipeline_run

@@ -13,5 +13,6 @@
 #include "ef_runtime.h"
 #include "ef_session.h"
 #include "ef_scheduler.h"
+#include "ef_pipeline.h"
 
 #endif

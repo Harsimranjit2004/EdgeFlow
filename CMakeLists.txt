@@ -905,6 +905,98 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
             ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
     )
     set_tests_properties(EdgeFlowSchedulerAbiTest PROPERTIES TIMEOUT 180)
+
+    # M6-A06 — pipeline conformance through the public C ABI: schema/compile
+    # diagnostics + deterministic plan digest, conditional branch/merge through
+    # M5, predicate/deadline/binding failures, and a real TinyCNN model node
+    # executed by M5 workers through M4 session execution with golden parity.
+    add_executable(edgeflow_pipeline_abi_test
+        tests/conformance/test_pipeline_abi.c
+        tests/fixtures/runtime_test_support.cpp
+        core/src/adapter/runtime_provider.cpp
+        core/src/adapter/runtime_adapter_bridge.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_capabilities.cpp
+        core/src/adapter/executorch/executorch_capabilities_snapshot.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/executorch_runtime_adapter.cpp
+        core/src/adapter/executorch/register_runtime.cpp
+        core/src/api/c_api.cpp
+        core/src/api/c_api_buf.cpp
+        core/src/api/c_api_model.cpp
+        core/src/api/c_api_trust.cpp
+        core/src/api/c_api_runtime.cpp
+        core/src/api/c_api_session.cpp
+        core/src/api/c_api_scheduler.cpp
+        core/src/api/c_api_pipeline.cpp
+        core/src/api/c_api_predictor.cpp
+        core/src/api/c_api_run.cpp
+        core/src/session/session_manager.cpp
+        core/src/session/session_tokens.cpp
+        core/src/scheduler/scheduler_policy.cpp
+        core/src/scheduler/scheduler.cpp
+        core/src/scheduler/scheduler_tokens.cpp
+        core/src/pipeline/pipeline_compiler.cpp
+        core/src/pipeline/pipeline_router.cpp
+        core/src/pipeline/pipeline_executor.cpp
+        core/src/resource/accounting.cpp
+        core/src/resource/budget.cpp
+        core/src/resource/eviction.cpp
+        core/src/resource/governor.cpp
+        core/src/buffer/output_owner.cpp
+        core/src/compat/compatibility.cpp
+        core/src/engine/version.cpp
+        core/src/model/model_manifest.cpp
+        core/src/model/model_registry.cpp
+        core/src/model/sha256.cpp
+        core/src/runtime/runtime_capabilities.cpp
+        core/src/trust/archive.cpp
+        core/src/trust/ed25519.cpp
+        core/src/trust/integrity.cpp
+        core/src/trust/trust_store.cpp
+        core/src/trust/trust_verify.cpp
+        core/src/trust/third_party/tweetnacl.c
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_pipeline_abi_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_compile_definitions(edgeflow_pipeline_abi_test PRIVATE
+        EDGEFLOW_EXECUTORCH_VERSION="${EDGEFLOW_EXECUTORCH_VERSION}"
+        EDGEFLOW_EXECUTORCH_COMMIT="${EDGEFLOW_EXECUTORCH_COMMIT}"
+    )
+    target_link_libraries(edgeflow_pipeline_abi_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_pipeline_abi_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_pipeline_abi_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    set_target_properties(edgeflow_pipeline_abi_test PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+    )
+    add_test(NAME EdgeFlowPipelineAbiTest
+        COMMAND edgeflow_pipeline_abi_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
+    )
+    set_tests_properties(EdgeFlowPipelineAbiTest PROPERTIES TIMEOUT 180)
 endif()
 
 add_executable(edgeflow_tests tests/test_edgeflow.cpp)
@@ -1024,6 +1116,34 @@ target_include_directories(edgeflow_scheduler_test PRIVATE
 target_compile_features(edgeflow_scheduler_test PRIVATE cxx_std_17)
 target_link_libraries(edgeflow_scheduler_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowSchedulerUnitTest COMMAND edgeflow_scheduler_test)
+
+# M6-A01..A06 — pipeline schema/compiler, typed routing/ownership, conditional
+# branches/failure policies, M5-submitted execution, fuzzing and negative
+# controls (internal fake scheduler/model executor + real M5 worker test).
+add_executable(edgeflow_pipeline_test
+    tests/unit/test_pipeline.cpp
+    core/src/pipeline/pipeline_compiler.cpp
+    core/src/pipeline/pipeline_router.cpp
+    core/src/pipeline/pipeline_executor.cpp
+    core/src/scheduler/scheduler_policy.cpp
+    core/src/scheduler/scheduler.cpp
+    core/src/scheduler/scheduler_tokens.cpp
+    core/src/resource/accounting.cpp
+    core/src/resource/budget.cpp
+    core/src/resource/eviction.cpp
+    core/src/resource/governor.cpp
+    core/src/buffer/buffer.cpp
+    core/src/model/sha256.cpp
+    core/src/tensor/dtype.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_pipeline_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_pipeline_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_pipeline_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowPipelineUnitTest COMMAND edgeflow_pipeline_test)
 
 # M4-A01..A05 — session manager state machine, single-flight load, leases,
 # close/drain, quarantine, resource ledger and execution concurrency (fake M3
