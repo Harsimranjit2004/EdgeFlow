@@ -11,24 +11,20 @@ M14 website OK: 19 pages, 22 labeled code samples, local assets/links, accessibl
 
 
 ## W15 release asset build
-$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpxezdhm8f
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpytcm71op
 exit=0
-W15 release assets written to /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpxezdhm8f
-tarball=harsimranjit2004-edgeflow-sdk-2.0.0.tgz tarball_sha256=03359f4c01829e6dcc45b5c2783e8aaa875694701517fce7b51c87b25548e99b
+W15 release assets written to /private/var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpytcm71op
+tarball=harsimranjit2004-edgeflow-sdk-2.0.0.tgz tarball_sha256=b88093db64ddf111cbd94c121f7a1cc9b65ab135f8b615015f6876845fe31188
 source=edgeflow-sdk-2.0.0-source.tar.gz tag=sdk-v2.0.0 tag_matches_head=False clean=True
-publish_ready=False blockers=4
-BLOCKER: license unresolved: package.json license is UNLICENSED and repository LICENSE file is missing (owner must select/add license)
-BLOCKER: owner approval + npm scope ownership confirmation pending; npm authentication not available on build host
-BLOCKER: tarball license is UNLICENSED
-BLOCKER: tarball has no LICENSE file
+publish_ready=False blockers=1
+BLOCKER: npm authentication/scope ownership unconfirmed (npm whoami ENEEDAUTH); protected publish approval variables not configured
 
 
 ## Negative control publish-ready
-$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpxezdhm8f/neg --require-publish-ready
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/build_w15_release_assets.py --out-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpytcm71op/neg --require-publish-ready
 exit=4
 W15 publish blockers:
- - license unresolved: package.json license is UNLICENSED and repository LICENSE file is missing (owner must select/add license)
- - owner approval + npm scope ownership confirmation pending; npm authentication not available on build host
+ - npm authentication/scope ownership unconfirmed (npm whoami ENEEDAUTH); protected publish approval variables not configured
 
 
 ## Workflow YAML parse
@@ -43,7 +39,7 @@ exit=0
 > @harsimranjit2004/edgeflow-sdk-demo@1.0.0 test
 > node --test test/*.test.mjs
 
-✔ reference demo exercises every SDK v2 public value/method with truthful gated rows (1.701334ms)
+✔ reference demo exercises every SDK v2 public value/method with truthful gated rows (1.576791ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -51,7 +47,7 @@ exit=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 63.923084
+ℹ duration_ms 60.401416
 
 
 ## Privacy scan
@@ -60,11 +56,13 @@ PASS
 ## Git revision
 $ git rev-parse HEAD
 exit=0
-5788af6cd54d112a2b47187fcdd56859a6cb72d5
+da6c23b497cef65e705fdad5047b9435154e557a
 
 
 ## Git status
 $ git status --porcelain --untracked-files=no
 exit=0
+ M docs/evidence/w15/release-gate.json
+ M docs/evidence/w15/w15-release-gate.log
  M third_party/executorch
 
