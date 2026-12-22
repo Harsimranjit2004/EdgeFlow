@@ -13,7 +13,7 @@ delivery split that decomposes M0 into eleven weeks of features.
 | M1 | [Model Lifecycle](milestones/M01-model-lifecycle.md) | Manifests, registry, artifacts, install, versioning, rollback | `done` — core + public C ABI (ADR-0018; facade exposure deferred) |
 | M2 | [Trust and Integrity](milestones/M02-trust-and-integrity.md) | Signed metadata, hashes, expiry, anti-rollback, secure artifacts | `done` — host/core trust slice (ADR-0019; mobile trust lanes Unverified) |
 | M3 | [Runtime Adapter](milestones/M03-runtime-adapter.md) | Runtime abstraction, compatibility, capabilities, error mapping | `done` — host/core slice (ADR-0020; physical mobile execution Unverified) |
-| M4 | [Sessions and Leases](milestones/M04-sessions-and-leases.md) | Session lifecycle, pooling, leases, cancellation, quarantine | `planned` |
+| M4 | [Sessions and Leases](milestones/M04-sessions-and-leases.md) | Session lifecycle, pooling, leases, cancellation, quarantine | `done` — host/core slice (ADR-0021; physical mobile execution Unverified) |
 | M5 | [Scheduler and Admission](milestones/M05-scheduler-and-admission.md) | Global scheduler, bounded queues, priorities, admission | `planned` |
 
 ### Orchestration and intelligence

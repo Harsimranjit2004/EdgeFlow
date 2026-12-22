@@ -73,3 +73,4 @@ allowed to change as long as the milestone outcome does not.
 * [m1/README.md](m1/README.md) — M1 Model Lifecycle (A01–A08, core + public C ABI; merged to `main`).
 * [m2/README.md](m2/README.md) — M2 Trust and Integrity host/core slice (A01–A05; merged to `main`).
 * [m3/README.md](m3/README.md) — M3 Runtime Adapter host/core slice (A01–A05; merged to `main`).
+* [m4/README.md](m4/README.md) — M4 Sessions and Leases host/core slice (A01–A06; merged to `main`).
