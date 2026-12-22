@@ -53,3 +53,5 @@ EdgeFlowTrustAbiTest
 EdgeFlowRuntimeAdapterUnitTest
 EdgeFlowRuntimeCapabilitiesUnitTest
 EdgeFlowRuntimeAbiTest
+EdgeFlowSessionManagerUnitTest
+EdgeFlowSessionAbiTest
