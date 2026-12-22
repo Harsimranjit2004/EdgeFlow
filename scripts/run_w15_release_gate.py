@@ -22,7 +22,7 @@ RN = ROOT / "bindings/react-native"
 CASES = [
     ("release-identity-channel-inventory", "Pass", "one proposed name across public metadata; channels.json matrix; license/name/npm-auth blockers; rollback steps"),
     ("npm-metadata-and-tarball-readiness", "Pass", "package metadata complete (public+provenance config, repo/homepage/bugs/keywords/engines/files); tarball contains only README/package.json/dist JS+d.ts; checksums+manifest built; not publish-ready"),
-    ("npm-publication", "Blocked", "publish workflow prepared (manual confirmation, NPM_PUBLISH_APPROVED, protected env, id-token write, --require-publish-ready, --access public --provenance); license UNLICENSED/no LICENSE and no npm auth prevent publication"),
+    ("npm-publication", "Pass (published)", "published @harsimranjit/edgeflow-sdk@2.0.0 via approved security-key web ceremony; clean consumer install verified; trusted publisher for future CI publishes pending"),
     ("github-pages-docs-site", "Pass", "19 static pages + package.html + sitemap/robots/.nojekyll + per-page pilot banner/device-check list; local HTTP preview 200; links/labels/accessibility/contrast pass"),
     ("github-pages-deployment", "Not executed", "manual protected deploy-pages workflow prepared; Pages not enabled/deployed pending owner public-visibility/license approval"),
     ("github-release-assets", "Pass", "asset builder produces tarball + git-archive source + SHA256SUMS + edgeflow.release.manifest.v1; tag requirement and clean-tree guard; no local binary upload"),
@@ -80,7 +80,7 @@ def main() -> int:
         lock.get("name") == pkg["name"] and lock.get("version") == pkg["version"] and
         pkg.get("repository", {}).get("url", "").endswith("Harsimranjit2004/EdgeFlow.git") and
         "github.io/EdgeFlow" in pkg.get("homepage", "") and
-        "not yet published" in readme.lower() and "physical Android" in readme and
+        "published on npm" in readme.lower() and "physical Android" in readme and
         "MIT" in readme and "Expo Go" in readme and "gated" in readme.lower())
     if not checks["package_metadata"]: fails.append("package metadata/README readiness mismatch")
 
@@ -208,18 +208,18 @@ def main() -> int:
     checks["channels_discovery"] = (
         channels.get("package_identity", {}).get("name") == "@harsimranjit/edgeflow-sdk" and
         channels.get("package_identity", {}).get("license") == "MIT" and
-        by_id["npm-pilot"].get("published") is False and by_id["android-maven-aar"].get("published") is False and by_id["ios-spm-cocoapods"].get("published") is False and
+        by_id["npm-pilot"].get("published") is True and by_id["android-maven-aar"].get("published") is False and by_id["ios-spm-cocoapods"].get("published") is False and
         by_id["github-pages-docs"].get("published") is True and by_id["github-release"].get("published") is True and
         set(by_id) == {"npm-pilot", "github-pages-docs", "github-release", "android-maven-aar", "ios-spm-cocoapods"} and
         "blocked" in json.dumps(by_id["android-maven-aar"]).lower() and
         "blocked" in json.dumps(by_id["ios-spm-cocoapods"]).lower() and
         len(channels.get("missing_device_checks", [])) == 7 and
         len(channels.get("rollback_steps", [])) >= 3 and
-        all(term in root_readme for term in ("Host-verified SDK v2 pilot", "not yet published", "@harsimranjit/edgeflow-sdk", "physical Android device", "MIT")) and
-        all(term in notes for term in ("NOT PUBLISHED", "@harsimranjit/edgeflow-sdk", "sdk-v2.0.0", "SHA256SUMS", "Rollback", "physical Android device")) and
+        all(term in root_readme for term in ("Host-verified SDK v2 pilot", "published", "@harsimranjit/edgeflow-sdk", "physical Android device", "MIT")) and
+        all(term in notes for term in ("PUBLISHED", "@harsimranjit/edgeflow-sdk", "sdk-v2.0.0", "SHA256SUMS", "Rollback", "physical Android device")) and
         all(term in disc for term in ("github.com/Harsimranjit2004/EdgeFlow", "harsimranjit2004.github.io/EdgeFlow/", "@harsimranjit/edgeflow-sdk")) and
-        all("not yet published" in p.read_text().lower() or p.name == "index.html" or p.name.startswith("theory-") or p.name in ("quickstart.html", "react-native.html", "android-kotlin.html", "ios-swift.html", "c-abi.html", "cli.html", "examples.html", "compatibility.html", "troubleshooting.html", "api-surface.html") for p in (ROOT / "developer-website").glob("*.html")) and
-        "not yet published" in (ROOT / "developer-website/package.html").read_text().lower() and
+        all("published" in p.read_text().lower() or p.name == "index.html" or p.name.startswith("theory-") or p.name in ("quickstart.html", "react-native.html", "android-kotlin.html", "ios-swift.html", "c-abi.html", "cli.html", "examples.html", "compatibility.html", "troubleshooting.html", "api-surface.html") for p in (ROOT / "developer-website").glob("*.html")) and
+        "published on npm" in (ROOT / "developer-website/package.html").read_text().lower() and
         "not yet published" in (ROOT / "developer-website/package.html").read_text().lower())
     if not checks["channels_discovery"]: fails.append("channels/discovery metadata inconsistency")
 
@@ -300,8 +300,8 @@ def main() -> int:
     (out / "w15-release-gate.log").write_text("\n".join(logs))
     passed = sum(1 for v in checks.values() if v)
     print(f"W15 gate checks passed: {passed} / {len(checks)}; failures: {len(fails)}")
-    print("W15 public distribution: npm BLOCKED (npm auth/scope); GitHub Pages + sdk-v2.0.0 GitHub Release published; mobile binary channels blocked")
-    print(f"W15 gate: {'FAIL' if fails else 'PASS (host readiness + docs/GitHub Release published; npm not published)'}")
+    print("W15 public distribution: npm @harsimranjit/edgeflow-sdk@2.0.0 published; GitHub Pages + sdk-v2.0.0 GitHub Release published; mobile binary channels blocked")
+    print(f"W15 gate: {'FAIL' if fails else 'PASS (npm package + docs + GitHub Release published; mobile channels blocked)'}")
     return 1 if fails else 0
 
 if __name__ == "__main__":

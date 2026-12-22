@@ -18,7 +18,7 @@ C ABI v1 **151** additive exports, `ctest` 67/67, M14 gate 16/16; see
 
 | Channel | Artifact | Prepared | Published | Blockers |
 |---|---|---|---|---|
-| npm pilot | `bindings/react-native` tarball (README, LICENSE, package.json, `dist/src` JS+d.ts) | audit + `publish-npm.yml` | **No** | npm auth/scope ownership; `NPM_PUBLISH_APPROVED` variable + protected `npm-publish` environment |
+| npm pilot | `@harsimranjit/edgeflow-sdk@2.0.0` (README, LICENSE, package.json, `dist/src` JS+d.ts) | audit + `publish-npm.yml` | **Yes** — https://www.npmjs.com/package/@harsimranjit/edgeflow-sdk | trusted publisher for future workflow versions not yet configured |
 | GitHub Pages docs | `developer-website/` 19 static pages + sitemap/robots | generator + `deploy-pages.yml` | **Yes** — https://harsimranjit2004.github.io/EdgeFlow/ | none (MIT license, owner-approved pilot) |
 | GitHub Release | tag `sdk-v2.0.0`, npm tarball, source tar.gz, SHA256SUMS, release-manifest.json | asset builder + `release-github.yml` | **Yes** — https://github.com/Harsimranjit2004/EdgeFlow/releases/tag/sdk-v2.0.0 | none (pilot release with checksummed assets) |
 | Android Maven/AAR | local `dev.edgeflow.android` AAR | local host AAR | **No** | physical Android device gates, Maven coordinates/ownership/signing, license |

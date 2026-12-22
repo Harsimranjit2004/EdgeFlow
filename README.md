@@ -1,8 +1,8 @@
 # EdgeFlow SDK v2 — Host-verified SDK v2 pilot
 
-> **Status:** host-verified SDK v2 pilot slice, **not a universal mobile release and not yet published**.
+> **Status:** host-verified SDK v2 pilot slice, **not a universal mobile release**. npm package **`@harsimranjit/edgeflow-sdk@2.0.0` is published** (https://www.npmjs.com/package/@harsimranjit/edgeflow-sdk); GitHub Pages and GitHub Release `sdk-v2.0.0` are live.
 > Package identity `@harsimranjit/edgeflow-sdk` is owner-approved for the pilot; license is **MIT** (`LICENSE`). npm scope ownership/authentication is still unconfirmed.
-> Public npm publication is blocked until npm authentication/scope confirmation and protected release approvals pass; GitHub Pages/Release workflows are prepared.
+> Npm registry package is published; GitHub Pages and GitHub Release are live. Physical-device checks remain Unverified.
 > **Missing device checks (Unverified):** physical Android device, physical iOS device, Expo custom development
 > build / React Native native module target, M14 simulator/emulator runs, R8/minification device validation,
 > real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are

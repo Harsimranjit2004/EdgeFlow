@@ -1,9 +1,8 @@
 # @harsimranjit/edgeflow-sdk — EdgeFlow SDK v2 host-verified pilot
 
-> **Status: host-verified pilot; NOT a universal mobile release and not yet published.**
-> Package identity (`@harsimranjit/edgeflow-sdk`) is owner-approved for the pilot;
-> npm scope ownership and registry authentication are still unconfirmed. License: **MIT**
-> (repository `LICENSE`). Do not publish until the W15 release gate reports publish-ready.
+> **Status: host-verified pilot; NOT a universal mobile release.** Published on npm as
+> `@harsimranjit/edgeflow-sdk@2.0.0` (https://www.npmjs.com/package/@harsimranjit/edgeflow-sdk).
+> License: **MIT** (repository `LICENSE`).
 >
 > **Device checks still missing (Unverified):** physical Android device, physical iOS
 > device, Expo custom development build / React Native native module target, M14
@@ -26,7 +25,7 @@ EdgeFlow core.
 | `dist/src/index.js` | `createEdgeFlow`, `EdgeFlowEngine`, `EdgeFlowPredictor`, `EdgeFlowRun`, `SDK_VERSION`, `CAPABILITY_REPORT` |
 | `README.md` | This document |
 
-## Install (after publication is approved and completed)
+## Install (published pilot)
 
 ```bash
 npm install @harsimranjit/edgeflow-sdk@2.0.0
@@ -87,5 +86,3 @@ theory, binding guides and the compatibility matrix.
 ## License
 
 MIT — see the repository `LICENSE`. Copyright (c) 2026 Harsimranjit Singh.
-Public npm publication remains blocked until npm authentication/scope ownership and
-published-artifact checks pass.
