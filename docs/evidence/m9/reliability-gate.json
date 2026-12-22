@@ -1,0 +1,238 @@
+{
+  "artifacts": {
+    "core/include/edgeflow/edgeflow.h": "1c55d98976f059802d70247991faea5332cba0920d2cb2f3ef17061c1da121f5",
+    "core/include/edgeflow/ef_reliability.h": "7412c606c09c2fad03e0fd652f242e78b90dc0951879e34dfcc610e6b05e4ed5",
+    "core/src/api/c_api_reliability.cpp": "8768cc3bd0ec5732e1ef56c3a49d89164621c0cabbfbeaa9a2444d080f887f5d",
+    "core/src/reliability/reliability.cpp": "21051848845861fecfeb248b1c79e6dd223224aa3ccc1279bb52bcf4d6687769",
+    "core/src/reliability/reliability.h": "d24901117c2138ed530993d1c1ec73e0817b3b32462f44eb0b1738943005ce3c",
+    "tests/conformance/test_reliability_abi.c": "5f3241a738e22adafede7fe2719b60af39ed0c6b9c0cea531d9ee1ce08e6a260",
+    "tests/unit/test_reliability.cpp": "bed2ee3d3f488c3ebae28f434bcec84c27c828d8c2f6b6b3c2b1e643ea8a5c5c"
+  },
+  "cases": {
+    "breaker_fallback_adaptive_hysteresis_replay": "PASS",
+    "reliability_taxonomy_retry_and_boundaries": "PASS",
+    "telemetry_attempt_publish_and_privacy": "PASS"
+  },
+  "compatibility_matrix": [
+    {
+      "note": "status -> class/retryable/owner/hint/user action stable; unknown status defaults UNKNOWN/no retry; fatal surfaced",
+      "status": "Pass",
+      "tuple": "failure-taxonomy-code-stability"
+    },
+    {
+      "note": "idempotent vs compensatable vs non-retryable vs unknown; side-effect marking; non-idempotent no retry; compensatable requires explicit policy",
+      "status": "Pass",
+      "tuple": "operation-idempotency-classification"
+    },
+    {
+      "note": "every boundary maps to single owner (M1/M2/M3/M4/M5/M6/M7/M8) without duplicate cleanup",
+      "status": "Pass",
+      "tuple": "cleanup-owner-matrix"
+    },
+    {
+      "note": "numeric native/stable code retained; unsafe category token pruned; no paths/raw values echoed",
+      "status": "Pass",
+      "tuple": "privacy-safe-native-cause"
+    },
+    {
+      "note": "max attempts 1..8, deterministic capped exponential backoff, total budget/deadline stop, cancellation/breaker stops, stale policy explicit stop",
+      "status": "Pass",
+      "tuple": "bounded-retries-attempts-deadline-cancel"
+    },
+    {
+      "note": "threshold/window, cooldown, single half-open probe permit, success closes, probe failure reopens, reset/time regression explicit",
+      "status": "Pass",
+      "tuple": "circuit-breaker-closed-open-half-open"
+    },
+    {
+      "note": "cancellations/expected unsupported/caller-invalid/unknown do not trip health; eligible transient/permanent/timeout count",
+      "status": "Pass",
+      "tuple": "breaker-failure-counting-exclusions"
+    },
+    {
+      "note": "scoped key model:runtime:backend/scope; faults on one key do not block other keys; scope limit bounded",
+      "status": "Pass",
+      "tuple": "breaker-scope-isolation"
+    },
+    {
+      "note": "breaker blocks new attempts; M4 remains sole session drain/quarantine owner; no duplicate cleanup",
+      "status": "Pass",
+      "tuple": "m4-quarantine-coordination"
+    },
+    {
+      "note": "ordered preferred/safe/CPU/lower-precision/quality/alternative steps; first valid candidate selected; no candidate structured failure; no invented fallback",
+      "status": "Pass",
+      "tuple": "explicit-fallback-ladder"
+    },
+    {
+      "note": "fallback permission, semantic-change permission, quality reduction permission, allowed step mask, min quality rank enforced",
+      "status": "Pass",
+      "tuple": "fallback-policy-approval"
+    },
+    {
+      "note": "unknown capability/incompatible/stale snapshot/untrusted/contract mismatch/unavailable/forbidden downgrade reject candidates; selected identity preserved",
+      "status": "Pass",
+      "tuple": "fallback-compat-facts"
+    },
+    {
+      "note": "preferred restoration only after stable eligibility dwell; already preferred/not eligible/time invalid explicit",
+      "status": "Pass",
+      "tuple": "fallback-recovery-dwell"
+    },
+    {
+      "note": "thermal/queue/admission/memory fresh signals with source/confidence/freshness/age; threshold bands + dwell; proposals only",
+      "status": "Pass",
+      "tuple": "adaptive-downshift-dwell"
+    },
+    {
+      "note": "cool/nominal recovery dwell restores one level at a time; hot/cool oscillation below dwell does not flap",
+      "status": "Pass",
+      "tuple": "adaptive-gradual-recovery-hysteresis"
+    },
+    {
+      "note": "unknown/stale/conflicting signals never upshift; conflict takes max severity; time regression holds; policy version stale explicit",
+      "status": "Pass",
+      "tuple": "adaptive-unknown-stale-conservative"
+    },
+    {
+      "note": "pure function returns next_state proposal; owner accepts/rejects; rejected proposal leaves state unchanged",
+      "status": "Pass",
+      "tuple": "adaptive-safe-boundary-proposal"
+    },
+    {
+      "note": "unit + C11 replay of fixed retry/adaptive trace yields identical decision stream/hash",
+      "status": "Pass",
+      "tuple": "deterministic-replay-fixed-trace"
+    },
+    {
+      "note": "attempt/quarantine/breaker ERROR events via M7 bounded sink; disabled default no storage; raw path/non-hex digest rejected; no raw payload",
+      "status": "Pass",
+      "tuple": "telemetry-attempt-transition-privacy"
+    },
+    {
+      "note": "unbounded_retries, hidden_fallback, breaker_scope_leak, adaptive_flapping, optimistic_unknown_signal all detected",
+      "status": "Pass",
+      "tuple": "negative-controls"
+    },
+    {
+      "note": "additive ef_reliability.h 12 exports; inventory 133/133; no ExecuTorch tokens; host ctest 65/65",
+      "status": "Pass",
+      "tuple": "public-abi-and-runtime-neutrality"
+    },
+    {
+      "note": "injected status at each boundary classified with explicit owner; exact-once cleanup invariants inherited from M4/M5/M6 tests",
+      "status": "Pass",
+      "tuple": "fault-injection-host-boundaries"
+    },
+    {
+      "note": "no physical device/emulator/simulator thermal/pressure runs in M9 slice",
+      "status": "Unverified",
+      "tuple": "device-thermal-pressure-validation"
+    },
+    {
+      "note": "host-only; release/sanitizer/large-model degradation impact unmeasured",
+      "status": "Unverified",
+      "tuple": "device-performance-quality-impact"
+    },
+    {
+      "note": "no in-process native process-crash recovery claim; restart invariants limited to persisted M1/M4 owners",
+      "status": "Out of scope",
+      "tuple": "process-crash-recovery-in-process"
+    },
+    {
+      "note": "handoff only; no streaming implementation",
+      "status": "Out of scope",
+      "tuple": "m10-streaming-reuse"
+    }
+  ],
+  "failures": [],
+  "gate": "m9_reliability_and_adaptive",
+  "generated_utc": "2026-12-22T05:46:49Z",
+  "metrics": {
+    "adaptive_decisions": "9",
+    "replay_hash": "ea3a478fc10345da",
+    "telemetry_error_events": "2"
+  },
+  "negative_controls": [
+    "adaptive_flapping",
+    "breaker_scope_leak",
+    "hidden_fallback",
+    "optimistic_unknown_signal",
+    "unbounded_retries"
+  ],
+  "permitted_claims": [
+    "Failure taxonomy maps stable EdgeFlow statuses + context to 13 explicit classes, idempotency-aware retryability, recovery owner, cleanup owner, recovery hint/user action and telemetry reason; unknown statuses default to no automatic retry/fallback and fatal invariants are surfaced; unsafe native categories are pruned while numeric codes are preserved.",
+    "Retry decisions are bounded by attempts (1..8), total time budget/deadline, cancellation, breaker-open and stale policy version; backoff is deterministic capped exponential with no jitter; non-idempotent operations never retry, compensatable operations require explicit policy; cleanup owner is single.",
+    "Scoped versioned circuit breakers transition deterministically closed/open/half-open with cooldown, bounded half-open probe permits, required probe successes, failure windows, reset, time-regression rejection and scope isolation; cancellations/expected-unsupported/caller-invalid/unknown outcomes do not trip health; M4 remains sole quarantine/close owner.",
+    "Fallback/degradation ladder is explicit and ordered with a mandatory preferred step; candidates require compatible+trusted+contract-matching+available+fresh facts (unknown capability rejected), explicit fallback/semantic/quality permission, step mask and quality floor; decision preserves selected model/variant/digest/runtime/backend/precision identity, semantic difference flag and original trigger; no candidate returns structured failure without substitution; preferred recovery requires stable eligibility dwell.",
+    "Adaptive policy is pure/deterministic over measured snapshots with source/confidence/freshness/age provenance; fresh severities downshift one level at a time after configured dwell, recovery restores gradually after recovery dwell, unknown/stale/conflicting/time-regressed inputs never upshift (conflict takes conservative max), proposals carry next_state and apply only if M4/M5 owner commits at a safe boundary.",
+    "Fixed retry/adaptive traces replay to identical decision hash in unit and C11 tests; five negative controls (unbounded retries, hidden fallback, breaker scope leak, adaptive flapping, optimistic unknown signal) are detected.",
+    "Attempts/breaker transitions/quarantine reasons are published through M7's bounded closed telemetry as ERROR events with safe IDs/tokens; disabled default stores nothing, raw paths/non-hex digests are rejected as privacy errors, no payloads are stored.",
+    "Host ctest 65/65 and public ABI inventory 133/133 (M9 adds 12 additive exports); public headers remain runtime-neutral."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0026",
+  "required_cases": [
+    "breaker_fallback_adaptive_hysteresis_replay",
+    "reliability_taxonomy_retry_and_boundaries",
+    "telemetry_attempt_publish_and_privacy"
+  ],
+  "source_revision": {
+    "commit": "f75266ac57740f79f10b2b4023883bb81fdf4a4a",
+    "dirty": false,
+    "status": ""
+  },
+  "taxonomy": {
+    "adaptive": {
+      "hysteresis": "serious/critical/recovery dwell",
+      "levels": 3,
+      "signals": [
+        "thermal",
+        "queue_latency",
+        "admission_pressure",
+        "memory_pressure"
+      ],
+      "unknown": "conservative hold/no upshift"
+    },
+    "boundaries": 14,
+    "breaker": {
+      "cooldown": "configurable",
+      "half_open_probes": "1..4",
+      "ignored_outcomes": [
+        "cancelled",
+        "expected_unsupported",
+        "caller_invalid",
+        "unknown"
+      ],
+      "threshold": "1..16 eligible failures"
+    },
+    "classes": 13,
+    "fallback": {
+      "max_ladder": 8,
+      "policy_gates": [
+        "allow_fallback",
+        "allow_semantic_change",
+        "allow_quality_reduction",
+        "allowed_step_mask",
+        "min_quality_rank"
+      ],
+      "preferred_index": 0
+    },
+    "idempotency": 4,
+    "owners": 10,
+    "retry": {
+      "backoff": "deterministic capped doubling",
+      "jitter": "none (v1)",
+      "max_attempts": 8
+    },
+    "unknown_default": "no automatic retry/fallback; fatal surfaced"
+  },
+  "unverified": [
+    "Physical Android/iOS/emulator/simulator thermal/pressure validation (device rows must remain Unverified until post-M14 physical tests).",
+    "Device-specific thermal thresholds/signal semantics and performance/quality impact of each degradation step.",
+    "Release/sanitizer overhead and long-duration stress behavior.",
+    "In-process native process-crash recovery (explicitly out of scope); restart invariants limited to M1/M4 persisted state.",
+    "Real platform thermal/memory providers beyond snapshot contract (host fixtures only).",
+    "M10 streaming integration, M14 mobile facade/npm SDK, external fallback models/runtimes beyond declared candidates."
+  ]
+}
