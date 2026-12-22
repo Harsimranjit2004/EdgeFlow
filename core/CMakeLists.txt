@@ -11,6 +11,10 @@ add_library(edgeflow ${EDGEFLOW_CORE_LIBRARY_TYPE}
     src/api/c_api_scheduler.cpp
     src/api/c_api_pipeline.cpp
     src/api/c_api_telemetry.cpp
+    src/contract/contract_engine.cpp
+    src/contract/predictor_registry.cpp
+    src/api/c_api_contract.cpp
+    src/api/c_api_contract_predictor.cpp
     src/api/c_api_predictor.cpp
     src/api/c_api_run.cpp
     src/adapter/runtime_provider.cpp

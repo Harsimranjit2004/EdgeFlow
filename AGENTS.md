@@ -18,29 +18,31 @@ Read these before starting work; they are the intent, while the code is the stat
 Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 (model life-cycle),
 M2 (trust and integrity host/core slice), M3 (runtime adapter host/core slice), M4 (sessions and
 leases host/core slice), M5 (scheduler and admission host/core slice), M6 (model-call DAG host/core
-slice), and M7 (observability host/core slice) complete and merged to `main` (ADR-0018, ADR-0019,
-ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024; former branches `m1-model-lifecycle`,
-`m2-trust-integrity`, `m3-runtime-adapter`, `m4-sessions-leases`, `m5-scheduler-admission`,
-`m6-model-call-dag`, `m7-observability`).**
+slice), M7 (observability host/core slice), and M8 (contracts + predictor host/core slice) complete
+and merged to `main` (ADR-0018, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024,
+ADR-0025; former branches `m1-model-lifecycle`, `m2-trust-integrity`, `m3-runtime-adapter`,
+`m4-sessions-leases`, `m5-scheduler-admission`, `m6-model-call-dag`, `m7-observability`,
+`m8-contracts-predictor`).**
 Host + emulator/simulator gates pass; iOS real-model E2E and physical-device feasibility pass on an
 iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`). **Open /
 Unverified:** Android real-model E2E (G13) and physical Android device feasibility (G15) remain
-Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1–M7 were delivered on
+Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1–M8 were delivered on
 host without a device, so they stay open and must be closed by Android device evidence before any
-Android support claim (carry forward to M8 or whenever hardware is available). Physical Android/iOS
+Android support claim (carry forward to M9 or whenever hardware is available). Physical Android/iOS
 trust lanes for M2, execution lanes for M3, session/lease execution lanes for M4 and scheduler/deadline
-behavior for M5 and graph execution/branch routing for M6 and telemetry/overhead for M7 (physical Android/iOS,
-emulators/simulators, Release and sanitizer-instrumented runtime archives, models beyond tinycnn)
-are also Unverified (host arm64 only). EdgeFlow resource accounting is estimates, not
+behavior for M5 and graph execution/branch routing for M6, telemetry/overhead for M7 and contract/predictor lanes for
+M8 (physical Android/iOS, emulators/simulators, Release and sanitizer-instrumented runtime archives,
+models beyond tinycnn) are also Unverified (host arm64 only). EdgeFlow resource accounting is estimates, not
 OS/GPU memory guarantees or OOM prevention. Do not claim Android device/real-model, mobile trust-lane
 or mobile runtime-adapter/session support. Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0024-m7-observability.md`;
-M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3,m4,m5,m6,m7}/`. Current host suite:
-`ctest` **61 / 61**, public ABI inventory **101 / 101** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 + M5 9 +
-M6 4 + M7 9 additive functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0025-m8-contracts-predictor.md`;
+M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3,m4,m5,m6,m7,m8}/`. Current host suite:
+`ctest` **63 / 63**, public ABI inventory **121 / 121** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 + M5 9 +
+M6 4 + M7 9 + M8 20 additive functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
 `python3 scripts/run_m3_runtime_gate.py` PASS, M4 gate `python3 scripts/run_m4_session_gate.py` PASS,
 M5 gate `python3 scripts/run_m5_scheduler_gate.py` PASS, M6 gate `python3 scripts/run_m6_pipeline_gate.py`
-PASS, M7 gate `python3 scripts/run_m7_telemetry_gate.py` PASS.
+PASS, M7 gate `python3 scripts/run_m7_telemetry_gate.py` PASS, M8 gate
+`python3 scripts/run_m8_contract_gate.py` PASS.
 **M1 model management** lives in
 `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp` (5 additive
 status codes; facades remain on the frozen 21-function M0 boundary; multi-artifact install
@@ -101,8 +103,20 @@ revalidation; separate queue/cold-warm/load/pipeline histograms with sample/drop
 >=20-sample p50/p95 upper bounds and measured/estimated/unknown provenance; correlated M6 run/node ->
 M5 admission/task -> M4 session spans; read-only snapshot/report/inspect/run-inspection with
 incomplete/partial markers; paired host overhead methodology; no callbacks/network/UI) with pages in
-`docs/curriculum/m7/` and gate evidence in `docs/m7/` + `docs/evidence/m7/`. Remaining host-side
-follow-ups are documented scope notes (mobile binding/facade exposure of M1–M7 APIs, multi-artifact
+`docs/curriculum/m7/` and gate evidence in `docs/m7/` + `docs/evidence/m7/`. **M8 contracts + predictor**
+lives in `core/include/edgeflow/ef_contract.h`, `core/src/contract/{contract_engine.h,contract_engine.cpp,
+predictor_registry.h,predictor_registry.cpp}`, `core/src/api/{c_api_contract.cpp,
+c_api_contract_predictor.cpp}` (closed explicit contract schema v1 with canonical text round-trip/
+digest and no semantic guessing; four ordered validation layers structure/static types/runtime
+capability/instance values-outputs with stable privacy-safe errors; allowlisted
+`layout_nhwc_to_nchw_normalize` v1 conversion with declared 1 copy/1 allocation/bounded resource and
+downstream revalidation; immutable named predictor registry + input-provider metadata; exact
+dependency resolution pinning model/version/digest, M2 trusted verdict, M3 runtime snapshot,
+provider contract, operation versions/contract chain and canonical resolution digest with no
+fallback/latest retargeting; M0 factory handoff through `ef_runtime_predictor_create`; host arm64
+Debug + tinycnn only; provider implementations and M14 facade out of scope) with pages in
+`docs/curriculum/m8/` and gate evidence in `docs/m8/` + `docs/evidence/m8/`. Remaining host-side
+follow-ups are documented scope notes (mobile binding/facade exposure of M1–M8 APIs, multi-artifact
 install, compressed archives, operator inventory extraction, large-model arena sizing, physical
 Android G13/G15); the FaceMesh example lives in `examples/facemesh-rn-app/`
 (`docs/examples/face-mesh.md`).
