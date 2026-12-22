@@ -14,6 +14,7 @@
   - _ef_predictor_input_spec
   - _ef_predictor_output_spec
   - _ef_predictor_warm
+  - _ef_predictor_predict
   - _ef_version
 - ExecuTorch symbols linked in app dylib: 724 matching symbols
 
