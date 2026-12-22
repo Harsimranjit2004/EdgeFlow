@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# generated native folders (prebuild output, per machine)
+/ios
+/android
+
+# local dev catalog artifacts (large model files are not committed)
+mock-backend/models/*.pte
+
+# macOS / editors
+.DS_Store
+*.tsbuildinfo

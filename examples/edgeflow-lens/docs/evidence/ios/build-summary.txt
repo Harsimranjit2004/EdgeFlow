@@ -1,0 +1,45 @@
+EdgeFlow Lens — iOS build / device summary (2026-12-22)
+
+Location: examples/edgeflow-lens
+App: EdgeFlow Lens 0.1.0, bundle id com.harsimranjit.edgeflowlens
+SDK: @harsimranjit/edgeflow-sdk@2.2.0
+  resolved https://registry.npmjs.org/@harsimranjit/edgeflow-sdk/-/edgeflow-sdk-2.2.0.tgz
+  integrity sha512-sCCgOtsyz/whKtcpc/is1WfBx7p6vvktkOqUPIrTM89hmLjLo4QBik3ZDabMNJiZ/6phmGlcfOLwQ9/BKXuTJQ==
+Device: iPhone 18 Pro (iPhone19,2), UDID 00008160-001C7D2C2EA0000A, iOS 27.0.1
+
+Static checks:
+  npm run typecheck -> PASS (0 errors)
+  npm test -> 19/19 PASS (7 boundary/SDK-surface, 12 photo-math)
+
+Dependencies added for the still-photo pipeline:
+  expo-image-manipulator ~58.0.16
+  jpeg-js 0.4.4
+  react-native-view-shot 6.1.1
+
+iOS build:
+  CI=1 npx expo prebuild --platform ios --clean --no-install -> OK
+  pod install -> OK
+  xcodebuild -workspace EdgeFlowLens.xcworkspace -scheme EdgeFlowLens -configuration Release \
+    -destination 'generic/platform=iOS' -allowProvisioningUpdates \
+    -derivedDataPath build/ReleaseSigned DEVELOPMENT_TEAM=XL2NU27GRY CODE_SIGN_STYLE=Automatic build
+  -> ** BUILD SUCCEEDED ** (0 errors)
+  Bundle: main.jsbundle 1,750,629 bytes sha256 fa29d6c8924907aa6d703c222f88eedb460b25f3b295e94cd12d3acedd3b04e4
+  Model:  facemesh.pte 2,470,068 bytes sha256 01a62af25f9038801edf65e5433348b83d0f40359e4c800114d9fa70e3b2ee8a
+  Binary: 20 _ef_* symbols, 590 executorch symbols
+  Info.plist NSCameraUsageDescription: "EdgeFlow Lens uses the front camera on this device for live AR
+    effects and face landmarks. Camera frames stay on your device and are never uploaded."
+    (set by plugins/withLensCameraCopy.js; plugin order: app copy plugin first, SDK plugin second)
+
+Device:
+  xcrun devicectl device install app --device 00008160-001C7D2C2EA0000A build/ReleaseSigned/.../EdgeFlowLens.app -> OK
+  xcrun devicectl device process launch --terminate-existing --activate --device 00008160-001C7D2C2EA0000A com.harsimranjit.edgeflowlens -> OK
+
+Device-verified (see test-report.md):
+  live AR None/Paint/Glasses/Neon on Face Mesh (package camera view)
+  Photo Coach on bundled synthetic sample via public M0 facade (landmarks + "Good framing" tip)
+  Studio overlay + save PNG (creation-1797943933503.png, 304,774 bytes, copied out and inspected)
+  Gallery listing creations, Models tab (2.4 MB storage, catalog-unreachable copy)
+  Settings inference check: input [1,3,192,192] -> output [1,1405], 1405 floats, warm 66 ms, predict 69 ms
+
+Unverified: picker/system-camera taps, Share sheet, Delete, per-control taps, catalog download on
+device, background/foreground + soak in this app build, Android (no module/device).
