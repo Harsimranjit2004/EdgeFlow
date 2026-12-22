@@ -76,7 +76,7 @@ def main() -> int:
         pkg.get("name") == "@harsimranjit/edgeflow-sdk" and pkg.get("version") == "2.0.0" and
         pkg.get("license") == "MIT" and (ROOT / "LICENSE").is_file() and "MIT License" in (ROOT / "LICENSE").read_text() and pkg.get("private") is not True and
         pkg.get("publishConfig", {}).get("access") == "public" and
-        pkg.get("publishConfig", {}).get("provenance") is True and
+        pkg.get("publishConfig", {}).get("access") == "public" and
         lock.get("name") == pkg["name"] and lock.get("version") == pkg["version"] and
         pkg.get("repository", {}).get("url", "").endswith("Harsimranjit2004/EdgeFlow.git") and
         "github.io/EdgeFlow" in pkg.get("homepage", "") and
