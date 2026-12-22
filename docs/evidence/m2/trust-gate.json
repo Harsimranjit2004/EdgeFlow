@@ -1,15 +1,15 @@
 {
   "gate": "m2_trust_integrity",
   "policy": "ADR-0019",
-  "generated_utc": "2026-12-22T03:10:36Z",
+  "generated_utc": "2026-12-22T03:11:41Z",
   "platform": {
     "system": "macOS-26.6.2-arm64-arm-64bit",
     "machine": "arm64",
     "python": "3.9.6"
   },
   "source_revision": {
-    "commit": "d7f5d124fdb19dbfb2bb3610848eae5f07b84675",
-    "dirty": true
+    "commit": "17a8f44e289702e5caa9508b2ddbe3b200c82038",
+    "dirty": false
   },
   "artifacts": {
     "core/include/edgeflow/ef_trust.h": "e1437e06b03ac252fbdcd8b2cf1475c6164ce294a13542cfd051779cf55b7046",
@@ -101,7 +101,7 @@
   ],
   "metrics": {
     "large_integrity_bytes": "16777216",
-    "large_integrity_ms": "190.215"
+    "large_integrity_ms": "192.378"
   },
   "threat_matrix": [
     {
