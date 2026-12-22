@@ -171,9 +171,9 @@ def main() -> int:
     else:
         fails.append("xcframework slices missing; run bindings/ios/build-frameworks.sh")
     c, o = run("Swift tests", ["swift", "test"], cwd=ROOT / "bindings/ios", env=env_base)
-    m = re.search(r"Executed (\d+) tests, with 0 failures", o)
-    checks["ios_swift"] = c == 0 and bool(m)
-    if m: metrics["swift_tests"] = int(m.group(1))
+    matches = [int(v) for v in re.findall(r"Executed (\d+) tests, with 0 failures", o)]
+    checks["ios_swift"] = c == 0 and bool(matches)
+    if matches: metrics["swift_tests"] = max(matches)
 
     # A02 Android: JVM tests + AAR packaging + native symbols.
     checks["android_jvm"] = False; checks["android_aar"] = False; checks["android_symbols"] = False
