@@ -45,7 +45,7 @@ def main() -> int:
     ap.add_argument("--require-publish-ready", action="store_true")
     ap.add_argument("--require-release-ready", action="store_true")
     a = ap.parse_args()
-    out = Path(a.out_dir)
+    out = Path(a.out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     pkg = json.loads((RN / "package.json").read_text())
     name, version, license_id = pkg["name"], pkg["version"], pkg.get("license", "")
