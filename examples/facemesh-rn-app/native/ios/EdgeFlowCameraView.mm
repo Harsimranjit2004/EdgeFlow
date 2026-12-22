@@ -12,6 +12,7 @@
 #import <Vision/Vision.h>
 
 #include <edgeflow/edgeflow.h>
+#import <mach/mach.h>
 #include "adapter/executorch/register_builtin.h"
 #import "EdgeFlowLiveStats.h"
 
@@ -37,13 +38,19 @@ constexpr size_t kOutputFloats = kLandmarks * 3 + 1;
 // is released and counted as a drop; the camera callback never blocks.
 constexpr size_t kLatestQueueCapacity = 1;
 constexpr size_t kLatencyRing = 128;
+constexpr double kStaleThresholdMs = 150.0;
 
 struct LiveMetrics {
     std::mutex mutex;
     uint64_t cameraFrames = 0;
     uint64_t processedFrames = 0;
     uint64_t queueDrops = 0;
+    uint64_t queueHighWater = 0;
+    uint64_t staleResults = 0;
     uint64_t predictErrors = 0;
+    uint64_t lastResultSeq = 0;
+    double lastCaptureTimestampMs = 0.0;
+    double lastAgeMs = 0.0;
     double cameraFps = 0.0;
     double inferFps = 0.0;
     double lastInferMs = 0.0;
@@ -85,7 +92,12 @@ void ResetLatencyRing() {
     m.cameraFrames = 0;
     m.processedFrames = 0;
     m.queueDrops = 0;
+    m.queueHighWater = 0;
+    m.staleResults = 0;
     m.predictErrors = 0;
+    m.lastResultSeq = 0;
+    m.lastCaptureTimestampMs = 0.0;
+    m.lastAgeMs = 0.0;
     m.cameraFps = 0.0;
     m.inferFps = 0.0;
     m.lastInferMs = 0.0;
@@ -145,6 +157,14 @@ std::string DocumentsModelsDir() {
 
 }  // namespace
 
+double FootprintMB() {
+    task_vm_info_data_t info;
+    mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
+    const kern_return_t result = task_info(mach_task_self(), TASK_VM_INFO, (task_info_t)&info, &count);
+    if (result != KERN_SUCCESS) return 0.0;
+    return (double)info.phys_footprint / (1024.0 * 1024.0);
+}
+
 NSDictionary *EdgeFlowLiveStatsSnapshot(void) {
     LiveMetrics &m = Metrics();
     std::lock_guard<std::mutex> lock(m.mutex);
@@ -153,7 +173,14 @@ NSDictionary *EdgeFlowLiveStatsSnapshot(void) {
         @"cameraFrames" : @(m.cameraFrames),
         @"processedFrames" : @(m.processedFrames),
         @"queueDrops" : @(m.queueDrops),
+        @"queueHighWater" : @(m.queueHighWater),
+        @"staleResults" : @(m.staleResults),
+        @"staleThresholdMs" : @(kStaleThresholdMs),
         @"predictErrors" : @(m.predictErrors),
+        @"lastResultSeq" : @(m.lastResultSeq),
+        @"lastCaptureTimestampMs" : @(m.lastCaptureTimestampMs),
+        @"lastAgeMs" : @(m.lastAgeMs),
+        @"footprintMB" : @(FootprintMB()),
         @"cameraFps" : @(m.cameraFps),
         @"inferFps" : @(m.inferFps),
         @"inferMs" : @(m.lastInferMs),
@@ -188,6 +215,9 @@ void EdgeFlowLiveStatsReset(void) {
     std::mutex _pendingMutex;
     CMSampleBufferRef _pendingFrame;
     NSTimeInterval _pendingCapturedAt;
+    uint64_t _pendingSequence;
+    uint64_t _captureSequence;
+    uint64_t _lastResultSequence;
     bool _draining;
     NSTimeInterval _lastCameraArrival;
     NSTimeInterval _lastProcessedAt;
@@ -211,6 +241,9 @@ void EdgeFlowLiveStatsReset(void) {
         _processQueue = dispatch_queue_create("dev.edgeflow.camera.process", DISPATCH_QUEUE_SERIAL);
         _pendingFrame = NULL;
         _pendingCapturedAt = 0.0;
+        _pendingSequence = 0;
+        _captureSequence = 0;
+        _lastResultSequence = 0;
         _draining = false;
         _lastCameraArrival = 0.0;
         _lastProcessedAt = 0.0;
@@ -355,6 +388,9 @@ void EdgeFlowLiveStatsReset(void) {
         if (self->_predictor == nullptr) {
             dispatch_async(dispatch_get_main_queue(), ^{ self->_hudLabel.text = @"model load failed"; });
         }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [UIApplication sharedApplication].idleTimerDisabled = YES;
+        });
         [self->_session startRunning];
         self->_running.store(true);
     });
@@ -362,6 +398,9 @@ void EdgeFlowLiveStatsReset(void) {
 
 - (void)stopCamera {
     _running.store(false);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [UIApplication sharedApplication].idleTimerDisabled = NO;
+    });
     {
         std::lock_guard<std::mutex> lock(_pendingMutex);
         if (_pendingFrame != NULL) {
@@ -405,20 +444,21 @@ void EdgeFlowLiveStatsReset(void) {
         }
         _pendingFrame = (CMSampleBufferRef)CFRetain(sampleBuffer);
         _pendingCapturedAt = arrival;
+        _pendingSequence = ++_captureSequence;
         if (!_draining) {
             _draining = true;
             schedule = true;
         }
-        if (_lastCameraArrival > 0.0) {
-            const double instant = 1.0 / std::max(arrival - _lastCameraArrival, 1e-4);
+        {
             std::lock_guard<std::mutex> mlock(metrics.mutex);
-            metrics.cameraFps = metrics.cameraFps <= 0.0
-                ? instant
-                : metrics.cameraFps * 0.85 + instant * 0.15;
+            metrics.queueHighWater = std::max<uint64_t>(metrics.queueHighWater, 1);
             metrics.cameraFrames += 1;
-        } else {
-            std::lock_guard<std::mutex> mlock(metrics.mutex);
-            metrics.cameraFrames += 1;
+            if (_lastCameraArrival > 0.0) {
+                const double instant = 1.0 / std::max(arrival - _lastCameraArrival, 1e-4);
+                metrics.cameraFps = metrics.cameraFps <= 0.0
+                    ? instant
+                    : metrics.cameraFps * 0.85 + instant * 0.15;
+            }
         }
         _lastCameraArrival = arrival;
     }
@@ -433,6 +473,7 @@ void EdgeFlowLiveStatsReset(void) {
     while (true) {
         CMSampleBufferRef frame = NULL;
         NSTimeInterval capturedAt = 0.0;
+        uint64_t sequence = 0;
         {
             std::lock_guard<std::mutex> lock(_pendingMutex);
             if (!_running.load()) {
@@ -446,16 +487,17 @@ void EdgeFlowLiveStatsReset(void) {
             }
             frame = _pendingFrame;
             capturedAt = _pendingCapturedAt;
+            sequence = _pendingSequence;
             _pendingFrame = NULL;
         }
         @autoreleasepool {
-            [self processSampleBuffer:frame capturedAt:capturedAt];
+            [self processSampleBuffer:frame capturedAt:capturedAt sequence:sequence];
         }
         CFRelease(frame);
     }
 }
 
-- (void)processSampleBuffer:(CMSampleBufferRef)sampleBuffer capturedAt:(NSTimeInterval)capturedAt {
+- (void)processSampleBuffer:(CMSampleBufferRef)sampleBuffer capturedAt:(NSTimeInterval)capturedAt sequence:(uint64_t)sequence {
     @autoreleasepool {
         CVPixelBufferRef pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer);
         if (pixelBuffer == NULL) return;
@@ -581,10 +623,27 @@ void EdgeFlowLiveStatsReset(void) {
             }
             ef_buf_release(buffer);
             if (!copied) return;
-            const NSTimeInterval e2eMs = (CACurrentMediaTime() - capturedAt) * 1000.0;
+            const NSTimeInterval resultNow = CACurrentMediaTime();
+            const double e2eMs = (resultNow - capturedAt) * 1000.0;
+            const double ageMs = e2eMs;
             RecordLatency(predictMs, e2eMs);
+            bool stale = false;
+            {
+                LiveMetrics &m = Metrics();
+                std::lock_guard<std::mutex> mlock(m.mutex);
+                m.processedFrames += 1;
+                m.lastResultSeq = sequence;
+                m.lastCaptureTimestampMs = capturedAt * 1000.0;
+                m.lastAgeMs = ageMs;
+                if (ageMs > kStaleThresholdMs) {
+                    m.staleResults += 1;
+                    stale = true;
+                }
+            }
             _lastInferMs = predictMs;
             _lastE2eMs = e2eMs;
+            _lastResultSequence = sequence;
+            if (stale) return;
         }
         if (outputCopy.empty()) return;
 
@@ -607,7 +666,6 @@ void EdgeFlowLiveStatsReset(void) {
         {
             LiveMetrics &m = Metrics();
             std::lock_guard<std::mutex> mlock(m.mutex);
-            m.processedFrames += 1;
             if (_lastProcessedAt > 0.0) {
                 const double instant = 1.0 / std::max(now - _lastProcessedAt, 1e-4);
                 m.inferFps = m.inferFps <= 0.0 ? instant : m.inferFps * 0.85 + instant * 0.15;
@@ -621,7 +679,7 @@ void EdgeFlowLiveStatsReset(void) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [self drawMesh:outputCopy presence:presence fps:fps faceDetected:faceDetected frame:frame
                      width:(size_t)imageWidth height:(size_t)imageHeight cropX:cropX cropY:cropY side:side
-                     stats:stats inferMs:_lastInferMs e2eMs:_lastE2eMs];
+                     stats:stats inferMs:_lastInferMs e2eMs:_lastE2eMs sequence:_lastResultSequence];
         });
     }
 }
@@ -638,7 +696,8 @@ void EdgeFlowLiveStatsReset(void) {
             side:(double)side
            stats:(NSDictionary *)stats
          inferMs:(double)inferMs
-           e2eMs:(double)e2eMs {
+           e2eMs:(double)e2eMs
+        sequence:(uint64_t)sequence {
     const CGSize bounds = self.bounds.size;
     if (bounds.width <= 1.0 || bounds.height <= 1.0) return;
     const CGFloat scale = MAX(bounds.width / (CGFloat)width, bounds.height / (CGFloat)height);
@@ -694,7 +753,7 @@ void EdgeFlowLiveStatsReset(void) {
     if (frame % 3 == 0) {
         _hudLabel.text = [NSString stringWithFormat:
             @"cam %.1f · inf %.1f fps · %.0fms p50 %.0f/p95 %.0f\n"
-            @"e2e %.0f/%.0fms · drop %llu · mesh %.3f · %@ · q1",
+            @"e2e %.0f/%.0fms · drop %llu · stale %llu · mesh %.2f · s%llu",
             [stats[@"cameraFps"] doubleValue],
             [stats[@"inferFps"] doubleValue],
             inferMs,
@@ -703,8 +762,9 @@ void EdgeFlowLiveStatsReset(void) {
             [stats[@"e2eP50Ms"] doubleValue],
             [stats[@"e2eP95Ms"] doubleValue],
             (unsigned long long)[stats[@"queueDrops"] unsignedLongLongValue],
+            (unsigned long long)[stats[@"staleResults"] unsignedLongLongValue],
             presence,
-            faceDetected ? @"face" : @"none"];
+            (unsigned long long)sequence];
     }
 }
 

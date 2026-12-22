@@ -26,6 +26,7 @@ export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
   const [probe, setProbe] = useState({ state: "running", detail: "loading bundled facemesh.pte on device..." });
   const [live, setLive] = useState(null);
+  const [cameraOn, setCameraOn] = useState(true);
   const granted = permission?.granted === true;
 
   useEffect(() => {
@@ -42,6 +43,33 @@ export default function App() {
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // M11 prototype pause/resume check: one automatic 3 s pause 20 s after the
+  // camera starts, with metrics snapshots before/during/after; the button below
+  // is also available for manual checks.
+  useEffect(() => {
+    if (!granted) return undefined;
+    let cancelled = false;
+    const pauseTimer = setTimeout(async () => {
+      try {
+        const before = await NativeModules.EdgeFlow?.getLiveStats?.();
+        console.log("EDGEFLOW_PAUSE_BEGIN " + JSON.stringify(before));
+        if (cancelled) return;
+        setCameraOn(false);
+        await new Promise((r) => setTimeout(r, 1500));
+        const during = await NativeModules.EdgeFlow?.getLiveStats?.();
+        console.log("EDGEFLOW_PAUSE_DURING " + JSON.stringify(during));
+        await new Promise((r) => setTimeout(r, 1500));
+        setCameraOn(true);
+        await new Promise((r) => setTimeout(r, 3000));
+        const after = await NativeModules.EdgeFlow?.getLiveStats?.();
+        console.log("EDGEFLOW_PAUSE_RESUME " + JSON.stringify(after));
+      } catch (error) {
+        console.log("EDGEFLOW_PAUSE_ERROR " + String(error?.message || error));
+      }
+    }, 20000);
+    return () => { cancelled = true; clearTimeout(pauseTimer); };
+  }, [granted]);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,7 +127,13 @@ export default function App() {
 
         {granted ? (
           <View style={styles.cameraBox}>
-            <EdgeFlowCameraView style={styles.camera} />
+            {cameraOn ? (
+              <EdgeFlowCameraView style={styles.camera} />
+            ) : (
+              <View style={styles.cameraPaused}>
+                <Text style={styles.probeDetail}>camera paused — frames stopped, inference idle</Text>
+              </View>
+            )}
           </View>
         ) : (
           <Pressable
@@ -108,6 +142,16 @@ export default function App() {
             style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
           >
             <Text style={styles.buttonText}>Allow camera access</Text>
+          </Pressable>
+        )}
+
+        {granted && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setCameraOn((on) => !on)}
+            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.buttonText}>{cameraOn ? "Pause camera (resume manually)" : "Resume camera"}</Text>
           </Pressable>
         )}
 
@@ -122,9 +166,10 @@ export default function App() {
             <Text style={styles.probeDetail}>waiting for live camera frames...</Text>
           ) : (
             <Text style={styles.probeOk}>
-              q{live.queueCapacity} latest-only · cam {live.cameraFps.toFixed(1)} fps · infer {live.inferFps.toFixed(1)} fps{"\n"}
+              q{live.queueCapacity} latest-only (high-water {live.queueHighWater}) · cam {live.cameraFps.toFixed(1)} fps · infer {live.inferFps.toFixed(1)} fps{"\n"}
               infer {live.inferMs.toFixed(0)} ms (p50 {live.inferP50Ms.toFixed(0)} / p95 {live.inferP95Ms.toFixed(0)}) · e2e p50 {live.e2eP50Ms.toFixed(0)} / p95 {live.e2eP95Ms.toFixed(0)} ms{"\n"}
-              processed {live.processedFrames}/{live.cameraFrames} · dropped(queue) {live.queueDrops} · predictErrors {live.predictErrors}
+              processed {live.processedFrames}/{live.cameraFrames} · drops {live.queueDrops} · stale {live.staleResults} (> {live.staleThresholdMs} ms) · errors {live.predictErrors}{"\n"}
+              result seq {live.lastResultSeq} · capture ts {live.lastCaptureTimestampMs.toFixed(0)} ms · age {live.lastAgeMs.toFixed(0)} ms · footprint {live.footprintMB.toFixed(0)} MB
             </Text>
           )}
         </View>
@@ -162,6 +207,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   camera: { flex: 1 },
+  cameraPaused: { flex: 1, alignItems: "center", justifyContent: "center", padding: 16 },
   button: {
     backgroundColor: "#2f81f7",
     borderRadius: 10,
