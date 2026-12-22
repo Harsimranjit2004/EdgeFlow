@@ -1,0 +1,16 @@
+# M8-A04 — Named Predictor Registry and Dependency Resolution
+
+**Status:** done (host/core; ADR-0025) · **Tests:** `EdgeFlowContractUnitTest`, `EdgeFlowContractAbiTest`
+
+## Implemented
+- Named predictor spec: `predictor_id`/`predictor_version` distinct from model artifact identity and input provider; exact pins model id/version/variant/64-hex manifest digest, four explicit one-sided contract bundles (caller input/output, model input/output), provider id/version, versioned preprocess/postprocess op refs (≤4 each), optional exact runtime id and capability snapshot-key constraints.
+- Registry: immutable specs keyed `(predictor_id, predictor_version)`; duplicate register -> `EF_CONFLICT` (`PREDICTOR_DUPLICATE` even identical); provider metadata registry `{id, version, output_contract}` (no provider callbacks/implementations); duplicate provider conflict; deterministic sorted list; exact lookup/missing error.
+- Resolution exact order: spec lookup/validation → provider exact + contract match → M2 trust verdict trusted for exact manifest digest → L3 contract runtime compat → M1 record exact id/version/variant/digest/installed + model contracts match manifest static I/O → operation refs exact allowlisted versions + typed contract chain compatibility (preprocess provider→model input, postprocess model output→caller output) → M3 `ef_runtime_resolve_model` pinned resolution → required runtime id compare / exact snapshot key compare (`EF_STALE`) → canonical SHA-256 resolution digest.
+- Resolution report captures every resolved identity: predictor pin, model id/version/variant/digest/artifact sha/bytes/state/verdict, nested M3 runtime resolution (runtime id/version/build/snapshot key/state/verdict/reasons), trust digest/key/trusted, provider id/version, four contract digests, operation refs, reproducible canonical `resolution_digest` (same pins -> byte-identical report/digest).
+- Failure matrix returns stable codes with zero partial resolution/report and no fallback/latest retargeting/substitution: missing spec/model/provider/operation, missing/version op, digest mismatch, untrusted/trust digest mismatch, model contract mismatch, provider contract mismatch, operation chain incompatibility, runtime unknown vs incompatible, runtime id constraint mismatch, snapshot-key stale.
+- Factory lifecycle: `ef_predictor_create_from_resolution` recomputes/validates report digest, trust/verdict/model pins, then calls M3 `ef_runtime_predictor_create`; no private worker pool/session/registry resources; tampered/untrusted/invalid report rejected with no partial predictor; M5 global scheduler ownership unaffected.
+- "Latest" selection is not a resolver operation: spec must carry exact versions/digests; an explicit control plane may turn latest into a pin before spec/run creation, resolution never retargets after pin.
+
+## Evidence / acceptance
+- Unit: spec round-trip/schema errors, registry duplicate/list/lookup, provider/trust/runtime precheck failure ordering, resolution digest determinism/tamper.
+- C11 real TinyCNN: exact resolution with/without conversion op, spec round-trip yields same digest, error matrix above, factory real predictor warm/predict parity `2.23517418e-08`.
