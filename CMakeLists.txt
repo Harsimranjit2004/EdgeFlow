@@ -1394,6 +1394,40 @@ target_compile_features(edgeflow_contract_test PRIVATE cxx_std_17)
 target_link_libraries(edgeflow_contract_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowContractUnitTest COMMAND edgeflow_contract_test)
 
+# M9-A01..A05 — reliability taxonomy/retries/breakers/fallback/adaptive/replay.
+add_executable(edgeflow_reliability_test
+    tests/unit/test_reliability.cpp
+    core/src/reliability/reliability.cpp
+    core/src/telemetry/telemetry_hub.cpp
+    core/src/model/sha256.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_reliability_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_reliability_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_reliability_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowReliabilityUnitTest COMMAND edgeflow_reliability_test)
+
+# M9-A05 conformance through the public C ABI.
+add_executable(edgeflow_reliability_abi_test
+    tests/conformance/test_reliability_abi.c
+    core/src/api/c_api_reliability.cpp
+    core/src/api/c_api_telemetry.cpp
+    core/src/reliability/reliability.cpp
+    core/src/telemetry/telemetry_hub.cpp
+    core/src/model/sha256.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_reliability_abi_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_reliability_abi_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_reliability_abi_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowReliabilityAbiTest COMMAND edgeflow_reliability_abi_test)
+
 # M4-A01..A05 — session manager state machine, single-flight load, leases,
 # close/drain, quarantine, resource ledger and execution concurrency (fake M3
 # adapter provider, deterministic barriers).

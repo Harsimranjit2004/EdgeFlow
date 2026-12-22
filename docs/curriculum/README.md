@@ -78,3 +78,4 @@ allowed to change as long as the milestone outcome does not.
 * [m6/README.md](m6/README.md) — M6 Model-Call DAG host/core slice (A01–A06; merged to `main`).
 * [m7/README.md](m7/README.md) — M7 Observability host/core slice (A01–A05; merged to `main`).
 * [m8/README.md](m8/README.md) — M8 Contracts + Predictor host/core slice (A01–A05; merged to `main`).
+* [m9/README.md](m9/README.md) — M9 Reliability and Adaptive Behavior host/core slice (A01–A05; merged to `main`).
