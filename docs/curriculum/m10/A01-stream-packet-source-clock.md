@@ -1,0 +1,5 @@
+# M10-A01 — Stream Packet, Source, and Clock Contract
+**Status:** done host/core (ADR-0027) · **Tests:** `EdgeFlowStreamUnitTest`, `EdgeFlowStreamAbiTest`
+- Packet schema v1 (`ef_stream_packet_t`): separate stream/source/edge/clock identities, generation, source sequence/timestamp/clock, mapping valid/method/offset/uncertainty/age, mapped monotonic only when valid, payload kind/dtype/rank/layout/dims/bytes, EdgeFlow-owned token (no raw pointer), optional M8 contract digest, GAP start/count, GAP/EOS/DISCONTINUITY/TIMESTAMP_UNAVAILABLE/DEADLINE flags, deadline, enqueue time.
+- Missing timestamp mapping flagged unavailable with mapped=0; never fabricated; invalid method/overflow/uncertainty rejected. Lifecycle commands configure/start/pause/resume/stop/restart; events unavailable/permission-denied/EOS/failure; duplicate commands idempotent; stale generation packets rejected EF_STALE.
+- Canonical packet text serialize/deserialize round-trip; `opt.*` ignored; unknown critical field rejected; malformed/unknown payload type/oversize/expired deadline explicit errors.

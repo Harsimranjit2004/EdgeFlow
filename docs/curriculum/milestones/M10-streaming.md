@@ -1,6 +1,6 @@
 # M10 — Streaming
 
-**State:** `planned`
+**State:** `done` on host/core + additive public C ABI (ADR-0027, 2026-12-22; physical camera/native-buffer/device soak Unverified)
 
 Data rings, timestamps, backpressure, stream lifecycle and adapters.
 
@@ -32,3 +32,8 @@ Data rings, timestamps, backpressure, stream lifecycle and adapters.
 - Roadmap: [../ROADMAP.md](../ROADMAP.md)
 - Design material: `docs/reference/`
 - Code graph: `graphify query "<question>"` from the repository root
+
+## Implemented package (2026-12-22)
+* Public `core/include/edgeflow/ef_stream.h` (18 additive exports; total 151); internal `core/src/stream/stream_engine.{h,cpp}`; public processor `core/src/api/c_api_stream.cpp`.
+* ADR-0027; curriculum `docs/curriculum/m10/` A01–A06; report/matrix `docs/m10/`; tests `EdgeFlowStreamUnitTest`, `EdgeFlowStreamAbiTest`; gate `scripts/run_m10_stream_gate.py`; evidence `docs/evidence/m10/`; host ctest 67/67; ABI 151/151.
+* Scope notes: host fixture source/consumer only; payload bytes copied (no zero-copy claim); physical device camera/provider/native-buffer/thermal/FPS rows Unverified; multi-stream join/drift downstream M6/M11; M14 facade out of scope.
