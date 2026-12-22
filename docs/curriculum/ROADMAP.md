@@ -11,7 +11,7 @@ delivery split that decomposes M0 into eleven weeks of features.
 |---|---|---|---|
 | M0 | [Runtime Vertical Slice](milestones/M00-runtime-vertical-slice.md) | One real model loads, executes, and returns results through EdgeFlow | `done` — closed Go with owner scope exception (ADR-0017; Android device rows G13/G15 deferred to M1) |
 | M1 | [Model Lifecycle](milestones/M01-model-lifecycle.md) | Manifests, registry, artifacts, install, versioning, rollback | `done` — core + public C ABI (ADR-0018; facade exposure deferred) |
-| M2 | [Trust and Integrity](milestones/M02-trust-and-integrity.md) | Signed metadata, hashes, expiry, anti-rollback, secure artifacts | `planned` |
+| M2 | [Trust and Integrity](milestones/M02-trust-and-integrity.md) | Signed metadata, hashes, expiry, anti-rollback, secure artifacts | `done` — host/core trust slice (ADR-0019; mobile trust lanes Unverified) |
 | M3 | [Runtime Adapter](milestones/M03-runtime-adapter.md) | Runtime abstraction, compatibility, capabilities, error mapping | `planned` |
 | M4 | [Sessions and Leases](milestones/M04-sessions-and-leases.md) | Session lifecycle, pooling, leases, cancellation, quarantine | `planned` |
 | M5 | [Scheduler and Admission](milestones/M05-scheduler-and-admission.md) | Global scheduler, bounded queues, priorities, admission | `planned` |
