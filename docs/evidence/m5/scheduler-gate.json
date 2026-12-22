@@ -1,0 +1,218 @@
+{
+  "artifacts": {
+    "core/include/edgeflow/edgeflow.h": "8db2c4bc6da4196fbda962d0f461ff3e90968b6870c3c427d571bca4bdd23860",
+    "core/include/edgeflow/ef_scheduler.h": "ff4fe0263724005d252d001e4e16876f4ebbb19e0fa4ec84bfc4d50d0066ef87",
+    "core/src/api/c_api_scheduler.cpp": "0b4559c9f653225c4cccd5cae7b7def0f6dfb68c21eecb9bf3ab6c80ffe94819",
+    "core/src/scheduler/scheduler.cpp": "34f797e06bd9660b8befc7ede3a404e23b90af9d01cb5832678c0aa1261072fa",
+    "core/src/scheduler/scheduler.h": "ad480cf51cd6b3b10a9a391257a2abb6521d5a003a1a0b4a690fe141b3a3bc52",
+    "core/src/scheduler/scheduler_policy.cpp": "861f03469ad0b2fcae4ac6d76bcf3f510d0f47fa6c285e3360c1b1f5854b9bc1",
+    "core/src/scheduler/scheduler_policy.h": "9a94b379f49befc3725d94d6cf15bfda5520f9bb940481fa5a8874c09a13b3f2",
+    "core/src/scheduler/scheduler_tokens.cpp": "18757f444053434775dd306d84f250f80e318b822bb2d1485f20dd62dca1a2f1",
+    "core/src/scheduler/scheduler_tokens.h": "c25f22346ce1da9b40bf2435bfea9557163c558d33f307673bfd743826da92ca",
+    "models/expected.f32": "f1ca64bb53ae6f12e35032976b765332b7a7486c0a9013bda80601650d4f50f5",
+    "models/input.f32": "a675181e7776393a1b050183b83348d3657adea91e49a171578bdd97c874e09b",
+    "models/tinycnn.pte": "b1b35f7744705562f63964390c928152340fdc41e7d79bbe558fafaf209168c3",
+    "tests/conformance/test_scheduler_abi.c": "f18c551d982cfd981b8dc41f3363e6fbd42139b45ffe2f64b22f5d9ee94bbf77",
+    "tests/unit/test_scheduler.cpp": "050b69cc3ee37c537df513184fdaffffb07d6cad53af1109bd61f4b6a23dcb70"
+  },
+  "cases": {
+    "scheduler_admission_reasons_and_budget": "PASS",
+    "scheduler_config_handle_validation": "PASS",
+    "scheduler_real_session_task_parity_ownership": "PASS",
+    "scheduler_stale_handle_and_output_rules": "PASS"
+  },
+  "compatibility_matrix": [
+    {
+      "note": "host arm64; trace replay identical + SHA-256 recorded",
+      "status": "Pass",
+      "tuple": "policy-v1-deterministic-admission"
+    },
+    {
+      "note": "strict rejects ESTIMATE_UNKNOWN; best-effort queues with reason",
+      "status": "Pass",
+      "tuple": "strict-best-effort-unknown-estimate"
+    },
+    {
+      "note": "BACKGROUND < INTERACTIVE < SYSTEM; priority 0..31; cap base+63",
+      "status": "Pass",
+      "tuple": "class-bands-and-priority-range"
+    },
+    {
+      "note": "aged lower priority can overtake newer same-class priority; capped at class ceiling",
+      "status": "Pass",
+      "tuple": "aging-within-class-capped"
+    },
+    {
+      "note": "strict class precedence bands",
+      "status": "Pass",
+      "tuple": "interactive-never-blocked-by-background"
+    },
+    {
+      "note": "per-class queue caps; EF_QUOTA/QUEUE_FULL; no hidden drops",
+      "status": "Pass",
+      "tuple": "bounded-per-class-queues-and-saturation"
+    },
+    {
+      "note": "sequence order verified",
+      "status": "Pass",
+      "tuple": "equal-priority-fifo-tiebreak"
+    },
+    {
+      "note": "expired at submit rejected; queued expiry purged/cancelled",
+      "status": "Pass",
+      "tuple": "deadline-expired-rejected-and-queued-expiry"
+    },
+    {
+      "note": "service estimate + queue wait vs remaining",
+      "status": "Pass",
+      "tuple": "deadline-infeasible-conservative-estimate"
+    },
+    {
+      "note": "reserve before queue; exact-once release on complete/cancel/shutdown/failure",
+      "status": "Pass",
+      "tuple": "m4-governor-reservation-and-release"
+    },
+    {
+      "note": "oversize vs effective budget; suggested_victims only; scheduler never evicts",
+      "status": "Pass",
+      "tuple": "oversize-budget-rejection-and-victim-suggestion"
+    },
+    {
+      "note": "resource_bytes without M4 governor -> RESOURCE_UNAVAILABLE",
+      "status": "Pass",
+      "tuple": "no-governor-conservative-rejection"
+    },
+    {
+      "note": "capacity + reservation released once; duplicate cancel OK",
+      "status": "Pass",
+      "tuple": "queued-cancel-free-slot-and-idempotent"
+    },
+    {
+      "note": "cancel requested pending; output discarded at boundary; stats recorded",
+      "status": "Pass",
+      "tuple": "running-cancel-unsupported-transparent"
+    },
+    {
+      "note": "fake executor observes cancel flag (internal support flag only)",
+      "status": "Pass",
+      "tuple": "cooperative-cancel-supported-executor"
+    },
+    {
+      "note": "cancel after completion no-op; state stays completed",
+      "status": "Pass",
+      "tuple": "completion-wins-cancel-race"
+    },
+    {
+      "note": "worker_count 1..16; max_running_observed <= worker_count",
+      "status": "Pass",
+      "tuple": "worker-ownership-bounded-inflight"
+    },
+    {
+      "note": "new submit rejected SHUTTING_DOWN; reservations released",
+      "status": "Pass",
+      "tuple": "shutdown-cancels-queued-cooperative-running"
+    },
+    {
+      "note": "take_output once; retained buffer valid after shutdown/session close",
+      "status": "Pass",
+      "tuple": "task-output-owned-once-and-survives-destroy"
+    },
+    {
+      "note": "host arm64, ExecuTorch 1.5.0+985c1cec Debug, atol 1e-5 / rtol 1e-4",
+      "status": "Pass",
+      "tuple": "real-tinycnn-session-task-parity"
+    },
+    {
+      "note": "over_admission, unbounded_queue, expired_start, cancellation_double_release",
+      "status": "Pass",
+      "tuple": "negative-controls-detected"
+    },
+    {
+      "note": "no ExecuTorch tokens in public headers",
+      "status": "Pass",
+      "tuple": "public-header-runtime-neutrality"
+    },
+    {
+      "note": "all host tests incl. M0-M4 suites",
+      "status": "Pass",
+      "tuple": "full-host-regression-ctest"
+    },
+    {
+      "note": "no Android device attached",
+      "status": "Unverified",
+      "tuple": "physical-android-scheduler-behavior"
+    },
+    {
+      "note": "not executed in M5 slice",
+      "status": "Unverified",
+      "tuple": "physical-ios-scheduler-behavior"
+    },
+    {
+      "note": "not executed in M5 slice",
+      "status": "Unverified",
+      "tuple": "android-emulator-ios-simulator-scheduler"
+    },
+    {
+      "note": "host-only; no device OS kill/jetsam validation",
+      "status": "Unverified",
+      "tuple": "device-performance-deadline-precision-jetsam"
+    },
+    {
+      "note": "EdgeFlow accounting estimates only",
+      "status": "Not claimed",
+      "tuple": "oom-prevention-or-exact-os-memory-control"
+    },
+    {
+      "note": "deterministic policy v1 only",
+      "status": "Out of scope",
+      "tuple": "learned-or-adaptive-scheduler-policy"
+    },
+    {
+      "note": "frozen M0 21-function facades",
+      "status": "Out of scope",
+      "tuple": "mobile-developer-facade"
+    }
+  ],
+  "failures": [],
+  "gate": "m5_scheduler_admission",
+  "generated_utc": "2026-12-22T04:25:07Z",
+  "metrics": {
+    "parity_max_abs_error": "2.23517418e-08",
+    "replay_trace_sha256": "4edaaa46aa0aa888e9e142724ca0c53305a482ef1e183521ab73fa5804d6124f"
+  },
+  "missing_cases": [],
+  "missing_negative_controls": [],
+  "negative_controls": [
+    "cancellation_double_release",
+    "expired_start",
+    "over_admission",
+    "unbounded_queue"
+  ],
+  "permitted_claims": [
+    "On host arm64, EdgeFlow M5 policy v1 produces deterministic admission decisions for identical descriptors/snapshots/config; the fixed replay trace hash is recorded in metrics and replays identically.",
+    "Queues are bounded per class (1..1024 configured), priority ordering uses strict class bands with deterministic FIFO ties and capped aging within a class; expired/infeasible tasks are not started.",
+    "M5 requests task resource reservations from the M4 resource governor before queue/dispatch, returns EF_QUOTA on oversize/budget exhaustion with optional safe victim suggestions only, and never closes/evicts sessions itself.",
+    "M5 owns a fixed global worker set (1..16), tracks cancellation idempotently (queued removal immediate; in-flight cooperative only where supported, otherwise pending and output discarded at the boundary), and releases reservations exactly once."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0022",
+  "required_cases": [
+    "scheduler_admission_reasons_and_budget",
+    "scheduler_config_handle_validation",
+    "scheduler_real_session_task_parity_ownership",
+    "scheduler_stale_handle_and_output_rules"
+  ],
+  "source_revision": {
+    "commit": "dfa3cdb1f4055a41c982a2e7e304e42ce8176a45",
+    "dirty": false,
+    "status": ""
+  },
+  "unverified": [
+    "Physical Android/iOS scheduler/deadline behavior and platform kill/jetsam evidence.",
+    "Android emulator/iOS simulator scheduler behavior.",
+    "Device performance, deadline precision, overhead and telemetry bounds on mobile.",
+    "Cross-class starvation freedom: strict class bands guarantee interactive work is never blocked behind background work, so continuous higher-class load can defer lower classes; aging/cap protection is within-class by policy v1.",
+    "Exact OS RSS/GPU memory control or OOM prevention.",
+    "Learned/adaptive scheduling policy; mobile developer facade integration."
+  ]
+}
