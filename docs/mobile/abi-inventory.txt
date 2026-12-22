@@ -114,3 +114,24 @@ ef_telemetry_report
 ef_telemetry_inspect
 ef_telemetry_inspect_run
 ef_telemetry_export_pull
+# ef_contract_*/ef_operation_*/ef_predictor_* symbols are the additive M8 contracts + predictor ABI (ADR-0025); runtime-neutral, M1/M3/M4/M5 owners preserved, frozen M0 facade unchanged.
+ef_contract_validate
+ef_contract_digest
+ef_contract_serialize
+ef_contract_deserialize
+ef_contract_validate_runtime
+ef_contract_validate_values
+ef_contract_validate_outputs
+ef_operation_list
+ef_operation_describe
+ef_operation_execute
+ef_predictor_registry_create
+ef_predictor_registry_destroy
+ef_predictor_registry_register_provider
+ef_predictor_registry_register_spec
+ef_predictor_registry_lookup
+ef_predictor_registry_list
+ef_predictor_resolve
+ef_predictor_create_from_resolution
+ef_predictor_spec_serialize
+ef_predictor_spec_deserialize
