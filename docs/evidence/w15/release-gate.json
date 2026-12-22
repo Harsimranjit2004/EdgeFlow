@@ -28,7 +28,7 @@
   },
   "failures": [],
   "gate": "w15_public_distribution",
-  "generated_utc": "2026-12-22T06:32:31Z",
+  "generated_utc": "2026-12-22T06:32:45Z",
   "matrix": [
     {
       "note": "one proposed name across public metadata; channels.json matrix; license/name/npm-auth blockers; rollback steps",
@@ -107,8 +107,8 @@
     }
   ],
   "metrics": {
-    "npm_tarball": "edgeflow-sdk-2.0.0-source.tar.gz",
-    "npm_tarball_sha256": "7f2344afdba5b737f4e9bf39d38763789df32fcc0fd813b24d38afe72e4ddc65",
+    "npm_tarball": "harsimranjit2004-edgeflow-sdk-2.0.0.tgz",
+    "npm_tarball_sha256": "03359f4c01829e6dcc45b5c2783e8aaa875694701517fce7b51c87b25548e99b",
     "publishing_blockers": [
       "license unresolved: package.json license is UNLICENSED and repository LICENSE file is missing (owner must select/add license)",
       "owner approval + npm scope ownership confirmation pending; npm authentication not available on build host",
@@ -122,7 +122,7 @@
       "/assets/site.js",
       "/sitemap.xml"
     ],
-    "source_archive_sha256": "03359f4c01829e6dcc45b5c2783e8aaa875694701517fce7b51c87b25548e99b",
+    "source_archive_sha256": "bb72a001f706bd3f6236e83f7c0115ffc87bda47e869c8aa5a02fca939e592a2",
     "website_pages": 19,
     "website_samples": 22
   },
@@ -162,7 +162,7 @@
   ],
   "sdk_version": "2.0.0",
   "source_revision": {
-    "commit": "ed034c50992e5395fa4da7eb673b85f414c09f45",
+    "commit": "5788af6cd54d112a2b47187fcdd56859a6cb72d5",
     "dirty": false,
     "status": ""
   },
