@@ -19,15 +19,12 @@ Web discovery page: `developer-website/package.html`. Gate:
 `scripts/run_w15_release_gate.py` (evidence in `docs/evidence/w15/`).
 
 ## Current blockers (2026-12-22)
-- **License:** package `license` is `UNLICENSED`; no repository `LICENSE` file.
-  Owner must select and add a license. Public npm/Pages/Release publication is
-  blocked until then.
+- **License:** MIT (`LICENSE`) — resolved and owner-approved.
 - **Package identity:** `@harsimranjit2004/edgeflow-sdk` is proposed. npm
   `whoami` returned `ENEEDAUTH` and `npm view` returned 404 from an unauthenticated
   host; scope ownership cannot be confirmed. Owner must confirm the name and
   scope.
-- **Authentication/publication:** no npm publication, GitHub Pages enablement or
-  GitHub Release/tag creation was performed.
+- **Authentication/publication:** no npm publication yet (npm authentication/scope confirmation absent); GitHub Pages/Release workflows are ready for protected approval setup.
 - **Mobile devices:** physical Android/iOS device runs, Expo custom development
   build/RN native module, M14 simulator/emulator runs, R8/minification device
   validation and real mobile runtime remain **Unverified**.

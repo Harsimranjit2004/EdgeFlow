@@ -9,7 +9,7 @@
 
 ## Package metadata (`bindings/react-native/package.json`)
 - name `@harsimranjit2004/edgeflow-sdk` (proposed, not published), version `2.0.0`
-- license `UNLICENSED` (blocker), homepage Pages URL, repository directory
+- license `MIT`, homepage Pages URL, repository directory
   `bindings/react-native`, bugs URL, keywords, author, Node `>=20`,
   public access + provenance publishConfig, files restricted to
   `dist/src` JS/d.ts + README (+ LICENSE when licence is added)

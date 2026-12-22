@@ -1,26 +1,97 @@
 {
-  "schema": "edgeflow.release.channels.v1",
-  "decision_date": "2026-12-22",
-  "sdk_version": "2.0.0",
-  "c_abi": {"version": 1, "export_count": 151},
-  "package_identity": {
-    "name": "@harsimranjit2004/edgeflow-sdk",
-    "status": "proposed_pending_owner_and_npm_scope_confirmation",
-    "registry_lookup": "npm view returned 404 on unauthenticated host; npm whoami returned ENEEDAUTH (ownership cannot be confirmed while logged out)",
-    "license": "UNLICENSED",
-    "license_status": "blocked_no_repository_LICENSE_file_owner_decision_required",
-    "public_access": "blocked_pending_license_and_owner_approval"
+  "c_abi": {
+    "export_count": 151,
+    "version": 1
   },
   "channels": [
-    {"id": "npm-pilot", "artifact": "bindings/react-native tarball", "status": "prepared_blocked", "blockers": ["LICENSE missing / UNLICENSED", "npm auth and scope ownership unconfirmed", "owner approval pending"], "workflow": ".github/workflows/publish-npm.yml", "published": false},
-    {"id": "github-pages-docs", "artifact": "developer-website/ (19 static pages)", "status": "prepared_not_deployed", "blockers": ["owner public-visibility/license approval", "Pages source not enabled"], "workflow": ".github/workflows/deploy-pages.yml", "published": false},
-    {"id": "github-release", "artifact": "sdk-v2.0.0 tag + checksummed npm tarball + source archive + SHA256SUMS + release-manifest.json", "status": "prepared_not_created", "blockers": ["tag not created", "license/approval", "draft workflow creates release only after approval"], "workflow": ".github/workflows/release-github.yml", "published": false},
-    {"id": "android-maven-aar", "artifact": "dev.edgeflow.android AAR (local only)", "status": "blocked_device_and_distribution", "blockers": ["physical Android device evidence missing", "Maven coordinates/ownership/signing absent", "license unresolved"], "published": false},
-    {"id": "ios-spm-cocoapods", "artifact": "EdgeFlow SwiftPM + CEdgeFlow.xcframework (local only)", "status": "blocked_device_and_distribution", "blockers": ["physical iOS device evidence missing", "Apple distribution identity/signing/SPM/CocoaPods coordinates absent", "license unresolved"], "published": false}
+    {
+      "artifact": "bindings/react-native tarball",
+      "blockers": [
+        "npm authentication unavailable (npm whoami ENEEDAUTH)",
+        "npm scope ownership unconfirmed",
+        "protected environment/workflow approval variables not configured"
+      ],
+      "id": "npm-pilot",
+      "published": false,
+      "status": "prepared_license_ok_blocked_npm_auth",
+      "workflow": ".github/workflows/publish-npm.yml"
+    },
+    {
+      "artifact": "developer-website/ (19 static pages)",
+      "blockers": [
+        "Pages source not enabled",
+        "approval variable/environment not configured"
+      ],
+      "id": "github-pages-docs",
+      "published": false,
+      "status": "prepared_not_deployed",
+      "workflow": ".github/workflows/deploy-pages.yml"
+    },
+    {
+      "artifact": "sdk-v2.0.0 tag + checksummed npm tarball + source archive + SHA256SUMS + release-manifest.json",
+      "blockers": [
+        "tag not created",
+        "approval variable/environment not configured"
+      ],
+      "id": "github-release",
+      "published": false,
+      "status": "prepared_not_created",
+      "workflow": ".github/workflows/release-github.yml"
+    },
+    {
+      "artifact": "dev.edgeflow.android AAR (local only)",
+      "blockers": [
+        "physical Android device evidence missing",
+        "Maven coordinates/ownership/signing absent"
+      ],
+      "id": "android-maven-aar",
+      "published": false,
+      "status": "blocked_device_and_distribution"
+    },
+    {
+      "artifact": "EdgeFlow SwiftPM + CEdgeFlow.xcframework (local only)",
+      "blockers": [
+        "physical iOS device evidence missing",
+        "Apple distribution identity/signing/SPM/CocoaPods coordinates absent"
+      ],
+      "id": "ios-spm-cocoapods",
+      "published": false,
+      "status": "blocked_device_and_distribution"
+    }
   ],
+  "decision_date": "2026-12-22",
   "immutable_source_policy": "Release assets are built only from the exact tag commit; tag must match HEAD; draft release uploaded from tagged commit with SHA256SUMS and release-manifest.json; no locally rebuilt binary may be uploaded.",
+  "missing_device_checks": [
+    "physical Android device",
+    "physical iOS device",
+    "Expo custom development build / React Native native module target",
+    "M14 simulator/emulator runs",
+    "R8/minification device validation",
+    "real ExecuTorch mobile runtime",
+    "manual browser/screen-reader review"
+  ],
+  "owner_decisions_required": [
+    "confirm npm scope ownership while logged in",
+    "configure npm trusted publishing or reviewed token",
+    "set protected environments + repository variables NPM_PUBLISH_APPROVED/W15_PAGES_APPROVED/W15_RELEASE_APPROVED",
+    "enable GitHub Pages (GitHub Actions source)",
+    "physical-device checks before Maven/CocoaPods/SPM publication"
+  ],
+  "package_identity": {
+    "license": "MIT",
+    "license_status": "approved_mit_license_added",
+    "name": "@harsimranjit2004/edgeflow-sdk",
+    "public_access": "owner_approved_public_pilot; npm publish blocked pending registry auth/scope confirmation",
+    "registry_lookup": "npm view returned 404 on unauthenticated host; npm whoami returned ENEEDAUTH (ownership cannot be confirmed while logged out)",
+    "status": "owner_approved_pending_npm_scope_confirmation_and_auth"
+  },
   "public_surface_scope": "Host-verified SDK v2 pilot: M0 workflow facades, local packaging, CLI and docs only. M1-M10 language facades gated; physical device, Expo dev build/RN native module, M14 simulator/emulator, registry publication and manual browser/screen-reader review Unverified.",
-  "missing_device_checks": ["physical Android device", "physical iOS device", "Expo custom development build / React Native native module target", "M14 simulator/emulator runs", "R8/minification device validation", "real ExecuTorch mobile runtime", "manual browser/screen-reader review"],
-  "owner_decisions_required": ["confirm package name @harsimranjit2004/edgeflow-sdk and npm scope ownership", "select and add repository LICENSE", "approve public npm/Pages/GitHub Release visibility", "set protected environment + repository variables NPM_PUBLISH_APPROVED/W15_PAGES_APPROVED/W15_RELEASE_APPROVED", "configure npm trusted publishing or token before publish"],
-  "rollback_steps": ["keep previous exact package version/checksum; npm unpublish only per registry policy or publish replacement patch with deprecation notice", "draft GitHub release can be deleted; tag is immutable and never force-moved", "Pages deploy can be disabled or previous commit redeployed via workflow_dispatch", "manifest/runtime pins remain unchanged during rollback"]
+  "rollback_steps": [
+    "keep previous exact package version/checksum; npm unpublish only per registry policy or publish replacement patch with deprecation notice",
+    "draft GitHub release can be deleted; tag is immutable and never force-moved",
+    "Pages deploy can be disabled or previous commit redeployed via workflow_dispatch",
+    "manifest/runtime pins remain unchanged during rollback"
+  ],
+  "schema": "edgeflow.release.channels.v1",
+  "sdk_version": "2.0.0"
 }

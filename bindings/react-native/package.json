@@ -30,7 +30,7 @@
     "@types/node": "^26.6.12",
     "typescript": "^6.0.3"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "homepage": "https://harsimranjit2004.github.io/EdgeFlow/",
   "repository": {
     "type": "git",
