@@ -112,11 +112,9 @@
       "tuple": "sanitizer-lanes-with-runtime"
     }
   ],
-  "failures": [
-    "runtime-specific token leaked into public headers: ['ef_model.h:executorch', 'ef_runtime.h:ExecuTorch']"
-  ],
+  "failures": [],
   "gate": "m3_runtime_adapter",
-  "generated_utc": "2026-12-22T03:30:02Z",
+  "generated_utc": "2026-12-22T03:31:08Z",
   "metrics": {
     "parity_max_abs_error": "2.23517418e-08"
   },
@@ -144,7 +142,7 @@
     "unknown_operator_probe_needed"
   ],
   "source_revision": {
-    "commit": "a506ab269adb7cf6f82f9ca409c75fc7ac4998b6",
+    "commit": "713ec5ad6b4cf8e2f6741418078df30b3a72cf92",
     "dirty": false,
     "status": ""
   },
