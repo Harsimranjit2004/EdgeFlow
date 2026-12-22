@@ -1,0 +1,158 @@
+{
+  "c_abi_export_count": 151,
+  "checks": {
+    "abi_inventory": true,
+    "android_aar": true,
+    "android_aar_contents": true,
+    "android_jvm": true,
+    "android_symbols": true,
+    "c_consumer": true,
+    "cli": true,
+    "ctest": true,
+    "ios_framework": true,
+    "ios_swift": true,
+    "ios_xcf": true,
+    "npm_pack": true,
+    "package_manifest": true,
+    "react_native": true,
+    "surface_parity": true,
+    "website": true
+  },
+  "failures": [],
+  "gate": "m14_sdk_release",
+  "generated_utc": "2026-12-22T06:14:04Z",
+  "matrix": [
+    {
+      "note": "151/151 C exports audited; 20 status codes; 11 capability rows; TS/Kotlin/Swift parity script passes",
+      "requirement": "public-surface-and-type-parity",
+      "status": "Pass"
+    },
+    {
+      "note": "JVM unit tests pass (fake bridge) including M14 SDK surface; AAR assembled; native core ELF exports 151 ef_* symbols",
+      "requirement": "android-kotlin-host-binding",
+      "status": "Pass"
+    },
+    {
+      "note": "no physical Android device attached; no M14 device golden run, thermal/memory or backend evidence",
+      "requirement": "android-physical-device",
+      "status": "Unverified"
+    },
+    {
+      "note": "macOS host swift test 22/22 (incl. real C ABI status strings); xcframework has macos-arm64, ios-arm64-simulator, ios-arm64 slices with 151 ef_* symbols",
+      "requirement": "ios-swift-host-binding",
+      "status": "Pass"
+    },
+    {
+      "note": "no M14 physical iPhone/iPad run; simulator is not device evidence; no backend/compute-unit promise",
+      "requirement": "ios-physical-device",
+      "status": "Unverified"
+    },
+    {
+      "note": "npm build + node --test 19/19 over scripted native module; async-only contract; additive error mapping; gated capability rows",
+      "requirement": "react-native-typescript-host",
+      "status": "Pass"
+    },
+    {
+      "note": "no Expo custom development build, RN native module target, emulator or device run produced in this environment",
+      "requirement": "react-native-expo-dev-build",
+      "status": "Unverified"
+    },
+    {
+      "note": "external C11 consumer compiled against public headers + built core; engine create/destroy, stale error clear, additive status names verified",
+      "requirement": "c-clean-consumer",
+      "status": "Pass"
+    },
+    {
+      "note": "validate/inspect/digest over canonical core parser/digest; valid/malformed/unknown-key/multi-artifact/artifact-mismatch fixtures; stable exit codes 0/3/4/5/6",
+      "requirement": "cli-manifest-tooling",
+      "status": "Pass"
+    },
+    {
+      "note": "AAR + 3-slice xcframework + npm tarball checksums and exact version/C ABI pins recorded; no local submodule path in consumer C build",
+      "requirement": "native-packaging-provenance",
+      "status": "Pass"
+    },
+    {
+      "note": "Maven/CocoaPods/npm registry publication not performed; artifacts are local/private; documented as local distribution",
+      "requirement": "registry-publication",
+      "status": "Not done/Unverified"
+    },
+    {
+      "note": "18 static pages, 21 labeled code samples, local CSS/JS only, internal/fragment links valid, accessibility landmarks, dark/light contrast >= 4.5, verified/proposed/unverified labels",
+      "requirement": "developer-website-docs",
+      "status": "Pass"
+    },
+    {
+      "note": "automated static checks passed; no manual screen-reader/real-browser viewport matrix was recorded in this environment",
+      "requirement": "website-browser-manual-review",
+      "status": "Unverified"
+    },
+    {
+      "note": "candidate C ABI verified on host; language facade methods intentionally gated in SDK v2 (capability rows binding=gated) pending native binding + device evidence",
+      "requirement": "m1-m10-language-facade-exposure",
+      "status": "Gated"
+    },
+    {
+      "note": "host-verified SDK v2 workflow + packaging + CLI + docs may be released as a limited host/pilot slice; no universal mobile claim",
+      "requirement": "release-decision-host-slice",
+      "status": "Go (limited claim)"
+    },
+    {
+      "note": "physical Android and iOS device rows are Unverified; universal mobile release and M1-M10 mobile facade claims remain blocked",
+      "requirement": "release-decision-universal-mobile",
+      "status": "No-Go (blocked)"
+    },
+    {
+      "note": "M11/M12 workloads, M13 adapters, zero-copy, native camera buffers, Flutter/Unity/Python SDK targets excluded",
+      "requirement": "m11-m13-and-zero-copy",
+      "status": "Out of scope/Not claimed"
+    }
+  ],
+  "metrics": {
+    "android_aar_sha256": "48ab84d8e58fe1dd9d5f47d0e0f00d1faf718c89a3f93672f715b9e1e6c9054c",
+    "android_elf_symbols": 151,
+    "cli_manifest_digest": "0910641bf72688745500b9bb08a54eff78c551ac44e2d608ee2930717ea496d8",
+    "ctest_total": 67,
+    "ios_slice_symbols": {
+      "ios-arm64-simulator/CEdgeFlow.framework/CEdgeFlow": 151,
+      "ios-arm64/CEdgeFlow.framework/CEdgeFlow": 151,
+      "macos-arm64/CEdgeFlow.framework/CEdgeFlow": 151
+    },
+    "npm_tarball_name": "edgeflow-react-native-2.0.0.tgz",
+    "npm_tarball_sha256": "51a6c697234838751eefdcb00b87bfa4d79f48ccfb5235faccc8dcfa0559ad39",
+    "react_native_tests": 19,
+    "swift_tests": 4,
+    "website_code_samples": 21,
+    "website_pages": 18
+  },
+  "permitted_claims": [
+    "SDK surface v2 audits all 151 additive C ABI v1 exports across M0-M10 and proves 20 status codes, 11 capability rows and SDK version parity in TypeScript, Kotlin and Swift.",
+    "M0 workflow facade (engine/predictor/run/buffer typed errors, async wrappers, exactly-once close, copied outputs) is host-verified in React Native TS (19 tests), Android Kotlin JVM (unit tests), iOS Swift (22 tests incl. real C ABI) and a clean C11 consumer.",
+    "Android AAR packages standalone core + JNI for arm64-v8a/x86_64; the arm64 libedgeflow.so exports 151 ef_* symbols; JVM tests and AAR assembly pass on host.",
+    "iOS xcframework contains macos-arm64, ios-arm64-simulator and ios-arm64 static slices each exporting 151 ef_* symbols; headers are relative-include clean and runtime-neutral; Swift host tests pass.",
+    "edgeflow-cli (edgeflow.cli.v1) reuses core canonical manifest parser/digest, emits stable JSON and exit codes 0/3/4/5/6, and separates integrity from authenticity, reputation and runtime compatibility (which remain unverified/unknown).",
+    "developers website is 18 locally navigable static HTML pages with 21 labeled code samples (verified/proposed/unverified), local CSS/JS only, validated links, accessibility landmarks and dark/light contrast >=4.5.",
+    "package manifest records SDK 2.0.0, C ABI v1/151, toolchain pins, exact runtime pin for host ExecuTorch 1.5.0, local/private artifact checksums, additive facade policy and rollback/upgrade rules."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0028",
+  "release_decision": {
+    "host_limited_slice": "GO \u2014 host-verified SDK v2 workflow, local packaging, CLI and developer website only; explicit gated/Unverified rows.",
+    "universal_mobile_release": "NO-GO \u2014 physical Android/iOS evidence and Expo/dev-build/native-module evidence are missing; universal mobile and M1-M10 language API claims are blocked."
+  },
+  "sdk_version": "2.0.0",
+  "source_revision": {
+    "commit": "4f001d320df3395c786a6bcf65400a5bfdb4852e",
+    "dirty": false,
+    "status": ""
+  },
+  "surface": "edgeflow.sdk.surface.v2",
+  "unverified": [
+    "Physical Android and iOS devices were not attached/tested for M14; device golden runs, thermal/memory/pressure, camera/native buffer and backend/accelerator claims remain Unverified.",
+    "React Native / Expo custom development build, native module target, emulator and device behavior were not produced or run; only host contract tests exist.",
+    "iOS simulator M14 run and Android emulator M14 run were not repeated; W8 historical runs are not M14 device evidence.",
+    "Maven/CocoaPods/npm registry publication, clean remote consumer resolution, and symbol stripping/minification/R8 device validation are not performed; artifacts are local/private.",
+    "Manual browser/screen-reader visual matrix for the website was not recorded; static checks only.",
+    "M1-M10 language facade method exposure is gated; only C ABI is shipped/verified for those domains; M11-M13, zero-copy and Flutter/Unity/Python SDK targets are out of scope."
+  ]
+}

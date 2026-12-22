@@ -1,0 +1,454 @@
+## M14 surface parity
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/check_m14_surface.py
+exit=0
+M14 surface parity OK: 151/151 C exports audited, 20 status codes, 11 capability rows, 3 language facades parity (TS/Kotlin/Swift)
+
+
+## Public ABI inventory
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/check_public_abi.py
+exit=0
+public ABI: 151 EF_API declaration(s) in headers, 151 name(s) in inventory
+Public ABI inventory OK: 151 approved functions match the headers
+
+
+## Build CLI
+$ cmake --build build --target edgeflow_cli -j 8
+exit=0
+[0/1] Re-running CMake...
+-- Configuring done (1.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
+[1/3] Building CXX object CMakeFiles/edgeflow_cli.dir/core/tools/edgeflow_cli.cpp.o
+[2/3] Linking CXX executable edgeflow_cli
+
+
+## CLI valid fixture
+$ build/edgeflow_cli validate /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14/valid.manifest --artifacts-dir /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14 --json
+exit=0
+{"schema":"edgeflow.cli.v1","command":"validate","ok":true,"exit_code":0,"manifest":"valid","model_id":"m14.tinycnn","version":1,"variant":"fp32","precision":"fp32","format":"pte","artifact_count":1,"manifest_digest":"0910641bf72688745500b9bb08a54eff78c551ac44e2d608ee2930717ea496d8","artifact_verification":"checked","integrity":"manifest_and_artifacts_match","authenticity":"not_checked","publisher_trust":"not_checked","runtime_compatibility":"unverified","operator_inventory":"unknown","install_support":"supported_single_artifact","required_ops":["aten::convolution","aten::relu"],"artifacts":[{"path":"tinycnn.pte.bin","size_bytes":32,"sha256":"9bf7d66181037489c0935eb98b044daf7d300ceee31c8163e9e1c64080d8ddbe"}],"artifact_errors":[]}
+
+
+## CLI malformed
+$ build/edgeflow_cli validate /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14/malformed.manifest --json
+exit=3
+{"schema":"edgeflow.cli.v1","command":"validate","ok":false,"exit_code":3,"error":"canonical manifest schema is invalid","integrity":"unverified","authenticity":"not_checked","runtime_compatibility":"unverified","operator_inventory":"unknown"}
+
+
+## CLI unknown-key
+$ build/edgeflow_cli validate /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14/unknown-key.manifest --json
+exit=3
+{"schema":"edgeflow.cli.v1","command":"validate","ok":false,"exit_code":3,"error":"canonical manifest has unknown critical fields","integrity":"unverified","authenticity":"not_checked","runtime_compatibility":"unverified","operator_inventory":"unknown"}
+
+
+## CLI multi-artifact
+$ build/edgeflow_cli validate /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14/multi-artifact.manifest --require-installable --json
+exit=5
+{"schema":"edgeflow.cli.v1","command":"validate","ok":false,"exit_code":5,"manifest":"valid","model_id":"m14.tinycnn","version":1,"variant":"fp32","precision":"fp32","format":"pte","artifact_count":2,"manifest_digest":"cc05d766a5cce63e65a30efeb40fcbb8f57ad1107c1ec04bfe63d7635092f9ab","artifact_verification":"not_checked","integrity":"unverified","authenticity":"not_checked","publisher_trust":"not_checked","runtime_compatibility":"unverified","operator_inventory":"unknown","install_support":"unsupported_multi_artifact","required_ops":["aten::convolution","aten::relu"],"artifacts":[{"path":"second.pte.bin","size_bytes":32,"sha256":"9bf7d66181037489c0935eb98b044daf7d300ceee31c8163e9e1c64080d8ddbe"},{"path":"tinycnn.pte.bin","size_bytes":32,"sha256":"9bf7d66181037489c0935eb98b044daf7d300ceee31c8163e9e1c64080d8ddbe"}],"artifact_errors":[]}
+
+
+## CLI artifact mismatch
+$ build/edgeflow_cli validate /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14/valid.manifest --artifacts-dir /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmp7vdnaybn --json
+exit=4
+{"schema":"edgeflow.cli.v1","command":"validate","ok":false,"exit_code":4,"manifest":"valid","model_id":"m14.tinycnn","version":1,"variant":"fp32","precision":"fp32","format":"pte","artifact_count":1,"manifest_digest":"0910641bf72688745500b9bb08a54eff78c551ac44e2d608ee2930717ea496d8","artifact_verification":"checked","integrity":"mismatch","authenticity":"not_checked","publisher_trust":"not_checked","runtime_compatibility":"unverified","operator_inventory":"unknown","install_support":"supported_single_artifact","required_ops":["aten::convolution","aten::relu"],"artifacts":[{"path":"tinycnn.pte.bin","size_bytes":32,"sha256":"9bf7d66181037489c0935eb98b044daf7d300ceee31c8163e9e1c64080d8ddbe"}],"artifact_errors":["artifact size mismatch: tinycnn.pte.bin"]}
+
+
+## CLI io error
+$ build/edgeflow_cli validate /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14/does-not-exist.manifest --json
+exit=6
+{"schema":"edgeflow.cli.v1","command":"validate","ok":false,"exit_code":6,"error":"cannot read manifest file"}
+
+
+## CLI inspect
+$ build/edgeflow_cli inspect /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14/valid.manifest --json
+exit=0
+{"schema":"edgeflow.cli.v1","command":"inspect","ok":true,"exit_code":0,"manifest":"valid","model_id":"m14.tinycnn","version":1,"variant":"fp32","precision":"fp32","format":"pte","artifact_count":1,"manifest_digest":"0910641bf72688745500b9bb08a54eff78c551ac44e2d608ee2930717ea496d8","artifact_verification":"not_checked","integrity":"unverified","authenticity":"not_checked","publisher_trust":"not_checked","runtime_compatibility":"unverified","operator_inventory":"unknown","install_support":"supported_single_artifact","required_ops":["aten::convolution","aten::relu"],"artifacts":[{"path":"tinycnn.pte.bin","size_bytes":32,"sha256":"9bf7d66181037489c0935eb98b044daf7d300ceee31c8163e9e1c64080d8ddbe"}],"artifact_errors":[]}
+
+
+## CLI digest
+$ build/edgeflow_cli digest /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/tests/fixtures/m14/valid.manifest --json
+exit=0
+{"schema":"edgeflow.cli.v1","command":"digest","ok":true,"exit_code":0,"manifest":"valid","model_id":"m14.tinycnn","version":1,"variant":"fp32","precision":"fp32","format":"pte","artifact_count":1,"manifest_digest":"0910641bf72688745500b9bb08a54eff78c551ac44e2d608ee2930717ea496d8","artifact_verification":"not_checked","integrity":"unverified","authenticity":"not_checked","publisher_trust":"not_checked","runtime_compatibility":"unverified","operator_inventory":"unknown","install_support":"supported_single_artifact","required_ops":["aten::convolution","aten::relu"],"artifacts":[{"path":"tinycnn.pte.bin","size_bytes":32,"sha256":"9bf7d66181037489c0935eb98b044daf7d300ceee31c8163e9e1c64080d8ddbe"}],"artifact_errors":[]}
+
+
+## Compile clean C consumer
+$ cc -std=c11 -Wall -Wextra -I core/include tests/consumer/m14_c_consumer.c -L build/core -ledgeflow -Wl,-rpath,build/core -o /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmp8suamkfl/m14_c_consumer
+exit=0
+
+
+## Run clean C consumer
+$ /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmp8suamkfl/m14_c_consumer /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmp8suamkfl/models
+exit=0
+M14_C_CONSUMER_OK abi=1 version=0.1.0-dev status19=Busy
+
+
+## Website conformance
+$ /Applications/Xcode.app/Contents/Developer/usr/bin/python3 scripts/check_m14_website.py
+exit=0
+M14 website OK: 18 pages, 21 labeled code samples, local assets/links, accessible landmarks, dark/light contrast >= 4.5, no external dependencies
+
+
+## React Native tests
+$ npm test
+exit=0
+
+> @edgeflow/react-native@2.0.0 test
+> npm run build && node --test dist/test/*.test.js
+
+
+> @edgeflow/react-native@2.0.0 build
+> tsc -p tsconfig.json
+
+✔ missing native module reports loadError and rejects before any native call (0.670041ms)
+✔ engine close is idempotent and releases once (0.546042ms)
+✔ closed engine rejects locally without calling native (0.074458ms)
+✔ engine create rejection maps code, statusName and message (0.070875ms)
+✔ createPredictor rejection delivers not_found with native message (0.077958ms)
+✔ predictor spec is parsed into plain values (0.090416ms)
+✔ predictor spec rejection maps status and message (0.070083ms)
+✔ predict resolves with a copied Float32Array output (0.083625ms)
+✔ predict rejection maps status code and message (0.100042ms)
+✔ closed predictor rejects locally without calling native (0.12475ms)
+✔ warm maps success and rejection (0.091833ms)
+✔ submit, wait, result and close release the run exactly once (0.147583ms)
+✔ run poll states and cancel map cleanly (0.078625ms)
+✔ run wait timeout is a rejection, not a state (0.055541ms)
+✔ predictViaRun uses submit, wait, result and releases the run (0.058375ms)
+✔ predict is asynchronous and does not block the JS thread (0.047583ms)
+✔ M14 SDK info and capability report expose only gated surface truth (0.07425ms)
+✔ M14 additive status codes map names and errors without empty success (0.050583ms)
+✔ M14 gated capability rows never imply callable language APIs (0.060958ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.929291
+
+
+## npm pack
+$ npm pack --pack-destination /var/folders/r3/h02t5n8s303dc8x603w0fqz40000gn/T/tmpia_cv5kt
+exit=0
+npm notice
+npm notice 📦  @edgeflow/react-native@2.0.0
+npm notice Tarball Contents
+npm notice 2.9kB README.md
+npm notice 3.3kB dist/src/index.d.ts
+npm notice 12.8kB dist/src/index.js
+npm notice 10.0kB dist/src/index.js.map
+npm notice 133B dist/src/native.d.ts
+npm notice 665B dist/src/native.js
+npm notice 604B dist/src/native.js.map
+npm notice 4.1kB dist/src/types.d.ts
+npm notice 2.2kB dist/src/types.js
+npm notice 1.8kB dist/src/types.js.map
+npm notice 675B package.json
+npm notice Tarball Details
+npm notice name: @edgeflow/react-native
+npm notice version: 2.0.0
+npm notice filename: edgeflow-react-native-2.0.0.tgz
+npm notice package size: 9.5 kB
+npm notice unpacked size: 39.1 kB
+npm notice shasum: c1851bf8b9cd449e9223f2f3da8fe3a435364506
+npm notice integrity: sha512-MqC+saYLD8RWu[...]1pqOklUiwk8yw==
+npm notice total files: 11
+npm notice
+edgeflow-react-native-2.0.0.tgz
+
+
+## Swift tests
+$ swift test
+exit=0
+Building for debugging...
+[2 / 11] EdgeFlow
+[4 / 13] EdgeFlow
+[7 / 16] EdgeFlow
+[9 / 15] EdgeFlowTests-product
+[11 / 17] EdgeFlowTests-product
+Build complete! (1.14 secs.)
+Test Suite 'All tests' started at 2026-12-22 11:43:05.992.
+Test Suite 'EdgeFlowTests.xctest' started at 2026-12-22 11:43:05.992.
+Test Suite 'EdgeFlowCAbiTests' started at 2026-12-22 11:43:05.992.
+Test Case '-[EdgeFlowTests.EdgeFlowCAbiTests testEngineLifecycleAndUnknownModelFailure]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowCAbiTests testEngineLifecycleAndUnknownModelFailure]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowCAbiTests testInvalidConfigFailsWithCopiedMessage]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowCAbiTests testInvalidConfigFailsWithCopiedMessage]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowCAbiTests testSuccessfulCreateClearsLastErrorMessage]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowCAbiTests testSuccessfulCreateClearsLastErrorMessage]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowCAbiTests testVersionAndStatusStrings]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowCAbiTests testVersionAndStatusStrings]' passed (0.000 seconds).
+Test Suite 'EdgeFlowCAbiTests' passed at 2026-12-22 11:43:05.993.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'EdgeFlowFacadeTests' started at 2026-12-22 11:43:05.993.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testClosedEngineRejectsLocallyWithoutCallingNative]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testClosedEngineRejectsLocallyWithoutCallingNative]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testClosedPredictorRejectsLocallyWithoutCallingNative]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testClosedPredictorRejectsLocallyWithoutCallingNative]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testCreatePredictorAsyncDeliversNativeFailure]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testCreatePredictorAsyncDeliversNativeFailure]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testEngineCloseIsIdempotentAndReleasesOnce]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testEngineCloseIsIdempotentAndReleasesOnce]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testEngineCreateFailureCarriesCodeNameAndMessage]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testEngineCreateFailureCarriesCodeNameAndMessage]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testLoadErrorIsReportedBeforeAnyNativeCall]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testLoadErrorIsReportedBeforeAnyNativeCall]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictAsyncRunsOnWorkQueueAndDeliversOnCallbackQueue]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictAsyncRunsOnWorkQueueAndDeliversOnCallbackQueue]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictCopiesOutputIntoSeparateArray]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictCopiesOutputIntoSeparateArray]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictFailureMapsStatusCodeAndCopiedMessage]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictFailureMapsStatusCodeAndCopiedMessage]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictorSpecFailureMapsStatus]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictorSpecFailureMapsStatus]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictorSpecIsParsedIntoValues]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictorSpecIsParsedIntoValues]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictViaRunUsesSubmitWaitResultAndReleasesRun]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testPredictViaRunUsesSubmitWaitResultAndReleasesRun]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testRunPollStateAndCancelMapping]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testRunPollStateAndCancelMapping]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testRunWaitTimeoutIsAFailureNotAState]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testRunWaitTimeoutIsAFailureNotAState]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testSubmitWaitResultReleasesRunExactlyOnce]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testSubmitWaitResultReleasesRunExactlyOnce]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testWarmMapsSuccessAndFailure]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowFacadeTests testWarmMapsSuccessAndFailure]' passed (0.000 seconds).
+Test Suite 'EdgeFlowFacadeTests' passed at 2026-12-22 11:43:05.996.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'EdgeFlowSdkTests' started at 2026-12-22 11:43:05.996.
+Test Case '-[EdgeFlowTests.EdgeFlowSdkTests testAdditiveStatusConstantsMatchCanonicalCodes]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowSdkTests testAdditiveStatusConstantsMatchCanonicalCodes]' passed (0.000 seconds).
+Test Case '-[EdgeFlowTests.EdgeFlowSdkTests testSdkInfoAndCapabilityReportAreTruthful]' started.
+Test Case '-[EdgeFlowTests.EdgeFlowSdkTests testSdkInfoAndCapabilityReportAreTruthful]' passed (0.000 seconds).
+Test Suite 'EdgeFlowSdkTests' passed at 2026-12-22 11:43:05.996.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'EdgeFlowTests.xctest' passed at 2026-12-22 11:43:05.996.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' passed at 2026-12-22 11:43:05.996.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+
+
+## Android JVM tests + AAR
+$ /Users/harsimranjitsingh/.gradle/wrapper/dists/gradle-9.6.0-bin/42k10rwplmzkhuboz9kdazi7s/gradle-9.6.0/bin/gradle :edgeflow:testDebugUnitTest :edgeflow:assembleDebug --offline
+exit=0
+> Task :edgeflow:preBuild UP-TO-DATE
+> Task :edgeflow:preDebugBuild UP-TO-DATE
+> Task :edgeflow:generateDebugResources UP-TO-DATE
+> Task :edgeflow:packageDebugResources UP-TO-DATE
+> Task :edgeflow:processDebugNavigationResources UP-TO-DATE
+> Task :edgeflow:parseDebugLocalResources UP-TO-DATE
+> Task :edgeflow:generateDebugRFile UP-TO-DATE
+> Task :edgeflow:compileDebugKotlin UP-TO-DATE
+> Task :edgeflow:javaPreCompileDebug UP-TO-DATE
+> Task :edgeflow:compileDebugJavaWithJavac NO-SOURCE
+> Task :edgeflow:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :edgeflow:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :edgeflow:preDebugUnitTestBuild UP-TO-DATE
+> Task :edgeflow:generateDebugUnitTestStubRFile UP-TO-DATE
+> Task :edgeflow:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :edgeflow:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :edgeflow:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :edgeflow:compressDebugJavaRes UP-TO-DATE
+> Task :edgeflow:compressDebugUnitTestJavaRes UP-TO-DATE
+> Task :edgeflow:extractDebugUnitTestJavaRes UP-TO-DATE
+> Task :edgeflow:testDebugUnitTest UP-TO-DATE
+> Task :edgeflow:checkDebugAarMetadata UP-TO-DATE
+> Task :edgeflow:mergeDebugJniLibFolders UP-TO-DATE
+> Task :edgeflow:mergeDebugNativeLibs UP-TO-DATE
+> Task :edgeflow:stripDebugDebugSymbols UP-TO-DATE
+> Task :edgeflow:copyDebugJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :edgeflow:extractDebugAnnotations UP-TO-DATE
+> Task :edgeflow:extractDeepLinksForAarDebug UP-TO-DATE
+> Task :edgeflow:generateDebugAssets UP-TO-DATE
+> Task :edgeflow:mergeDebugAssets UP-TO-DATE
+> Task :edgeflow:mergeDebugGeneratedProguardFiles UP-TO-DATE
+> Task :edgeflow:mergeDebugConsumerProguardFiles UP-TO-DATE
+> Task :edgeflow:prepareDebugArtProfile UP-TO-DATE
+> Task :edgeflow:prepareLintJarForPublish UP-TO-DATE
+> Task :edgeflow:processDebugManifest UP-TO-DATE
+> Task :edgeflow:mergeDebugJavaResource UP-TO-DATE
+> Task :edgeflow:syncDebugLibJars UP-TO-DATE
+> Task :edgeflow:writeDebugAarMetadata UP-TO-DATE
+> Task :edgeflow:bundleDebugAar UP-TO-DATE
+> Task :edgeflow:assembleDebug UP-TO-DATE
+
+BUILD SUCCESSFUL in 490ms
+33 actionable tasks: 33 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+
+
+## Core ctest
+$ ctest --test-dir build --output-on-failure
+exit=0
+Test project /Users/harsimranjitsingh/Desktop/EdgeFlow-A08/build
+      Start  1: NumericalParityUnitTests
+ 1/67 Test  #1: NumericalParityUnitTests .........................   Passed    0.23 sec
+      Start  2: FixtureVerificationUnitTests
+ 2/67 Test  #2: FixtureVerificationUnitTests .....................   Passed    0.08 sec
+      Start  3: MobileAbiInventoryTest
+ 3/67 Test  #3: MobileAbiInventoryTest ...........................   Passed    0.01 sec
+      Start  4: MobileConformanceContractTest
+ 4/67 Test  #4: MobileConformanceContractTest ....................   Passed    0.01 sec
+      Start  5: TinyCNNNumericalParity
+ 5/67 Test  #5: TinyCNNNumericalParity ...........................   Passed    1.85 sec
+      Start  6: InputBindingNegativeTests
+ 6/67 Test  #6: InputBindingNegativeTests ........................   Passed    0.02 sec
+      Start  7: NativeLifecycleSmoke
+ 7/67 Test  #7: NativeLifecycleSmoke .............................   Passed    0.04 sec
+      Start  8: EdgeFlowExecuTorchAdapterTest
+ 8/67 Test  #8: EdgeFlowExecuTorchAdapterTest ....................   Passed   14.26 sec
+      Start  9: EdgeFlowPredictorExecutorchAbiTest
+ 9/67 Test  #9: EdgeFlowPredictorExecutorchAbiTest ...............   Passed    0.36 sec
+      Start 10: EdgeFlowM0HostE2eTest
+10/67 Test #10: EdgeFlowM0HostE2eTest ............................   Passed   13.82 sec
+      Start 11: EdgeFlowM0LifecycleCountersTest
+11/67 Test #11: EdgeFlowM0LifecycleCountersTest ..................   Passed   14.29 sec
+      Start 12: EdgeFlowFaceMeshE2eTest
+12/67 Test #12: EdgeFlowFaceMeshE2eTest ..........................   Passed    8.52 sec
+      Start 13: EdgeFlowExecuTorchCapabilitiesTest
+13/67 Test #13: EdgeFlowExecuTorchCapabilitiesTest ...............   Passed    0.00 sec
+      Start 14: EdgeFlowCompatibilityMatrixTest
+14/67 Test #14: EdgeFlowCompatibilityMatrixTest ..................   Passed    0.00 sec
+      Start 15: EdgeFlowExecuTorchCompatibilityIntegrationTest
+15/67 Test #15: EdgeFlowExecuTorchCompatibilityIntegrationTest ...   Passed    0.04 sec
+      Start 16: EdgeFlowRuntimeAbiTest
+16/67 Test #16: EdgeFlowRuntimeAbiTest ...........................   Passed    0.63 sec
+      Start 17: EdgeFlowSessionAbiTest
+17/67 Test #17: EdgeFlowSessionAbiTest ...........................   Passed    1.27 sec
+      Start 18: EdgeFlowSchedulerAbiTest
+18/67 Test #18: EdgeFlowSchedulerAbiTest .........................   Passed    0.17 sec
+      Start 19: EdgeFlowPipelineAbiTest
+19/67 Test #19: EdgeFlowPipelineAbiTest ..........................   Passed    0.17 sec
+      Start 20: EdgeFlowTelemetryAbiTest
+20/67 Test #20: EdgeFlowTelemetryAbiTest .........................   Passed    0.33 sec
+      Start 21: EdgeFlowStreamAbiTest
+21/67 Test #21: EdgeFlowStreamAbiTest ............................   Passed    0.02 sec
+      Start 22: EdgeFlowContractAbiTest
+22/67 Test #22: EdgeFlowContractAbiTest ..........................   Passed    0.30 sec
+      Start 23: EdgeFlowCoreTest
+23/67 Test #23: EdgeFlowCoreTest .................................   Passed    0.01 sec
+      Start 24: EdgeFlowEngineUnitTest
+24/67 Test #24: EdgeFlowEngineUnitTest ...........................   Passed    0.00 sec
+      Start 25: EdgeFlowHandleRegistryUnitTest
+25/67 Test #25: EdgeFlowHandleRegistryUnitTest ...................   Passed    0.01 sec
+      Start 26: EdgeFlowBufferUnitTest
+26/67 Test #26: EdgeFlowBufferUnitTest ...........................   Passed    0.00 sec
+      Start 27: EdgeFlowPublicHeaderTest
+27/67 Test #27: EdgeFlowPublicHeaderTest .........................   Passed    0.00 sec
+      Start 28: EdgeFlowTensorLayoutTest
+28/67 Test #28: EdgeFlowTensorLayoutTest .........................   Passed    0.00 sec
+      Start 29: EdgeFlowModelLifecycleTest
+29/67 Test #29: EdgeFlowModelLifecycleTest .......................   Passed    0.03 sec
+      Start 30: EdgeFlowSchedulerUnitTest
+30/67 Test #30: EdgeFlowSchedulerUnitTest ........................   Passed    0.02 sec
+      Start 31: EdgeFlowPipelineUnitTest
+31/67 Test #31: EdgeFlowPipelineUnitTest .........................   Passed    0.13 sec
+      Start 32: EdgeFlowTelemetryUnitTest
+32/67 Test #32: EdgeFlowTelemetryUnitTest ........................   Passed    0.02 sec
+      Start 33: EdgeFlowContractUnitTest
+33/67 Test #33: EdgeFlowContractUnitTest .........................   Passed    0.01 sec
+      Start 34: EdgeFlowReliabilityUnitTest
+34/67 Test #34: EdgeFlowReliabilityUnitTest ......................   Passed    0.00 sec
+      Start 35: EdgeFlowReliabilityAbiTest
+35/67 Test #35: EdgeFlowReliabilityAbiTest .......................   Passed    0.00 sec
+      Start 36: EdgeFlowStreamUnitTest
+36/67 Test #36: EdgeFlowStreamUnitTest ...........................   Passed    0.04 sec
+      Start 37: EdgeFlowSessionManagerUnitTest
+37/67 Test #37: EdgeFlowSessionManagerUnitTest ...................   Passed    0.04 sec
+      Start 38: EdgeFlowRuntimeAdapterUnitTest
+38/67 Test #38: EdgeFlowRuntimeAdapterUnitTest ...................   Passed    0.00 sec
+      Start 39: EdgeFlowRuntimeCapabilitiesUnitTest
+39/67 Test #39: EdgeFlowRuntimeCapabilitiesUnitTest ..............   Passed    0.00 sec
+      Start 40: EdgeFlowTrustIntegrityTest
+40/67 Test #40: EdgeFlowTrustIntegrityTest .......................   Passed    0.65 sec
+      Start 41: EdgeFlowTrustAbiTest
+41/67 Test #41: EdgeFlowTrustAbiTest .............................   Passed    0.30 sec
+      Start 42: EdgeFlowModelAbiTest
+42/67 Test #42: EdgeFlowModelAbiTest .............................   Passed    0.01 sec
+      Start 43: EdgeFlowDtypeTest
+43/67 Test #43: EdgeFlowDtypeTest ................................   Passed    0.00 sec
+      Start 44: EdgeFlowTensorSpecTest
+44/67 Test #44: EdgeFlowTensorSpecTest ...........................   Passed    0.00 sec
+      Start 45: EdgeFlowTensorValidationTest
+45/67 Test #45: EdgeFlowTensorValidationTest .....................   Passed    0.00 sec
+      Start 46: EdgeFlowErrorUnitTest
+46/67 Test #46: EdgeFlowErrorUnitTest ............................   Passed    0.00 sec
+      Start 47: EdgeFlowHandleTableTest
+47/67 Test #47: EdgeFlowHandleTableTest ..........................   Passed    0.01 sec
+      Start 48: EdgeFlowEngineConfigTest
+48/67 Test #48: EdgeFlowEngineConfigTest .........................   Passed    0.00 sec
+      Start 49: EdgeFlowEngineLifecycleTest
+49/67 Test #49: EdgeFlowEngineLifecycleTest ......................   Passed    0.00 sec
+      Start 50: EdgeFlowBufferAbiTest
+50/67 Test #50: EdgeFlowBufferAbiTest ............................   Passed    0.00 sec
+      Start 51: EdgeFlowPredictorUnitTest
+51/67 Test #51: EdgeFlowPredictorUnitTest ........................   Passed    0.00 sec
+      Start 52: EdgeFlowPredictorAbiTest
+52/67 Test #52: EdgeFlowPredictorAbiTest .........................   Passed    0.00 sec
+      Start 53: EdgeFlowRunUnitTest
+53/67 Test #53: EdgeFlowRunUnitTest ..............................   Passed    0.01 sec
+      Start 54: EdgeFlowRunAbiTest
+54/67 Test #54: EdgeFlowRunAbiTest ...............................   Passed    0.00 sec
+      Start 55: EdgeFlowAbiLayoutTest
+55/67 Test #55: EdgeFlowAbiLayoutTest ............................   Passed    0.00 sec
+      Start 56: EdgeFlowAbiFrozenTest
+56/67 Test #56: EdgeFlowAbiFrozenTest ............................   Passed    0.00 sec
+      Start 57: EdgeFlowNegativeMatrixTest
+57/67 Test #57: EdgeFlowNegativeMatrixTest .......................   Passed    0.00 sec
+      Start 58: EdgeFlowAdapterContractTest
+58/67 Test #58: EdgeFlowAdapterContractTest ......................   Passed    0.01 sec
+      Start 59: EdgeFlowCompatibilityResolverTest
+59/67 Test #59: EdgeFlowCompatibilityResolverTest ................   Passed    0.00 sec
+      Start 60: EdgeFlowModelRequirementsTest
+60/67 Test #60: EdgeFlowModelRequirementsTest ....................   Passed    0.00 sec
+      Start 61: EdgeFlowCompatibilityRulesTest
+61/67 Test #61: EdgeFlowCompatibilityRulesTest ...................   Passed    0.00 sec
+      Start 62: EdgeFlowCandidateResolutionTest
+62/67 Test #62: EdgeFlowCandidateResolutionTest ..................   Passed    0.00 sec
+      Start 63: EdgeFlowResourceAccountingTest
+63/67 Test #63: EdgeFlowResourceAccountingTest ...................   Passed    0.00 sec
+      Start 64: EdgeFlowResourceBudgetTest
+64/67 Test #64: EdgeFlowResourceBudgetTest .......................   Passed    0.00 sec
+      Start 65: EdgeFlowResourceGovernorTest
+65/67 Test #65: EdgeFlowResourceGovernorTest .....................   Passed    0.00 sec
+      Start 66: EdgeFlowResourceConcurrencyTest
+66/67 Test #66: EdgeFlowResourceConcurrencyTest ..................   Passed    0.01 sec
+      Start 67: EdgeFlowMobileBoundaryTest
+67/67 Test #67: EdgeFlowMobileBoundaryTest .......................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 67
+
+Label Time Summary:
+conformance        =  23.03 sec*proc (14 tests)
+core               =   1.10 sec*proc (35 tests)
+integration        =  30.51 sec*proc (6 tests)
+python             =   2.26 sec*proc (7 tests)
+requires-et        =  53.21 sec*proc (11 tests)
+requires-model     =  53.20 sec*proc (9 tests)
+requires-python    =   2.26 sec*proc (7 tests)
+unit               =   1.12 sec*proc (30 tests)
+
+Total Test time (real) =  57.83 sec
+
+
+## Log privacy scan
+PASS
+
+## Public header neutrality
+PASS
+
+## Git revision
+$ git rev-parse HEAD
+exit=0
+4f001d320df3395c786a6bcf65400a5bfdb4852e
+
+
+## Git status
+$ git status --porcelain --untracked-files=no
+exit=0
+ M third_party/executorch
+
