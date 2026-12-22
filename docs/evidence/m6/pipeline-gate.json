@@ -1,0 +1,248 @@
+{
+  "artifacts": {
+    "core/include/edgeflow/edgeflow.h": "c5335cd4e393d4040747628907fa28cf381b6176d5a3a3f315120c676e3dd29b",
+    "core/include/edgeflow/ef_pipeline.h": "d8863b1041c4c244b425fcb3bb5b875a33a0cb605e4a819205c5062079199ec1",
+    "core/src/api/c_api_pipeline.cpp": "28955e9a4a00e98cfaae8ef8edb23359d943ce27e4ba4ddb0e5ec34bf9670938",
+    "core/src/pipeline/pipeline_compiler.cpp": "6c57a94c3252c9aba654e3d509084b059b5d84014c7bd63f38ee6c95321ee2ad",
+    "core/src/pipeline/pipeline_executor.cpp": "b9df52fd2f73344568fda6456fd0768d6fdf80f25a7acb947097d8a3f6421147",
+    "core/src/pipeline/pipeline_internal.h": "0c346cf0a8db18565262c5f409b709fbaadee622e6eeda8e296d7b7fff6f4ac9",
+    "core/src/pipeline/pipeline_router.cpp": "bffa7df4c112a03d67f8c30292985fe4b7c3b97bb9687e2f71cde250b9854d28",
+    "models/expected.f32": "f1ca64bb53ae6f12e35032976b765332b7a7486c0a9013bda80601650d4f50f5",
+    "models/input.f32": "a675181e7776393a1b050183b83348d3657adea91e49a171578bdd97c874e09b",
+    "models/tinycnn.pte": "b1b35f7744705562f63964390c928152340fdc41e7d79bbe558fafaf209168c3",
+    "tests/conformance/test_pipeline_abi.c": "edb9786c27484eea15524ee7cefd466d29773b6c460ef615d46616d1672e6317",
+    "tests/unit/test_pipeline.cpp": "02128fb282e37e12877724857c2f01dffc2b3b4a7ac80c448917638efe5631f0"
+  },
+  "cases": {
+    "pipeline_compile_diagnostics_and_plan_digest": "PASS",
+    "pipeline_conditional_run_deadline_and_errors": "PASS",
+    "pipeline_real_tinycnn_model_node_through_m5": "PASS"
+  },
+  "compatibility_matrix": [
+    {
+      "note": "schema v1; nodes<=64 edges<=256 ports<=8/node total<=256 outputs<=16 metadata<=4096",
+      "status": "Pass",
+      "tuple": "schema-versioned-bounded-typed-graph"
+    },
+    {
+      "note": "MODEL/OP(identity,scale_bias)/AGGREGATE(sum); arbitrary op rejected UNSUPPORTED_OPERATION",
+      "status": "Pass",
+      "tuple": "node-kind-and-op-allowlist"
+    },
+    {
+      "note": "model/version/variant/manifest digest + runtime/snapshot key exact; no latest resolution",
+      "status": "Pass",
+      "tuple": "model-node-exact-pin-and-fact-match"
+    },
+    {
+      "note": "untrusted -> EF_UNTRUSTED; incompatible -> EF_NOT_SUPPORTED; stale/caps mismatch -> EF_STALE",
+      "status": "Pass",
+      "tuple": "model-trust-compat-stale-gates"
+    },
+    {
+      "note": "same descriptor+facts -> identical SHA-256; changed metadata/fact snapshot -> new digest",
+      "status": "Pass",
+      "tuple": "deterministic-plan-digest"
+    },
+    {
+      "note": "duplicate node/port/edge, missing ref/port, bad output, schema/kind/type/shape/condition errors",
+      "status": "Pass",
+      "tuple": "structural-validation-rejections"
+    },
+    {
+      "note": "self-cycle and multi-node cycle rejected before scheduling with witness",
+      "status": "Pass",
+      "tuple": "cycle-detection-with-witness"
+    },
+    {
+      "note": "sum resource estimates > compile limit -> EF_QUOTA/RESOURCE_OVER_BOUND",
+      "status": "Pass",
+      "tuple": "resource-over-bound-before-allocation"
+    },
+    {
+      "note": "compiler takes immutable descriptor/facts only; no session/scheduler/model load",
+      "status": "Pass",
+      "tuple": "no-side-effects-during-compile"
+    },
+    {
+      "note": "500 deterministic malformed mutations rejected, 0 accepted",
+      "status": "Pass",
+      "tuple": "fuzzed-invalid-graphs-reject-safely"
+    },
+    {
+      "note": "router consumer refcounts; buffer valid through last consumer; double release rejected",
+      "status": "Pass",
+      "tuple": "fanout-buffer-lifetime-exact-once-release"
+    },
+    {
+      "note": "output taken once, survives teardown; live value/byte budget returns EF_QUOTA",
+      "status": "Pass",
+      "tuple": "terminal-output-ownership-and-budget"
+    },
+    {
+      "note": "compile rejects dtype/shape mismatch; allowlisted ops deterministic",
+      "status": "Pass",
+      "tuple": "pure-op-typed-routing-no-implicit-coercion"
+    },
+    {
+      "note": "INT32 [1] 0/1 metadata selects true/false; unselected branch SKIPPED condition_not_selected",
+      "status": "Pass",
+      "tuple": "conditional-branch-selection-deterministic"
+    },
+    {
+      "note": "metadata value 2 -> node FAILED predicate_type_error, run FAILED",
+      "status": "Pass",
+      "tuple": "predicate-type-error-explicit-failure"
+    },
+    {
+      "note": "sum in declared port order; reordered branch completions yield identical output",
+      "status": "Pass",
+      "tuple": "aggregation-order-independent-of-completion"
+    },
+    {
+      "note": "run SKIPPED, no output produced, no partial success claim",
+      "status": "Pass",
+      "tuple": "all-branches-skipped-explicit-terminal"
+    },
+    {
+      "note": "node failure cancels active/queued tasks, pending skipped fail_fast, run FAILED",
+      "status": "Pass",
+      "tuple": "fail-fast-cancels-independent-work"
+    },
+    {
+      "note": "independent branch succeeded; run FAILED; no outputs returned on failure",
+      "status": "Pass",
+      "tuple": "allow-independent-completes-independent-branch"
+    },
+    {
+      "note": "tolerate policy -> run PARTIAL_SUCCESS with independent output only",
+      "status": "Pass",
+      "tuple": "tolerated-failure-partial-success-explicit"
+    },
+    {
+      "note": "merge skipped upstream_failed; run FAILED, no empty partial success",
+      "status": "Pass",
+      "tuple": "selected-branch-failure-not-partial-success"
+    },
+    {
+      "note": "each node submitted at most once; no variant substitution",
+      "status": "Pass",
+      "tuple": "no-automatic-retries-or-silent-model-change"
+    },
+    {
+      "note": "pre-expired deadline no submissions; active deadline cancels pending until boundary -> DEADLINE_EXCEEDED",
+      "status": "Pass",
+      "tuple": "run-deadline-expired-cancel-and-terminal"
+    },
+    {
+      "note": "queued cancel immediate; running pending until boundary; duplicate callbacks ignored",
+      "status": "Pass",
+      "tuple": "run-cancellation-queued-running-and-late-callback"
+    },
+    {
+      "note": "max_inflight_nodes respected; scheduler outstanding <= bound",
+      "status": "Pass",
+      "tuple": "bounded-inflight-node-submissions"
+    },
+    {
+      "note": "every node submits to injected M5 seam; real M5 test node work runs on M5 worker != coordinator; no graph thread pool",
+      "status": "Pass",
+      "tuple": "single-m5-scheduler-no-graph-threads"
+    },
+    {
+      "note": "scheduler reject -> node FAILED scheduler_rejected + propagated skip, run terminal",
+      "status": "Pass",
+      "tuple": "m5-scheduler-rejection-handled-no-hang"
+    },
+    {
+      "note": "tinycnn model node + scale_bias op; golden parity 1.1920929e-07 (atol 1e-5/rtol 1e-4)",
+      "status": "Pass",
+      "tuple": "real-tinycnn-model-node-through-m5-m4"
+    },
+    {
+      "note": "cycle_bypass, early_release, second_scheduler",
+      "status": "Pass",
+      "tuple": "negative-controls-detected"
+    },
+    {
+      "note": "no ExecuTorch tokens in public headers; inventory 92/92; host ctest 59/59",
+      "status": "Pass",
+      "tuple": "public-header-runtime-neutrality-and-abi"
+    },
+    {
+      "note": "IDs/classes/reasons/digests only; no raw model inputs/outputs or app payloads",
+      "status": "Pass",
+      "tuple": "privacy-safe-evidence"
+    },
+    {
+      "note": "no mobile device/emulator/simulator run in M6 slice",
+      "status": "Unverified",
+      "tuple": "physical-android-ios-graph-execution"
+    },
+    {
+      "note": "host arm64 only",
+      "status": "Unverified",
+      "tuple": "device-performance-deadline-precision"
+    },
+    {
+      "note": "extension points only; no M8 registry/M7 observability schema invented",
+      "status": "Out of scope",
+      "tuple": "grader-m8-type-contracts-and-m7-trace-schema"
+    },
+    {
+      "note": "bounded model-call DAG only; no arbitrary executable code",
+      "status": "Out of scope",
+      "tuple": "general-media-graph-airflow-streaming-code-exec"
+    }
+  ],
+  "failures": [],
+  "gate": "m6_model_call_dag",
+  "generated_utc": "2026-12-22T04:39:48Z",
+  "metrics": {
+    "chain_output_sha256": "6dd304da1f63e0168cd10fb0b1b01ef19721a8b29fd13f0c74aa4b07eaccefc1",
+    "fanout_merge_output_digest": "99f9cde41e87a3c2262e8d4c031128614accd45f8bec948a52a4a334bd076c46",
+    "fuzz_cases": "500",
+    "fuzz_rejected": "500",
+    "graph_digest": "f31a531ff62702633e00be8f2be3e7e43161ab9c6bc71db84d4c4edff47f7add",
+    "parity_max_abs_error": "1.1920929e-07",
+    "plan_digest": "3bd86a02c4c835449a68522877bf3d93d7efdd7cd942569234ab58ded6d0a5d8",
+    "replay_trace_sha256": "c32b95177fa3a89ca5ade32e5ebe4450ee84d53969310cc48b3e4e2a3120957b",
+    "tinycnn_graph_plan_digest": "e170171f66e2ca56ab0db8ca6472e5f7ee05a7ceb54d4558c71a17eac4640946"
+  },
+  "missing_cases": [],
+  "missing_negative_controls": [],
+  "negative_controls": [
+    "cycle_bypass",
+    "early_release",
+    "second_scheduler"
+  ],
+  "permitted_claims": [
+    "On host arm64, the M6 schema v1 bounded typed model-call DAG accepts only MODEL nodes pinned to exact model/version/variant/manifest-digest/runtime-snapshot facts, allowlisted pure ops (identity, scale_bias) and deterministic sum aggregation; arbitrary operation names/scripts and malformed/oversized/fuzzed graphs are rejected before execution.",
+    "Compilation is side-effect free (no model load, session open, reservation or M5 submission); deterministic topological ordering (stable node_id tie-break) and canonical plan digest: identical descriptor/context produce the same SHA-256; changed metadata or capability snapshot key produces a new plan identity.",
+    "Graph execution submits every node task to the single injected M5 scheduler seam on the caller coordinator thread (no graph-created threads or worker pools); real M5 run work executed on an M5 worker thread distinct from the coordinator; bounded in-flight nodes and stale/duplicate callback suppression are tested.",
+    "Typed value routing uses EdgeFlow-owned buffers with consumer refcounts, exact-once release, bounded live bytes/counts, bounded terminal output retention, and no runtime pointer escape; fan-out/fan-in merge is deterministic independent of completion order.",
+    "Conditional branches use declared INT32 [1] 0/1 metadata; unselected branches become SKIPPED, merges follow declared port order and policy, predicate type errors fail explicitly; failures follow fail-fast/allow-independent/tolerate policies with no automatic retries and PARTIAL_SUCCESS is explicit (never reported as full success).",
+    "Real TinyCNN model node executed through M5 workers and M4 session execution produced golden-scaled parity max abs error 1.1920929e-07 (atol 1e-5 / rtol 1e-4); plan digests, trace hash, fuzz counts and fixture hashes are recorded in evidence."
+  ],
+  "platform": "Darwin-25.6.0-arm64-64bit",
+  "policy": "ADR-0023",
+  "required_cases": [
+    "pipeline_compile_diagnostics_and_plan_digest",
+    "pipeline_conditional_run_deadline_and_errors",
+    "pipeline_real_tinycnn_model_node_through_m5"
+  ],
+  "source_revision": {
+    "commit": "58915628ed75645676d240fed462228bb8165e9f",
+    "dirty": false,
+    "status": ""
+  },
+  "unverified": [
+    "Physical Android/iOS/emulator/simulator graph execution, scheduling, cancellation and memory behavior (host arm64 only).",
+    "Device performance, deadline precision and OS kill/jetsam/OOM behavior; EdgeFlow accounting remains estimates only.",
+    "Cross-class scheduler starvation freedom (inherited M5 strict class precedence policy bound).",
+    "Native kernel interruption for in-flight cancellation (M3 adapter reports unsupported; M6 treats as pending until safe boundary).",
+    "General media graph, Airflow-like workflow engine, streaming producers/consumers, arbitrary user/remote code, full M8 type contracts/predictor registry and M7 full trace/metrics schema.",
+    "Multi-artifact model nodes and dynamic shapes (static shapes only in schema v1).",
+    "Mobile developer facade exposure of pipeline ABI."
+  ]
+}
