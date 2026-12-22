@@ -148,3 +148,22 @@ ef_fallback_decide
 ef_fallback_recovery_decide
 ef_adaptive_evaluate
 ef_reliability_publish_attempt
+# ef_stream_* symbols are the additive M10 streaming ABI (ADR-0027); runtime-neutral, bounded edge rings/packet tokens/processor over M5/M6 owners, platform providers private/Unverified.
+ef_stream_create
+ef_stream_destroy
+ef_stream_source_command
+ef_stream_source_event
+ef_stream_source_state
+ef_stream_push
+ef_stream_pop
+ef_stream_payload_view
+ef_stream_packet_release
+ef_stream_packet_serialize
+ef_stream_packet_deserialize
+ef_stream_edge_stats
+ef_stream_edge_drain
+ef_stream_processor_create
+ef_stream_processor_destroy
+ef_stream_process_poll
+ef_stream_result_pop
+ef_stream_processor_stats_get

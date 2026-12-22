@@ -1,0 +1,5 @@
+# M10-A05 — Stream Processing and Continuous Output
+**Status:** done host/core (ADR-0027) · **Tests:** `EdgeFlowStreamAbiTest`
+- `ef_stream_processor_t` binds stream edge, borrowed compiled M6 plan, and M5 scheduler; poll drives `ef_pipeline_run` through existing M5 global scheduler (no per-stream threads/worker pools); input tensor binding built from packet metadata/payload view; packet token released on all poll paths.
+- In-flight synchronous poll counted/bounded; outputs captured into bounded result queue by item and byte bounds; latest-only drops oldest result and releases its buffers counted; preserve rejects new releasing buffers; result_pop transfers ef_buf ownership to caller; run failure/rejected outputs release buffers exactly once; stale generation/sequence dropped; empty poll explicit.
+- Stats track processed, output drops/rejects, run failures, high-water items/bytes separate from sequence/timestamp metadata; drain/stop leaves active payload tokens zero. Real M6 pure-op plan via M5 in C11 conformance produces scaled outputs and bounded output behavior.

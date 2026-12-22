@@ -18,31 +18,31 @@ Read these before starting work; they are the intent, while the code is the stat
 Current position: **M0 closed with owner-approved scope exception (ADR-0017): Go. M1 (model life-cycle),
 M2 (trust and integrity host/core slice), M3 (runtime adapter host/core slice), M4 (sessions and
 leases host/core slice), M5 (scheduler and admission host/core slice), M6 (model-call DAG host/core
-slice), M7 (observability host/core slice), M8 (contracts + predictor host/core slice), and M9 (reliability
-+ adaptive host/core slice) complete and merged to `main` (ADR-0018, ADR-0019, ADR-0020, ADR-0021,
-ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026; former branches `m1-model-lifecycle`,
+slice), M7 (observability host/core slice), M8 (contracts + predictor host/core slice), M9 (reliability + adaptive host/core slice), and M10
+(streaming host/core slice) complete and merged to `main` (ADR-0018, ADR-0019, ADR-0020, ADR-0021,
+ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027; former branches `m1-model-lifecycle`,
 `m2-trust-integrity`, `m3-runtime-adapter`, `m4-sessions-leases`, `m5-scheduler-admission`,
-`m6-model-call-dag`, `m7-observability`, `m8-contracts-predictor`, `m9-reliability-adaptive`).**
+`m6-model-call-dag`, `m7-observability`, `m8-contracts-predictor`, `m9-reliability-adaptive`, `m10-streaming`).**
 Host + emulator/simulator gates pass; iOS real-model E2E and physical-device feasibility pass on an
 iPhone 18 Pro (iOS 27.0.1, live face mesh 20.7 fps, `docs/evidence/w8/ios-device-*`). **Open /
 Unverified:** Android real-model E2E (G13) and physical Android device feasibility (G15) remain
-Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1–M9 were delivered on
+Unverified — no Android device is attached; ADR-0017 deferred them to M1, and M1–M10 were delivered on
 host without a device, so they stay open and must be closed by Android device evidence before any
-Android support claim (carry forward to M10 or whenever hardware is available). Physical Android/iOS
+Android support claim (carry forward to M11 or whenever hardware is available). Physical Android/iOS
 trust lanes for M2, execution lanes for M3, session/lease execution lanes for M4 and scheduler/deadline
 behavior for M5 and graph execution/branch routing for M6, telemetry/overhead for M7 and contract/predictor lanes for
 M8 (physical Android/iOS, emulators/simulators, Release and sanitizer-instrumented runtime archives,
 models beyond tinycnn) are also Unverified (host arm64 only). EdgeFlow resource accounting is estimates, not
 OS/GPU memory guarantees or OOM prevention. Do not claim Android device/real-model, mobile trust-lane
 or mobile runtime-adapter/session support. Contracts live in
-`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0026-m9-reliability-adaptive.md`;
-M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3,m4,m5,m6,m7,m8,m9}/`. Current host suite:
-`ctest` **65 / 65**, public ABI inventory **133 / 133** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 + M5 9 +
-M6 4 + M7 9 + M8 20 + M9 12 additive functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
+`docs/decisions/ADR-0001-buffer-ownership-contract.md` .. `ADR-0027-m10-streaming.md`;
+M0 report/matrices in `docs/m0/`; evidence in `docs/evidence/{w8,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10}/`. Current host suite:
+`ctest` **67 / 67**, public ABI inventory **151 / 151** (M0 21 + M1 26 + M2 10 + M3 6 + M4 16 + M5 9 +
+M6 4 + M7 9 + M8 20 + M9 12 + M10 18 additive functions), M2 gate `python3 scripts/run_m2_trust_gate.py` PASS, M3 gate
 `python3 scripts/run_m3_runtime_gate.py` PASS, M4 gate `python3 scripts/run_m4_session_gate.py` PASS,
 M5 gate `python3 scripts/run_m5_scheduler_gate.py` PASS, M6 gate `python3 scripts/run_m6_pipeline_gate.py`
 PASS, M7 gate `python3 scripts/run_m7_telemetry_gate.py` PASS, M8 gate
-`python3 scripts/run_m8_contract_gate.py` PASS, M9 gate `python3 scripts/run_m9_reliability_gate.py` PASS.
+`python3 scripts/run_m8_contract_gate.py` PASS, M9 gate `python3 scripts/run_m9_reliability_gate.py` PASS, M10 gate `python3 scripts/run_m10_stream_gate.py` PASS.
 **M1 model management** lives in
 `core/include/edgeflow/ef_model.h`, `core/src/model/`, `core/src/api/c_api_model.cpp` (5 additive
 status codes; facades remain on the frozen 21-function M0 boundary; multi-artifact install
@@ -121,8 +121,13 @@ lives in `core/include/edgeflow/ef_reliability.h`, `core/src/reliability/reliabi
 scoped circuit breakers, explicit approved fallback ladder + recovery dwell, pure adaptive
 signals/hysteresis/unknown-conservative proposals, deterministic replay, privacy-safe M7 ERROR
 publication; host fixture signals only; device thermal/pressure Unverified) with pages in
-`docs/curriculum/m9/` and gate evidence in `docs/m9/` + `docs/evidence/m9/`. Remaining host-side
-follow-ups are documented scope notes (mobile binding/facade exposure of M1–M9 APIs, multi-artifact
+`docs/curriculum/m9/` and gate evidence in `docs/m9/` + `docs/evidence/m9/`. **M10 streaming** lives in
+`core/include/edgeflow/ef_stream.h`, `core/src/stream/stream_engine.{h,cpp}`, `core/src/api/c_api_stream.cpp`
+(modality-neutral packet/clock/GAP/EOS/lifecycle/generation, bounded per-edge rings latest-only/preserve/block
+with exact drop/ownership metrics, EdgeFlow-owned payload tokens release-once, bounded stream processor driving
+M6 plans via M5 scheduler; host fixture source only; physical camera/native buffer/zero-copy Unverified) with
+pages in `docs/curriculum/m10/` and gate evidence in `docs/m10/` + `docs/evidence/m10/`. Remaining host-side
+follow-ups are documented scope notes (mobile binding/facade exposure of M1–M10 APIs, multi-artifact
 install, compressed archives, operator inventory extraction, large-model arena sizing, physical
 Android G13/G15); the FaceMesh example lives in `examples/facemesh-rn-app/`
 (`docs/examples/face-mesh.md`).

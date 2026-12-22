@@ -1096,6 +1096,98 @@ if(EDGEFLOW_ENABLE_EXECUTORCH_ADAPTER AND NOT EDGEFLOW_STANDALONE_CORE)
     )
     set_tests_properties(EdgeFlowTelemetryAbiTest PROPERTIES TIMEOUT 180)
 
+add_executable(edgeflow_stream_abi_test
+        tests/conformance/test_stream_abi.c
+        tests/fixtures/runtime_test_support.cpp
+        core/src/adapter/runtime_provider.cpp
+        core/src/adapter/runtime_adapter_bridge.cpp
+        core/src/adapter/executorch/executorch_adapter.cpp
+        core/src/adapter/executorch/executorch_capabilities.cpp
+        core/src/adapter/executorch/executorch_capabilities_snapshot.cpp
+        core/src/adapter/executorch/executorch_error.cpp
+        core/src/adapter/executorch/executorch_runtime_adapter.cpp
+        core/src/adapter/executorch/register_runtime.cpp
+        core/src/api/c_api.cpp
+        core/src/api/c_api_buf.cpp
+        core/src/api/c_api_model.cpp
+        core/src/api/c_api_trust.cpp
+        core/src/api/c_api_runtime.cpp
+        core/src/api/c_api_session.cpp
+        core/src/api/c_api_scheduler.cpp
+        core/src/api/c_api_pipeline.cpp
+        core/src/api/c_api_telemetry.cpp
+        core/src/api/c_api_stream.cpp
+        core/src/api/c_api_predictor.cpp
+        core/src/api/c_api_run.cpp
+        core/src/session/session_manager.cpp
+        core/src/session/session_tokens.cpp
+        core/src/scheduler/scheduler_policy.cpp
+        core/src/scheduler/scheduler.cpp
+        core/src/scheduler/scheduler_tokens.cpp
+        core/src/pipeline/pipeline_compiler.cpp
+        core/src/pipeline/pipeline_router.cpp
+        core/src/pipeline/pipeline_executor.cpp
+        core/src/telemetry/telemetry_hub.cpp
+        core/src/stream/stream_engine.cpp
+        core/src/runtime/runtime_capabilities.cpp
+        core/src/resource/accounting.cpp
+        core/src/resource/budget.cpp
+        core/src/resource/eviction.cpp
+        core/src/resource/governor.cpp
+        core/src/buffer/output_owner.cpp
+        core/src/compat/compatibility.cpp
+        core/src/engine/version.cpp
+        core/src/model/model_manifest.cpp
+        core/src/model/model_registry.cpp
+        core/src/model/sha256.cpp
+        core/src/trust/archive.cpp
+        core/src/trust/ed25519.cpp
+        core/src/trust/integrity.cpp
+        core/src/trust/trust_store.cpp
+        core/src/trust/trust_verify.cpp
+        core/src/trust/third_party/tweetnacl.c
+        ${EDGEFLOW_TEST_CORE_SOURCES}
+    )
+    target_include_directories(edgeflow_stream_abi_test PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests
+        ${EDGEFLOW_EXECUTORCH_INCLUDE_DIRS}
+    )
+    target_compile_definitions(edgeflow_stream_abi_test PRIVATE
+        EDGEFLOW_EXECUTORCH_VERSION="${EDGEFLOW_EXECUTORCH_VERSION}"
+        EDGEFLOW_EXECUTORCH_COMMIT="${EDGEFLOW_EXECUTORCH_COMMIT}"
+    )
+    target_link_libraries(edgeflow_stream_abi_test PRIVATE
+        Threads::Threads
+        EdgeFlowExecuTorchRuntime
+        EdgeFlowExecuTorchDataLoader
+        EdgeFlowExecuTorchCore
+        EdgeFlowExecuTorchPortableKernels
+    )
+    if(APPLE)
+        target_link_options(edgeflow_stream_abi_test PRIVATE
+            "-Wl,-force_load,${EXECUTORCH_PORTABLE_OPS_LIBRARY}"
+        )
+    else()
+        target_link_options(edgeflow_stream_abi_test PRIVATE
+            "-Wl,--whole-archive,${EXECUTORCH_PORTABLE_OPS_LIBRARY},--no-whole-archive"
+        )
+    endif()
+    set_target_properties(edgeflow_stream_abi_test PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+    )
+    add_test(NAME EdgeFlowStreamAbiTest
+        COMMAND edgeflow_stream_abi_test
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/tinycnn.pte
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/input.f32
+            ${CMAKE_CURRENT_SOURCE_DIR}/models/expected.f32
+    )
+    set_tests_properties(EdgeFlowStreamAbiTest PROPERTIES TIMEOUT 180)
+
 add_executable(edgeflow_contract_abi_test
         tests/conformance/test_contract_abi.c
         tests/fixtures/runtime_test_support.cpp
@@ -1427,6 +1519,20 @@ target_include_directories(edgeflow_reliability_abi_test PRIVATE
 target_compile_features(edgeflow_reliability_abi_test PRIVATE cxx_std_17)
 target_link_libraries(edgeflow_reliability_abi_test PRIVATE Threads::Threads)
 add_test(NAME EdgeFlowReliabilityAbiTest COMMAND edgeflow_reliability_abi_test)
+
+# M10-A01..A06 stream data plane unit/soak tests.
+add_executable(edgeflow_stream_test
+    tests/unit/test_stream.cpp
+    core/src/stream/stream_engine.cpp
+    core/src/error/error.cpp
+)
+target_include_directories(edgeflow_stream_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/core/include
+)
+target_compile_features(edgeflow_stream_test PRIVATE cxx_std_17)
+target_link_libraries(edgeflow_stream_test PRIVATE Threads::Threads)
+add_test(NAME EdgeFlowStreamUnitTest COMMAND edgeflow_stream_test)
 
 # M4-A01..A05 — session manager state machine, single-flight load, leases,
 # close/drain, quarantine, resource ledger and execution concurrency (fake M3

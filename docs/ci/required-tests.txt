@@ -65,3 +65,5 @@ EdgeFlowContractUnitTest
 EdgeFlowContractAbiTest
 EdgeFlowReliabilityUnitTest
 EdgeFlowReliabilityAbiTest
+EdgeFlowStreamUnitTest
+EdgeFlowStreamAbiTest

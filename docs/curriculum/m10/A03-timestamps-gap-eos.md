@@ -1,0 +1,5 @@
+# M10-A03 — Timestamps, Synchronization, GAP, and EOS
+**Status:** done host/core (ADR-0027) · **Tests:** `EdgeFlowStreamUnitTest`, `EdgeFlowStreamAbiTest`
+- Source clock ID and original timestamp preserved in-band; offset mapping (source+offset with overflow check) and platform-sync mapping (mapped + uncertainty + age) recorded; unmapped explicitly flagged with mapped=0; mapping uncertainty/age bounded; no clock fabrication or shared-clock assumption.
+- Sequence strictly increasing per generation; duplicates/out-of-order rejected (EF_INVALID_ARGUMENT SEQUENCE_ORDER); skipped ranges recorded in GAP start/count on next accepted packet (worked 105→108 gives GAP 106..107, preserves 108); dropped latest-only packet sequences counted/indexed in GAP.
+- EOS flag drains queued packets then blocks further pushes; restart increments generation, drops queued packets counted, resets per-generation sequence/EOS state and rejects stale callbacks; expired deadline rejected EF_TIMEOUT; pop flags lateness. Multi-stream join/drift/missing-side policy is downstream M6/M11 responsibility using exposed mapping/GAP metadata (no host synchronizer join implemented).
