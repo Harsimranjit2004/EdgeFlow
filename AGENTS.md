@@ -208,3 +208,7 @@ Ask the graph first for structural questions, then `read_file` the lines it poin
 C++17, no exceptions out of the ABI, `snake_case` for the C surface, `PascalCase` types and
 `camelCase`/`snake_case` internals matching the file you are in. Comments explain *why* a constraint
 exists, not what the next line does — the current code is the model to follow.
+
+## W15 public distribution (ADR-0029)
+
+`docs/releases/`, `bindings/release/channels.json`, `.github/workflows/{publish-npm,deploy-pages,release-github}.yml`, `scripts/build_w15_release_assets.py`, `scripts/run_w15_release_gate.py`, `examples/sdk-demo/` and `docs/evidence/w15/` hold the release-channel/readiness pipeline. Package `@harsimranjit2004/edgeflow-sdk@2.0.0` is proposed and **not published**; repository lacks LICENSE (`UNLICENSED`) and npm authentication/scope ownership is unconfirmed, so public npm/Pages/Release publication is blocked pending owner decisions. Demo package `examples/sdk-demo/` is private/not published. Physical Android/iOS device, Expo dev build/RN native module, M14 simulator/emulator, R8 device validation, real mobile runtime and manual website review remain Unverified.

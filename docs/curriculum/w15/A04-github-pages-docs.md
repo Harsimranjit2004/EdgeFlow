@@ -1,0 +1,4 @@
+# W15-A04 — GitHub Pages Documentation
+**Status:** site expanded/verified; deployment prepared, not enabled (ADR-0029).
+- `developer-website/` now 19 pages incl. `package.html` package/channel discovery, every page carries a host-verified pilot banner with the explicit missing device checks list, canonical/OG metadata, sitemap.xml, robots.txt, .nojekyll, local CSS/JS only; 22 labeled code samples; links/fragments/landmarks/dark+light contrast ≥4.5 verified. Local HTTP preview returns 200 for index/package/assets.
+- `.github/workflows/deploy-pages.yml`: manual `workflow_dispatch` + exact confirmation, `vars.W15_PAGES_APPROVED == 'true'`, permissions pages write/id-token write, rebuild with `python3 developer-website/build.py`, run website checker, guard against unpublished claims, configure/upload artifact/deploy jobs with `github-pages` environment. No push trigger; Pages source must be set to GitHub Actions and deployment approved by owner before public exposure.

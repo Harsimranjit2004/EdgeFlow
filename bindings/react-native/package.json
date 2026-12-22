@@ -1,17 +1,22 @@
 {
-  "name": "@edgeflow/react-native",
+  "name": "@harsimranjit2004/edgeflow-sdk",
   "version": "2.0.0",
-  "private": true,
-  "description": "Typed React Native / Expo facade over the approved EdgeFlow C ABI (M14 SDK v2)",
+  "private": false,
+  "description": "EdgeFlow SDK v2 host-verified pilot \u2014 typed React Native/Expo facade over the frozen C ABI v1 (151 additive exports); not a universal mobile release",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "files": [
-    "dist/src"
+    "dist/src/**/*.js",
+    "dist/src/**/*.d.ts",
+    "README.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test dist/test/*.test.js"
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "prepack": "npm run build",
+    "prepublishOnly": "node --test dist/test/*.test.js",
+    "prepare": "npm run build"
   },
   "peerDependencies": {
     "react-native": ">=0.76"
@@ -24,5 +29,34 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^6.0.3"
+  },
+  "license": "UNLICENSED",
+  "homepage": "https://harsimranjit2004.github.io/EdgeFlow/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Harsimranjit2004/EdgeFlow.git",
+    "directory": "bindings/react-native"
+  },
+  "bugs": {
+    "url": "https://github.com/Harsimranjit2004/EdgeFlow/issues"
+  },
+  "keywords": [
+    "edgeflow",
+    "on-device-ml",
+    "react-native",
+    "expo",
+    "tensor",
+    "inference",
+    "sdk",
+    "pilot"
+  ],
+  "author": "Harsimranjit Singh",
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org/"
   }
 }

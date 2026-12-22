@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="JVM facade over JNI with closeable wrappers and executors.">
 <meta name="keywords" content="android kotlin jni gradle aar executor lifecycle r8">
+<meta property="og:title" content="Android / Kotlin — EdgeFlow SDK v2">
+<meta property="og:description" content="JVM facade over JNI with closeable wrappers and executors.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harsimranjit2004.github.io/EdgeFlow/android-kotlin.html">
+<meta name="theme-color" content="#0e1116">
+<link rel="canonical" href="https://harsimranjit2004.github.io/EdgeFlow/android-kotlin.html">
 <title>Android / Kotlin — EdgeFlow SDK v2</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,6 +40,7 @@
 <a href="c-abi.html">C ABI</a>
 <a href="cli.html">CLI &amp; Manifest Tooling</a>
 <a href="examples.html">Examples</a>
+<a href="package.html">Package &amp; Discovery</a>
 <a href="compatibility.html">Compatibility &amp; Release</a>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="api-surface.html">API Surface</a>
@@ -42,6 +49,7 @@
   </nav>
   <main id="main" class="content" tabindex="-1">
     <p class="crumbs"><a href="index.html">Docs</a> / Android / Kotlin</p>
+    <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 <h1>Android / Kotlin</h1>
 
 <section><p class="lede">The Android library packages the standalone EdgeFlow core + JNI bridge and a thin Kotlin facade. No ExecuTorch or C++ types cross into app code.</p><h2 id="package">Package layout</h2><table><thead><tr><th>Path</th><th>Role</th></tr></thead><tbody><tr><td><code>bindings/android/edgeflow/src/main/java/dev/edgeflow/android/EdgeFlow.kt</code></td><td>Public facade: status codes, typed results, engine/predictor/run wrappers, SDK v2 constants &amp; capability report</td></tr><tr><td><code>NativeBinding.kt</code></td><td>Internal JNI declarations; fakeable bridge for JVM tests</td></tr><tr><td><code>src/main/cpp/edgeflow_jni.cpp</code></td><td>Thin JNI transport mapping only approved <code>ef_*</code> functions</td></tr><tr><td><code>build-native.sh</code></td><td>Builds core + JNI with Android NDK for arm64-v8a / x86_64</td></tr><tr><td><code>EdgeFlowFacadeTest.kt</code>, <code>EdgeFlowSdkTest.kt</code></td><td>JVM unit tests (fake bridge) incl. M14 surface parity</td></tr></tbody></table></section>
@@ -66,7 +74,7 @@
 engine.createPredictorAsync("tinycnn", work, callback) { result -&gt; /* callback executor */ }</code></pre></div></section>
 <section><h2 id="toolchain">Toolchain and constraints</h2><ul><li>minSdk 26, compileSdk 36, JDK 17, Gradle 9.6.0, AGP 9.5.1, NDK 27.1.12297006.</li><li>Supported packaged ABIs: arm64-v8a and x86_64; 32-bit ABIs are not packaged or verified.</li><li>R8/consumer rules preserve JNI method names; see <code>consumer-rules.pro</code>.</li><li>Minification, dependency conflicts and native library load failure must be tested in a clean consumer app; native load failure maps to <code>NOT_SUPPORTED</code> with an actionable message.</li><li>File I/O and model loading run on caller-supplied worker executors.</li></ul><p><span class="badge unverified">Unverified</span> Physical Android device, thermal/memory, real runtime model inference; emulator runs from W8 are not M14 device evidence.</p></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

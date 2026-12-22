@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Keep JS and UI threads responsive with caller-owned dispatching.">
 <meta name="keywords" content="theory async threading executors promises queues cancellation ui thread">
+<meta property="og:title" content="Async &amp; Threading — EdgeFlow SDK v2">
+<meta property="og:description" content="Keep JS and UI threads responsive with caller-owned dispatching.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harsimranjit2004.github.io/EdgeFlow/theory-async-threading.html">
+<meta name="theme-color" content="#0e1116">
+<link rel="canonical" href="https://harsimranjit2004.github.io/EdgeFlow/theory-async-threading.html">
 <title>Async &amp; Threading — EdgeFlow SDK v2</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,6 +40,7 @@
 <a href="c-abi.html">C ABI</a>
 <a href="cli.html">CLI &amp; Manifest Tooling</a>
 <a href="examples.html">Examples</a>
+<a href="package.html">Package &amp; Discovery</a>
 <a href="compatibility.html">Compatibility &amp; Release</a>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="api-surface.html">API Surface</a>
@@ -42,6 +49,7 @@
   </nav>
   <main id="main" class="content" tabindex="-1">
     <p class="crumbs"><a href="index.html">Docs</a> / Async &amp; Threading</p>
+    <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 <h1>Async &amp; Threading</h1>
 
 <section><p class="lede">Long operations must never block the JS thread, Android main thread or iOS main actor. M14 facades do not create hidden schedulers; callers supply workers or use the async native method that returns a Promise.</p><h2 id="matrix">Async contract by language</h2><table><thead><tr><th>Language</th><th>Long operation dispatch</th><th>Result delivery</th><th>Cancellation</th></tr></thead><tbody><tr><td>React Native / TS</td><td>Native module worker; every method returns a Promise</td><td>Promise resolve/reject with copied values or typed errors</td><td><code>run.cancel()</code> where C ABI supports; timeout is a rejection</td></tr><tr><td>Android / Kotlin</td><td>Caller-supplied <code>Executor</code> work + callback executors</td><td>Callback on supplied executor</td><td><code>cancel()</code>; local closed checks</td></tr><tr><td>iOS / Swift</td><td>Caller-supplied <code>DispatchQueue</code> work + callback queue</td><td>Callback dispatched to callback queue</td><td><code>cancel()</code>; async wrapper never traps</td></tr><tr><td>C ABI</td><td>Caller thread or async run polling/wait</td><td>Caller polls/waits/release</td><td><code>ef_run_cancel</code>; unsupported native cancel stays explicit</td></tr></tbody></table></section>
@@ -59,7 +67,7 @@ predictor.predictAsync(input: [1, 2], work: work, callback: callback) { result i
 }</code></pre></div></section>
 <section><h2 id="races">Race rules</h2><ul><li>Closing a wrapper while a call is in flight is a last-error race; the C ABI rejects stale handles, and wrappers must not reuse closed handles.</li><li>Results already copied into Swift/Kotlin/JS values remain valid after close.</li><li>Run timeout returns <code>TIMEOUT</code> — it is a failure, never an empty success or a fake completed state.</li><li>Future M1–M10 language bindings must preserve the same worker rule; they are gated in SDK v2 until implemented and tested.</li></ul></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

@@ -31,3 +31,7 @@ the internal test harnesses.
 * **Scope**: example only — it does not change the public C ABI, does not alter the shipped
   `bindings/ios` / `bindings/android` packages (which still embed the standalone core), and Android
   is not implemented yet.
+
+## SDK v2 reference demo
+
+- `examples/sdk-demo/` — `@harsimranjit2004/edgeflow-sdk-demo` (private, not published) exercises every public SDK v2 value/class/method through the host mock async native-module contract; see its README.

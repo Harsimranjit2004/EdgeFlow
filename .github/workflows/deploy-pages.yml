@@ -1,0 +1,72 @@
+name: W15 deploy developer website to GitHub Pages (manual, protected)
+
+# Guardrails: manual dispatch only with explicit confirmation; repository
+# variable W15_PAGES_APPROVED must be 'true'; GitHub Pages must be configured
+# with build_type=workflow (Settings -> Pages -> Source: GitHub Actions).
+# The site is a host-verified SDK v2 pilot and lists missing device checks on
+# every page. No external runtime dependencies.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: "Type DEPLOY EDGEFLOW DOCS after owner public-visibility/license approval"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify offline site
+    if: github.repository == 'Harsimranjit2004/EdgeFlow' && vars.W15_PAGES_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require explicit confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm_deploy }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRM" != "DEPLOY EDGEFLOW DOCS" ]; then
+            echo "confirmation text must be exactly: DEPLOY EDGEFLOW DOCS" >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild static site from generator
+        run: python3 developer-website/build.py
+      - name: Verify site (links, labels, accessibility, local-only assets, contrast)
+        run: python3 scripts/check_m14_website.py
+      - name: Verify no unpublished package claim
+        run: |
+          set -euo pipefail
+          grep -q "not yet published" developer-website/package.html
+          grep -q "Host-verified SDK v2 pilot" developer-website/index.html
+          grep -q "physical Android/iOS" developer-website/package.html
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: developer-website
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

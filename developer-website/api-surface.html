@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="SDK v2 nouns, methods, status table and gated capability rows.">
 <meta name="keywords" content="api surface sdk version status codes methods capability report gated">
+<meta property="og:title" content="API Surface — EdgeFlow SDK v2">
+<meta property="og:description" content="SDK v2 nouns, methods, status table and gated capability rows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harsimranjit2004.github.io/EdgeFlow/api-surface.html">
+<meta name="theme-color" content="#0e1116">
+<link rel="canonical" href="https://harsimranjit2004.github.io/EdgeFlow/api-surface.html">
 <title>API Surface — EdgeFlow SDK v2</title>
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -34,6 +40,7 @@
 <a href="c-abi.html">C ABI</a>
 <a href="cli.html">CLI &amp; Manifest Tooling</a>
 <a href="examples.html">Examples</a>
+<a href="package.html">Package &amp; Discovery</a>
 <a href="compatibility.html">Compatibility &amp; Release</a>
 <a href="troubleshooting.html">Troubleshooting</a>
 <a href="api-surface.html" aria-current="page">API Surface</a>
@@ -42,6 +49,7 @@
   </nav>
   <main id="main" class="content" tabindex="-1">
     <p class="crumbs"><a href="index.html">Docs</a> / API Surface</p>
+    <div class="pilot-banner" role="note"><strong>Host-verified SDK v2 pilot</strong> — not a universal mobile release. Missing device checks: physical Android/iOS device runs, Expo custom development build / React Native native module, M14 simulator/emulator runs, R8/minification device validation, real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are gated.</div>
 <h1>API Surface</h1>
 
 <section><p class="lede">The canonical surface is <code>bindings/contract/public-surface.v2.json</code> (<code>edgeflow.sdk.surface.v2</code>, SDK <code>2.0.0</code>). It audits every C export and defines the curated facade.</p><h2 id="nouns">Public nouns</h2><table><thead><tr><th>Noun</th><th>Role</th><th>Exposed in v2</th></tr></thead><tbody><tr><td><code>EdgeFlow</code> / facade</td><td>Entry point, version, load state, engine creation, sdkInfo, capabilityReport</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>EdgeFlowEngine</code></td><td>Lifecycle owner; creates predictors</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>EdgeFlowPredictor</code></td><td>Specs, warm, predict, submit</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>EdgeFlowRun</code></td><td>Async execution poll/wait/cancel/result/release</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>EdgeFlowError</code>, <code>EdgeFlowResult</code></td><td>Typed status mapping (0–19)</td><td><span class="badge verified">Verified</span></td></tr><tr><td><code>SdkInfo</code>, <code>SdkCapability</code></td><td>Version pins and capability rows</td><td><span class="badge verified">Verified</span></td></tr><tr><td>Model/Trust/Runtime/Session/Scheduler/Pipeline/Telemetry/Contract/Reliability/Stream</td><td>Advanced C ABI domains</td><td><span class="badge proposed">Gated</span></td></tr></tbody></table></section>
@@ -65,7 +73,7 @@
 15 STALE · 16 QUOTA · 17 UNTRUSTED · 18 ARCHIVE_REJECTED · 19 BUSY</code></pre></div><p>Language naming maps to canonical codes: TypeScript camelCase keys in <code>EdgeFlowStatus</code> and snake_case names via <code>statusNameFor</code>; Kotlin <code>EdgeFlowStatus.*</code>; Swift <code>EdgeFlowStatus.*</code>.</p></section>
 <section><h2 id="semver">Facade evolution</h2><ul><li>SDK 2.0.0 is additive-only within v2. C ABI remains v1 unchanged.</li><li>Deferred/gated domains must stay absent from callable APIs until bound and tested; unknown/unverified rows stay visible.</li><li>No raw pointers, no public C++ ABI, no duplicate core policy in facades.</li></ul></section>
 
-    <footer class="site-footer"><p>EdgeFlow SDK v2 · C ABI v1 (151 exports) · M14 host-verified slice. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence.</p></footer>
+    <footer class="site-footer"><p>EdgeFlow SDK v2 pilot · C ABI v1 (151 exports) · package <code>@harsimranjit2004/edgeflow-sdk</code> proposed and not yet published. Physical-device rows are Unverified. No secrets, raw model inputs or outputs belong in docs or evidence. <a href="package.html">Package &amp; discovery</a></p></footer>
   </main>
 </div>
 <script src="assets/site.js" defer></script>

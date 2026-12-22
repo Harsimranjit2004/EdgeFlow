@@ -1,3 +1,21 @@
+# EdgeFlow SDK v2 — Host-verified SDK v2 pilot
+
+> **Status:** host-verified SDK v2 pilot slice, **not a universal mobile release and not yet published**.
+> Package identity `@harsimranjit2004/edgeflow-sdk` and license (`UNLICENSED`) are proposed/unresolved.
+> Public npm/Pages/Release distribution is blocked until the owner approves the name/scope and adds a license.
+> **Missing device checks (Unverified):** physical Android device, physical iOS device, Expo custom development
+> build / React Native native module target, M14 simulator/emulator runs, R8/minification device validation,
+> real ExecuTorch mobile runtime, manual browser/screen-reader review. M1–M10 language facade methods are
+> **gated**; only the curated M0 workflow is exposed. C ABI remains v1 (151 additive exports); SDK 2.0.0 is
+> not ABI 2. Zero-copy, camera/native-buffer claims, M11–M13 and Flutter/Unity/Python SDK targets are out of scope.
+
+- Developer website (19 offline pages; deploy workflow prepared, not yet enabled): `developer-website/` — planned https://harsimranjit2004.github.io/EdgeFlow/
+- Release notes, channel inventory, discovery metadata: `docs/releases/`
+- W15 readiness gate: `python3 scripts/run_w15_release_gate.py` (evidence `docs/evidence/w15/`)
+- M14 SDK gate: `python3 scripts/run_m14_release_gate.py` (evidence `docs/evidence/m14/`)
+
+---
+
 # EdgeFlow native inference runner
 
 This repository contains a TinyCNN-focused C++17 inference runner backed by the locally checked-out ExecuTorch runtime. It is an engineering milestone, not yet a general-purpose SDK.
@@ -103,7 +121,7 @@ A complete example lives in [`examples/facemesh-rn-app/`](examples/facemesh-rn-a
 Face Mesh (468 landmarks, Apache-2.0) exported to ExecuTorch via
 `scripts/export_facemesh.py`, gated on host through the public C ABI
 (`EdgeFlowFaceMeshE2eTest`, max abs error 1.6e-4), and run on a physical iPhone 18 Pro (iOS 27.0.1)
-both through the `@edgeflow/react-native` facade and as a native live camera view at ~21 fps with
+both through the EdgeFlow React Native SDK facade and as a native live camera view at ~21 fps with
 presence 1.000 (`docs/evidence/w8/ios-device-native-live-filter.png`).
 
 ## Expected behavior and limitations
