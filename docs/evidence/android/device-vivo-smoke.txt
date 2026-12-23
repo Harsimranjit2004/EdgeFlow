@@ -1,0 +1,23 @@
+vivo V2420 (V2420i), Android 15, arm64-v8a — raw C ABI smoke via ci-out/android-runtime/arm64-v8a/lens_smoke_static
+
+trust_store_create=0(Success)
+trust_verify=0 verdict=1 valid_sigs=1 key=lens-dev-1 publisher=org.edgeflow.lens
+registry_create=0(Success)
+reconcile=0(Success) corrupt=0
+import_signed=0(Success) verdict=1 state=5 version=1 digest=1a7cfb4b10b455c0
+activate=0(Success) generation=1
+runtime_probe=0(Success) runtime=executorch 1.5.0 snapshot=f6e239dd63ca ops_known=0 backend=cpu
+resolve=0(Success) state=5 verdict=2 reasons=0x0 detail=compatible
+engine_create=0(Success)
+runtime_predictor_create=0(Success)
+input_spec=0 dtype=1 rank=4 dims=1x3x192x192 bytes=442368
+predict=0(Success) bytes=5620 ms=275.25 out[0..2]=96.72246,116.21046,-14.32132 presence=0.00001
+predict_warm=0(Success) ms=265.44 presence=0.00001
+session_manager_create=0(Success)
+session_open=0(Success)
+session_lease_execute=0(Success) lease_acquire=0 ms=603.96 bytes=5620 presence=0.00001
+session_stats=0(Success) total=1 ready=1 accounts=33554432
+telemetry_configure=0(Success)
+telemetry_emit=0(Success) report=0(Success) accepted=1 stored=1 capacity=128
+SMOKE_DONE
+EXIT=0

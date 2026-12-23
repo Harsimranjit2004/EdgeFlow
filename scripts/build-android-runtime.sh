@@ -143,9 +143,11 @@ et_libs=(
     "$et_build/backends/xnnpack/third-party/cpuinfo/libcpuinfo.a"
     "$et_build/backends/xnnpack/third-party/pthreadpool/libpthreadpool.a"
 )
+# Only ONE op registration library may be whole-archived: ExecuTorch's operator
+# registry is fixed at kMaxOperators=250, and registering portable + optimized
+# sets together aborts in a static constructor on device (observed on vivo V2420).
 ops_libs=(
     "$et_build/kernels/portable/libportable_ops_lib.a"
-    "$et_build/kernels/optimized/liboptimized_ops_lib.a"
 )
 "$clangxx" --target="$target" -shared -o "$out/libedgeflow_android.so" \
     -Wl,--whole-archive "${ops_libs[@]}" "$out/libedgeflow_runtime.a" -Wl,--no-whole-archive \
