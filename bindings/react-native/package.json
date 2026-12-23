@@ -1,8 +1,8 @@
 {
   "name": "@harsimranjit/edgeflow-sdk",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": false,
-  "description": "EdgeFlow SDK v2.3 iOS native module + React Native/Expo facade over frozen C ABI v1: M0 engine/predictor/run, M1 model lifecycle, M2 signed trust, M3 runtime resolution (EdgeFlowModel), FaceMesh reference camera view",
+  "description": "EdgeFlow SDK v2.4 iOS native modules + React Native/Expo facade over frozen C ABI v1: M0 engine/predictor/run, M1 model lifecycle, M2 signed trust, M3 runtime resolution (EdgeFlowModel), M4 sessions/leases (EdgeFlowRuntime)",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "files": [

@@ -49,6 +49,47 @@ export {
   verifyFileIntegrity,
   wrapEdgeFlowModelNative,
 } from "./model";
+export {
+  EdgeFlowSession,
+  EdgeFlowSessionLease,
+  EdgeFlowSessionManager,
+  SESSION_STATE,
+  getRuntimeNativeModule,
+  loadDefaultEdgeFlowRuntimeModule,
+  openSessionManager,
+  wrapEdgeFlowRuntimeNative,
+} from "./sessions";
+export type {
+  Float32TensorInput,
+  Float32TensorOutput,
+  NativeEdgeFlowRuntimeModule,
+  SessionInfo,
+  SessionKey,
+  SessionManagerOptions,
+  SessionManagerStats,
+  SessionOpenOptions,
+  SessionTensorSpec,
+} from "./sessions";
+export {
+  EdgeFlowScheduler,
+  EdgeFlowSchedulerTask,
+  SCHEDULER_OUTCOME,
+  SCHEDULER_REASON,
+  TASK_CLASS,
+  TASK_POLICY_MODE,
+  TASK_STATE,
+  openScheduler,
+} from "./scheduler";
+export type {
+  SchedulerConfig,
+  SchedulerDecision,
+  SchedulerOptions,
+  SchedulerStats,
+  TaskStatus,
+  TaskSubmitDescriptor,
+  TaskSubmitResult,
+  WaitResult,
+} from "./scheduler";
 export type {
   CapabilitySnapshot,
   CompatibilityResult,
@@ -88,7 +129,7 @@ export type {
   TensorSpec,
 } from "./types";
 
-export const SDK_VERSION = "2.3.0";
+export const SDK_VERSION = "2.4.0";
 export const SURFACE_VERSION = "edgeflow.sdk.surface.v2";
 export const ABI_VERSION = 1;
 export const DEFAULT_TIMEOUT_MS = 30_000;
@@ -122,8 +163,8 @@ export const CAPABILITY_REPORT: readonly SdkCapability[] = [
   { domain: "models", milestone: "M1", status: "verified", cAbi: "verified", binding: "verified", note: "Model registry/register/import/activate/lease/rollback/remove/cache/reconcile/compatibility bound via EdgeFlowModel. Delegated transfer callbacks remain unbound." },
   { domain: "trust", milestone: "M2", status: "verified", cAbi: "verified", binding: "verified", note: "Pinned roots, signed-manifest verification, durable freshness state, integrity verify and signed import bound via EdgeFlowModel." },
   { domain: "runtime", milestone: "M3", status: "verified", cAbi: "verified", binding: "verified", note: "Runtime probe/finalize/serialize/staleness, pinned resolution and resolved predictor creation bound via EdgeFlowModel." },
-  { domain: "sessions", milestone: "M4", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
-  { domain: "scheduler", milestone: "M5", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
+  { domain: "sessions", milestone: "M4", status: "verified", cAbi: "verified", binding: "verified", note: "Keyed session pool, leases, quotas/pressure, quarantine and execute bound via EdgeFlowRuntime; host arm64 estimates only." },
+  { domain: "scheduler", milestone: "M5", status: "verified", cAbi: "verified", binding: "verified", note: "Single global scheduler, admission outcomes/reasons, task wait/status/cancel/take-output/release and stats bound via EdgeFlowRuntime; native in-flight cancel unsupported." },
   { domain: "pipeline", milestone: "M6", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
   { domain: "telemetry", milestone: "M7", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },
   { domain: "contracts_predictor", milestone: "M8", status: "gated", cAbi: "verified", binding: "gated", note: "Native C ABI shipped; language facade deferred." },

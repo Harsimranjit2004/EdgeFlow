@@ -9,7 +9,7 @@ const path = require("path");
 
 const PACKAGE_ROOT = path.resolve(__dirname, "..");
 const NATIVE_ROOT = path.join(PACKAGE_ROOT, "native", "ios");
-const SOURCE_FILES = ["EdgeFlowModule.mm", "EdgeFlowCameraView.mm", "EdgeFlowModelModule.mm"];
+const SOURCE_FILES = ["EdgeFlowModule.mm", "EdgeFlowCameraView.mm", "EdgeFlowModelModule.mm", "EdgeFlowRuntimeModule.mm"];
 const HEADER_FILES = ["EdgeFlowLiveStats.h", "EdgeFlowBridge.h"];
 
 function quote(value) {
