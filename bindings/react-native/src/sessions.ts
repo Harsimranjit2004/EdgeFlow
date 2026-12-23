@@ -134,6 +134,67 @@ export interface NativeEdgeFlowRuntimeModule {
   schedulerTaskTakeOutput(task: number): Promise<string | null>;
   schedulerTaskRelease(task: number): Promise<void>;
   schedulerGetStats(scheduler: number): Promise<string>;
+  pipelineCompile(descriptorJson: string, inputsJson: string): Promise<string>;
+  pipelinePlanDigest(plan: number): Promise<string>;
+  pipelinePlanDestroy(plan: number): Promise<void>;
+  pipelineRun(plan: number, optionsJson: string): Promise<string>;
+  telemetryConfigure(configJson: string): Promise<number>;
+  telemetryDestroy(handle: number): Promise<void>;
+  telemetryValidateEvent(eventJson: string): Promise<string>;
+  telemetryEmit(handle: number, eventJson: string): Promise<void>;
+  telemetrySnapshot(handle: number, queryJson: string, capacity: number): Promise<string>;
+  telemetryReport(handle: number): Promise<string>;
+  telemetryInspect(handle: number): Promise<string>;
+  telemetryInspectRun(handle: number, runId: number): Promise<string>;
+  telemetryExportPull(handle: number, capacity: number): Promise<string>;
+  contractValidate(contractJson: string): Promise<string>;
+  contractDigest(contractJson: string): Promise<string>;
+  contractSerialize(contractJson: string): Promise<string>;
+  contractDeserialize(text: string): Promise<string>;
+  contractValidateRuntime(contractJson: string, capabilitiesJson: string): Promise<string>;
+  contractValidateValues(contractJson: string, valuesJson: string, outputsMode: boolean): Promise<string>;
+  operationList(): Promise<string>;
+  operationDescribe(operationId: string, operationVersion: number): Promise<string>;
+  operationExecute(operationId: string, operationVersion: number, inputsJson: string, outputContractJson: string | null): Promise<string>;
+  predictorRegistryCreate(): Promise<string>;
+  predictorRegistryDestroy(registry: number): Promise<void>;
+  predictorRegistryRegisterProvider(registry: number, providerJson: string): Promise<string>;
+  predictorRegistryRegisterSpec(registry: number, specJson: string): Promise<string>;
+  predictorRegistryLookup(registry: number, predictorId: string, predictorVersion: number): Promise<string>;
+  predictorRegistryList(registry: number): Promise<string>;
+  predictorResolve(registry: number, predictorId: string, predictorVersion: number, modelRegistry: number, capabilitiesJson: string | null, verdictJson: string | null): Promise<string>;
+  predictorCreateFromResolution(engineHandle: number, modelRegistry: number, resolutionJson: string): Promise<string>;
+  predictorSpecSerialize(specJson: string): Promise<string>;
+  predictorSpecDeserialize(text: string): Promise<string>;
+  reliabilityFailureClassify(status: number, contextJson: string): Promise<string>;
+  reliabilityRetryDecide(policyJson: string, failureJson: string, stateJson: string): Promise<string>;
+  reliabilityEngineCreate(configJson: string): Promise<number | string>;
+  reliabilityEngineDestroy(engine: number): Promise<void>;
+  reliabilityEngineAllow(engine: number, scopeKey: string, nowNs: number): Promise<string>;
+  reliabilityEngineRecord(engine: number, scopeKey: string, outcome: number, nowNs: number): Promise<string>;
+  reliabilityEngineBreaker(engine: number, scopeKey: string, reset: boolean, nowNs: number): Promise<string>;
+  reliabilityFallbackDecide(policyJson: string, candidatesJson: string, contextJson: string): Promise<string>;
+  reliabilityFallbackRecovery(policyJson: string, currentSelectedIndex: number, preferredEligible: boolean, eligibleSinceNs: number, nowNs: number): Promise<string>;
+  reliabilityAdaptiveEvaluate(policyJson: string, snapshotJson: string, stateJson: string): Promise<string>;
+  reliabilityPublishAttempt(eventJson: string): Promise<string>;
+  streamCreate(configJson: string): Promise<number | string>;
+  streamDestroy(stream: number): Promise<void>;
+  streamSourceCommand(stream: number, command: number, nowMonotonicNs: number): Promise<string>;
+  streamSourceEvent(stream: number, event: number): Promise<string>;
+  streamSourceState(stream: number): Promise<string>;
+  streamPush(stream: number, pushJson: string): Promise<string>;
+  streamPop(stream: number, edgeId: string, nowMonotonicNs: number): Promise<string>;
+  streamPayloadView(stream: number, payloadToken: number): Promise<string>;
+  streamPacketRelease(stream: number, payloadToken: number): Promise<string>;
+  streamPacketSerialize(packetJson: string): Promise<string>;
+  streamPacketDeserialize(text: string): Promise<string>;
+  streamEdgeStats(stream: number, edgeId: string): Promise<string>;
+  streamEdgeDrain(stream: number, edgeId: string): Promise<string>;
+  streamProcessorCreate(configJson: string): Promise<number | string>;
+  streamProcessorDestroy(processor: number): Promise<void>;
+  streamProcessPoll(processor: number, nowMonotonicNs: number): Promise<string>;
+  streamResultPop(processor: number): Promise<string>;
+  streamProcessorStatsGet(processor: number): Promise<string>;
 }
 
 interface ReactNativeShim {
@@ -188,6 +249,67 @@ export function wrapEdgeFlowRuntimeNative(raw: Record<string, any>): NativeEdgeF
     schedulerTaskTakeOutput: (t) => callNative(() => raw.schedulerTaskTakeOutput(t)),
     schedulerTaskRelease: (t) => callNative(() => raw.schedulerTaskRelease(t)),
     schedulerGetStats: (s) => callNative(() => raw.schedulerGetStats(s)),
+    pipelineCompile: (descriptor, inputs) => callNative(() => raw.pipelineCompile(descriptor, inputs)),
+    pipelinePlanDigest: (plan) => callNative(() => raw.pipelinePlanDigest(plan)),
+    pipelinePlanDestroy: (plan) => callNative(() => raw.pipelinePlanDestroy(plan)),
+    pipelineRun: (plan, options) => callNative(() => raw.pipelineRun(plan, options)),
+    telemetryConfigure: (config) => callNative(() => raw.telemetryConfigure(config)),
+    telemetryDestroy: (h) => callNative(() => raw.telemetryDestroy(h)),
+    telemetryValidateEvent: (event) => callNative(() => raw.telemetryValidateEvent(event)),
+    telemetryEmit: (h, event) => callNative(() => raw.telemetryEmit(h, event)),
+    telemetrySnapshot: (h, query, capacity) => callNative(() => raw.telemetrySnapshot(h, query, capacity)),
+    telemetryReport: (h) => callNative(() => raw.telemetryReport(h)),
+    telemetryInspect: (h) => callNative(() => raw.telemetryInspect(h)),
+    telemetryInspectRun: (h, runId) => callNative(() => raw.telemetryInspectRun(h, runId)),
+    telemetryExportPull: (h, capacity) => callNative(() => raw.telemetryExportPull(h, capacity)),
+    contractValidate: (contract) => callNative(() => raw.contractValidate(contract)),
+    contractDigest: (contract) => callNative(() => raw.contractDigest(contract)),
+    contractSerialize: (contract) => callNative(() => raw.contractSerialize(contract)),
+    contractDeserialize: (text) => callNative(() => raw.contractDeserialize(text)),
+    contractValidateRuntime: (contract, caps) => callNative(() => raw.contractValidateRuntime(contract, caps)),
+    contractValidateValues: (contract, values, outputsMode) => callNative(() => raw.contractValidateValues(contract, values, outputsMode)),
+    operationList: () => callNative(() => raw.operationList()),
+    operationDescribe: (id, version) => callNative(() => raw.operationDescribe(id, version)),
+    operationExecute: (id, version, inputs, outputContract) => callNative(() => raw.operationExecute(id, version, inputs, outputContract)),
+    predictorRegistryCreate: () => callNative(() => raw.predictorRegistryCreate()),
+    predictorRegistryDestroy: (r) => callNative(() => raw.predictorRegistryDestroy(r)),
+    predictorRegistryRegisterProvider: (r, p) => callNative(() => raw.predictorRegistryRegisterProvider(r, p)),
+    predictorRegistryRegisterSpec: (r, s) => callNative(() => raw.predictorRegistryRegisterSpec(r, s)),
+    predictorRegistryLookup: (r, id, v) => callNative(() => raw.predictorRegistryLookup(r, id, v)),
+    predictorRegistryList: (r) => callNative(() => raw.predictorRegistryList(r)),
+    predictorResolve: (r, id, v, mr, caps, verdict) => callNative(() => raw.predictorResolve(r, id, v, mr, caps, verdict)),
+    predictorCreateFromResolution: (engine, mr, resolution) => callNative(() => raw.predictorCreateFromResolution(engine, mr, resolution)),
+    predictorSpecSerialize: (spec) => callNative(() => raw.predictorSpecSerialize(spec)),
+    predictorSpecDeserialize: (text) => callNative(() => raw.predictorSpecDeserialize(text)),
+    reliabilityFailureClassify: (s, c) => callNative(() => raw.reliabilityFailureClassify(s, c)),
+    reliabilityRetryDecide: (p, f, s) => callNative(() => raw.reliabilityRetryDecide(p, f, s)),
+    reliabilityEngineCreate: (c) => callNative(() => raw.reliabilityEngineCreate(c)),
+    reliabilityEngineDestroy: (e) => callNative(() => raw.reliabilityEngineDestroy(e)),
+    reliabilityEngineAllow: (e, scope, now) => callNative(() => raw.reliabilityEngineAllow(e, scope, now)),
+    reliabilityEngineRecord: (e, scope, outcome, now) => callNative(() => raw.reliabilityEngineRecord(e, scope, outcome, now)),
+    reliabilityEngineBreaker: (e, scope, reset, now) => callNative(() => raw.reliabilityEngineBreaker(e, scope, reset, now)),
+    reliabilityFallbackDecide: (p, c, ctx) => callNative(() => raw.reliabilityFallbackDecide(p, c, ctx)),
+    reliabilityFallbackRecovery: (p, idx, eligible, since, now) => callNative(() => raw.reliabilityFallbackRecovery(p, idx, eligible, since, now)),
+    reliabilityAdaptiveEvaluate: (p, s, st) => callNative(() => raw.reliabilityAdaptiveEvaluate(p, s, st)),
+    reliabilityPublishAttempt: (e) => callNative(() => raw.reliabilityPublishAttempt(e)),
+    streamCreate: (c) => callNative(() => raw.streamCreate(c)),
+    streamDestroy: (s) => callNative(() => raw.streamDestroy(s)),
+    streamSourceCommand: (s, cmd, now) => callNative(() => raw.streamSourceCommand(s, cmd, now)),
+    streamSourceEvent: (s, ev) => callNative(() => raw.streamSourceEvent(s, ev)),
+    streamSourceState: (s) => callNative(() => raw.streamSourceState(s)),
+    streamPush: (s, push) => callNative(() => raw.streamPush(s, push)),
+    streamPop: (s, edge, now) => callNative(() => raw.streamPop(s, edge, now)),
+    streamPayloadView: (s, token) => callNative(() => raw.streamPayloadView(s, token)),
+    streamPacketRelease: (s, token) => callNative(() => raw.streamPacketRelease(s, token)),
+    streamPacketSerialize: (p) => callNative(() => raw.streamPacketSerialize(p)),
+    streamPacketDeserialize: (t) => callNative(() => raw.streamPacketDeserialize(t)),
+    streamEdgeStats: (s, edge) => callNative(() => raw.streamEdgeStats(s, edge)),
+    streamEdgeDrain: (s, edge) => callNative(() => raw.streamEdgeDrain(s, edge)),
+    streamProcessorCreate: (c) => callNative(() => raw.streamProcessorCreate(c)),
+    streamProcessorDestroy: (p) => callNative(() => raw.streamProcessorDestroy(p)),
+    streamProcessPoll: (p, now) => callNative(() => raw.streamProcessPoll(p, now)),
+    streamResultPop: (p) => callNative(() => raw.streamResultPop(p)),
+    streamProcessorStatsGet: (p) => callNative(() => raw.streamProcessorStatsGet(p)),
   };
 }
 

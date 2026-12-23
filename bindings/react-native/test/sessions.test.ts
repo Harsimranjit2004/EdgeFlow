@@ -85,7 +85,7 @@ const STATS: SessionManagerStats = {
   workingSetReservedBytes: 262144,
 };
 
-class FakeRuntimeNative implements NativeEdgeFlowRuntimeModule {
+class FakeRuntimeNative {
   calls: Array<{ method: string; args: unknown[] }> = [];
   rejectWith: { code: number; message: string } | null = null;
   destroyedManagers: number[] = [];
@@ -183,6 +183,105 @@ class FakeRuntimeNative implements NativeEdgeFlowRuntimeModule {
     throw new Error("M5 not exercised in M4 tests");
   }
 
+  async pipelineCompile(_descriptorJson: string, _inputsJson: string): Promise<string> {
+    throw new Error("M6 not exercised in M4 tests");
+  }
+  async pipelinePlanDigest(_plan: number): Promise<string> {
+    throw new Error("M6 not exercised in M4 tests");
+  }
+  async pipelinePlanDestroy(_plan: number): Promise<void> {
+    throw new Error("M6 not exercised in M4 tests");
+  }
+  async pipelineRun(_plan: number, _optionsJson: string): Promise<string> {
+    throw new Error("M6 not exercised in M4 tests");
+  }
+
+  async telemetryConfigure(_configJson: string): Promise<number> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+  async telemetryDestroy(_handle: number): Promise<void> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+  async telemetryValidateEvent(_eventJson: string): Promise<string> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+  async telemetryEmit(_handle: number, _eventJson: string): Promise<void> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+  async telemetrySnapshot(_handle: number, _queryJson: string, _capacity: number): Promise<string> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+  async telemetryReport(_handle: number): Promise<string> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+  async telemetryInspect(_handle: number): Promise<string> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+  async telemetryInspectRun(_handle: number, _runId: number): Promise<string> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+  async telemetryExportPull(_handle: number, _capacity: number): Promise<string> {
+    throw new Error("M7 not exercised in M4 tests");
+  }
+
+  async contractValidate(_json: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async contractDigest(_json: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async contractSerialize(_json: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async contractDeserialize(_json: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async contractValidateRuntime(_contractJson: string, _capabilitiesJson: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async contractValidateValues(_contractJson: string, _valuesJson: string, _outputsMode: boolean): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async operationList(): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async operationDescribe(_id: string, _version: number): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async operationExecute(_id: string, _version: number, _inputsJson: string, _outputContractJson: string | null): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorRegistryCreate(): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorRegistryDestroy(_registry: number): Promise<void> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorRegistryRegisterProvider(_registry: number, _providerJson: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorRegistryRegisterSpec(_registry: number, _specJson: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorRegistryLookup(_registry: number, _predictorId: string, _predictorVersion: number): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorRegistryList(_registry: number): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorResolve(_registry: number, _predictorId: string, _predictorVersion: number, _modelRegistry: number, _capabilitiesJson: string | null, _verdictJson: string | null): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorCreateFromResolution(_engineHandle: number, _modelRegistry: number, _resolutionJson: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorSpecSerialize(_specJson: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+  async predictorSpecDeserialize(_text: string): Promise<string> {
+    throw new Error("M8 not exercised in M4 tests");
+  }
+
   private static doubleBase64(inputJson: string): string {
     const parsed = JSON.parse(inputJson) as { dataBase64: string; dims: number[]; dtype: string };
     const bytes = Buffer.from(parsed.dataBase64, "base64");
@@ -202,6 +301,7 @@ class FakeRuntimeNative implements NativeEdgeFlowRuntimeModule {
 }
 
 const REGISTRY = { handle: 101 } as unknown as EdgeFlowModelRegistry;
+const asModule = (fake: object) => fake as unknown as NativeEdgeFlowRuntimeModule;
 
 test("M4 manager: open builds the config JSON, stats, pressure, shutdown and idempotent close", async () => {
   const native = new FakeRuntimeNative();
@@ -215,7 +315,7 @@ test("M4 manager: open builds the config JSON, stats, pressure, shutdown and ide
       workingSetEstimateBytes: 262144,
       quarantineFailureThreshold: 3,
     },
-    native,
+    asModule(native),
   );
   const config = JSON.parse(native.calls[0].args[0] as string) as Record<string, unknown>;
   assert.equal(config.registry, 101);
@@ -247,7 +347,7 @@ test("M4 session: open, info, specs, lease execute and release", async () => {
       modelResidencyEstimateBytes: 2470068,
       workingSetEstimateBytes: 262144,
     },
-    native,
+    asModule(native),
   );
   const session = await manager.openSession(RESOLUTION, {
     devicePlatform: "ios-arm64",
@@ -305,7 +405,7 @@ test("M4 session convenience execute and quarantine pass through", async () => {
       modelResidencyEstimateBytes: 2470068,
       workingSetEstimateBytes: 262144,
     },
-    native,
+    asModule(native),
   );
   const session = await manager.openSession(RESOLUTION, {
     devicePlatform: "ios-arm64",
@@ -332,7 +432,7 @@ test("M4 native status rejections map to EdgeFlowError and missing module report
       modelResidencyEstimateBytes: 2470068,
       workingSetEstimateBytes: 262144,
     },
-    native,
+    asModule(native),
   );
   raw.rejectWith = { code: 19, message: "pool full: quota exceeded" };
   await assert.rejects(

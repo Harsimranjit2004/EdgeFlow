@@ -234,7 +234,8 @@ export class EdgeFlowScheduler {
     return this.handleValue === null;
   }
 
-  private handle(): number {
+  /** Opaque scheduler token for M6 pipeline run options. */
+  get handle(): number {
     if (this.handleValue === null) throw closedHandleError("scheduler");
     return this.handleValue;
   }
@@ -257,7 +258,7 @@ export class EdgeFlowScheduler {
       payload.input = JSON.parse(encodeFloat32TensorWire(descriptor.input));
     }
     const result = JSON.parse(
-      await this.native.schedulerSubmit(this.handle(), JSON.stringify(payload)),
+      await this.native.schedulerSubmit(this.handle, JSON.stringify(payload)),
     ) as { accepted: boolean; task: number; status?: number; decision: SchedulerDecision };
     const task = result.accepted && result.task !== 0
       ? new EdgeFlowSchedulerTask(this.native, result.task, result.decision.taskId)
@@ -271,7 +272,7 @@ export class EdgeFlowScheduler {
   }
 
   async stats(): Promise<SchedulerStats> {
-    return JSON.parse(await this.native.schedulerGetStats(this.handle())) as SchedulerStats;
+    return JSON.parse(await this.native.schedulerGetStats(this.handle)) as SchedulerStats;
   }
 
   /** Stops workers, cancels queued work and releases the scheduler handle once. */

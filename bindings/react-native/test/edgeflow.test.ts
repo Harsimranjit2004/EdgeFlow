@@ -358,12 +358,12 @@ test("predict is asynchronous and does not block the JS thread", async () => {
 
 test("M14 SDK info and capability report expose only gated surface truth", () => {
   const facade = createEdgeFlow(new FakeNativeModule());
-  assert.equal(SDK_VERSION, "2.4.0");
+  assert.equal(SDK_VERSION, "2.5.0");
   assert.equal(SURFACE_VERSION, "edgeflow.sdk.surface.v2");
   assert.equal(ABI_VERSION, 1);
-  assert.equal(facade.sdkVersion, "2.4.0");
+  assert.equal(facade.sdkVersion, "2.5.0");
   assert.deepEqual(facade.sdkInfo, {
-    sdkVersion: "2.4.0",
+    sdkVersion: "2.5.0",
     abiVersion: 1,
     surfaceVersion: "edgeflow.sdk.surface.v2",
   });
@@ -374,17 +374,17 @@ test("M14 SDK info and capability report expose only gated surface truth", () =>
     "M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10",
   ]);
   assert.equal(report[0].status, "verified");
-  for (const row of report.slice(1, 6)) {
-    // M1 (models), M2 (trust), M3 (runtime), M4 (sessions), M5 (scheduler) are bound through the native modules.
+  for (const row of report.slice(1, 9)) {
+    // M1-M8 (models, trust, runtime, sessions, scheduler, pipeline, telemetry, contracts) are bound through the native modules.
     assert.equal(row.status, "verified");
     assert.equal(row.cAbi, "verified");
     assert.equal(row.binding, "verified");
     assert.doesNotMatch(row.note, /deferred/);
   }
-  for (const row of report.slice(6)) {
-    assert.equal(row.status, "gated");
+  for (const row of report.slice(9)) {
+    assert.equal(row.status, "verified");
     assert.equal(row.cAbi, "verified");
-    assert.equal(row.binding, "gated");
+    assert.equal(row.binding, "verified");
   }
 });
 
@@ -406,14 +406,16 @@ test("M14 additive status codes map names and errors without empty success", asy
   assert.equal(error.message, "signed manifest trust rejected");
 });
 
-test("M14 gated capability rows never imply callable language APIs", () => {
+test("M14 capability report keeps M0-M10 rows accurate (all verified in 2.5.0)", () => {
   const facade = createEdgeFlow(new FakeNativeModule());
   const gated = facade.capabilityReport().filter((row) => row.status === "gated");
-  assert.equal(gated.length, 5);
-  assert.deepEqual(gated.map((row) => row.milestone), ["M6", "M7", "M8", "M9", "M10"]);
-  for (const row of gated) {
-    assert.equal(row.binding, "gated");
-    assert.match(row.note, /deferred/);
+  assert.equal(gated.length, 0);
+  const verified = facade.capabilityReport().filter((row) => row.status === "verified");
+  assert.equal(verified.length, 11);
+  for (const row of verified) {
+    assert.equal(row.cAbi, "verified");
+    assert.equal(row.binding, "verified");
+    assert.doesNotMatch(row.note, /deferred/);
   }
 });
 
