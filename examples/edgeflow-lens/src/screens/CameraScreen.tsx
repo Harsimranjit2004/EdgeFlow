@@ -7,6 +7,7 @@ import {
   Text,
   View,
   requireNativeComponent,
+  Platform,
 } from "react-native";
 import type { LiveMetrics } from "@harsimranjit/edgeflow-sdk";
 import { CAMERA_COMPONENT_NAME, edgeflow, FACEMESH_MODEL, readLiveMetrics } from "../edgeflow/sdk";
@@ -21,7 +22,15 @@ interface NativeCameraProps {
   filterStyle: string;
 }
 
-const EdgeFlowCameraView = requireNativeComponent<NativeCameraProps>(CAMERA_COMPONENT_NAME);
+const EdgeFlowCameraView = (Platform.OS === "ios"
+  ? requireNativeComponent<NativeCameraProps>(CAMERA_COMPONENT_NAME)
+  : () => (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#05070c", padding: 24 }}>
+        <Text style={{ color: "#cbd5e1", fontSize: 14, textAlign: "center", lineHeight: 20 }}>
+          Live AR camera preview is iOS-only in this build.{"\n"}Photo Coach, Face Effects Studio and Gallery work on Android.
+        </Text>
+      </View>
+    )) as React.ComponentType<NativeCameraProps>;
 
 type FilterStyle = "none" | "glasses" | "hat" | "paint" | "neon";
 
