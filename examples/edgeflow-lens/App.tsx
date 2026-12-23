@@ -1,5 +1,6 @@
 import { StatusBar } from "expo-status-bar";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import * as FileSystem from "expo-file-system/legacy";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CameraScreen } from "./src/screens/CameraScreen";
 import { DiscoverScreen } from "./src/screens/DiscoverScreen";
@@ -8,6 +9,7 @@ import { GalleryScreen } from "./src/screens/GalleryScreen";
 import { ModelScreen } from "./src/screens/ModelScreen";
 import { DiagnosticsScreen } from "./src/screens/DiagnosticsScreen";
 import { colors, spacing } from "./src/theme";
+import { verifyBundledFaceMesh } from "./src/edgeflow/modelCheck";
 
 type Tab = "camera" | "discover" | "create" | "gallery" | "models";
 
@@ -34,6 +36,27 @@ const TAB_TITLES: Record<Exclude<Tab, "camera">, string> = {
 export default function App() {
   const [tab, setTab] = useState<Tab>(INITIAL_TAB);
   const [settingsOpen, setSettingsOpen] = useState(INITIAL_SETTINGS);
+
+  // Dev/evidence aid: exact builds with EXPO_PUBLIC_LENS_EVIDENCE_VERIFY=1 run the
+  // M1/M2/M3 verification at launch (whichever tab opens) and write the result JSON
+  // into the app container so device evidence does not depend on a tap.
+  useEffect(() => {
+    if (process.env.EXPO_PUBLIC_LENS_EVIDENCE_VERIFY !== "1") return;
+    (async () => {
+      const documentDir = FileSystem.documentDirectory;
+      if (!documentDir) return;
+      const modelsPath = `${decodeURIComponent(documentDir.replace(/^file:\/\//, ""))}models/`;
+      let payload: unknown;
+      try {
+        payload = await verifyBundledFaceMesh(modelsPath, Math.floor(Date.now() / 1000));
+      } catch (error) {
+        payload = { error: error instanceof Error ? error.message : String(error) };
+      }
+      await FileSystem.writeAsStringAsync(`${documentDir}models/verification-result.json`, JSON.stringify(payload, null, 2)).catch(
+        () => undefined,
+      );
+    })();
+  }, []);
 
   function selectTab(next: Tab) {
     setSettingsOpen(false);

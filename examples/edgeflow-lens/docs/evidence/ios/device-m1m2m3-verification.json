@@ -1,0 +1,190 @@
+{
+  "ok": true,
+  "steps": [
+    {
+      "id": "runtime_probe",
+      "label": "Runtime capabilities (M3 probe)",
+      "ok": true,
+      "detail": "executorch 1.5.0 · snapshot 4fd20e82d3428a03… · ops inventory unknown (probe-needed) · backend cpu (observed unknown)"
+    },
+    {
+      "id": "trust_verify",
+      "label": "Signed manifest verification (M2)",
+      "ok": true,
+      "detail": "trusted · publisher org.edgeflow.lens · key lens-dev-1 · signatures 1/1 · trusted"
+    },
+    {
+      "id": "integrity",
+      "label": "Artifact integrity (M2)",
+      "ok": true,
+      "detail": "2470068 bytes · sha256 01a62af25f903880… matches manifest"
+    },
+    {
+      "id": "registry_reconcile",
+      "label": "Registry reconcile (M1)",
+      "ok": true,
+      "detail": "transient recovered 0 · quarantined 0 · pointers cleared 0 · corrupt metadata 0"
+    },
+    {
+      "id": "import_signed",
+      "label": "Signed import → install (M2 + M1)",
+      "ok": true,
+      "detail": "state installed · version 1 · digest 1a7cfb4b10b455c0…"
+    },
+    {
+      "id": "activate",
+      "label": "Activate (M1)",
+      "ok": true,
+      "detail": "active generation 1"
+    },
+    {
+      "id": "lease",
+      "label": "Version lease (M1)",
+      "ok": true,
+      "detail": "leased v1 (state installed) and released"
+    },
+    {
+      "id": "compatibility",
+      "label": "Compatibility check (M1)",
+      "ok": true,
+      "detail": "compatible · reasons 0 · source EdgeFlow ExecuTorch adapter capa · compatible"
+    },
+    {
+      "id": "resolve",
+      "label": "Pinned resolution (M3)",
+      "ok": true,
+      "detail": "compatible · reasons 0x0 · runtime executorch 1.5.0 · snapshot 4fd20e82d342… · compatible"
+    },
+    {
+      "id": "cache",
+      "label": "Storage accounting (M1)",
+      "ok": true,
+      "detail": "1 installed · 2470068 unique bytes · 0 orphan blobs"
+    }
+  ],
+  "manifestDigest": "1a7cfb4b10b455c026b31876a0e39b5599d0345f2953504b47a8ddf9cc01889e",
+  "record": {
+    "modelId": "org.edgeflow.facemesh",
+    "version": 1,
+    "variant": "fp32",
+    "manifestDigest": "1a7cfb4b10b455c026b31876a0e39b5599d0345f2953504b47a8ddf9cc01889e",
+    "artifactSha256": "01a62af25f9038801edf65e5433348b83d0f40359e4c800114d9fa70e3b2ee8a",
+    "artifactBytes": 2470068,
+    "artifactCount": 1,
+    "state": 5,
+    "active": true,
+    "activeGeneration": 1,
+    "precision": "fp32",
+    "backend": "cpu",
+    "quality": ""
+  },
+  "generation": 1,
+  "capabilities": {
+    "runtimeId": "executorch",
+    "runtimeVersion": "1.5.0",
+    "buildId": "1.5.0+unknown",
+    "reportVersion": "1.5.0+unknown",
+    "runtimeAbiVersion": 1,
+    "version": {
+      "major": 1,
+      "minor": 5,
+      "patch": 0
+    },
+    "source": "EdgeFlow ExecuTorch adapter capability report (ADR-0007/ADR-0020)",
+    "confidence": 80,
+    "snapshotKey": "4fd20e82d3428a03ad9735dc82d2bf455e9813efddad321af3d9b4deae3ea7fb",
+    "supportedFormats": [
+      "pte"
+    ],
+    "supportedPrecisions": [
+      "fp32"
+    ],
+    "supportedDtypes": [
+      "float32"
+    ],
+    "operatorInventoryKnown": false,
+    "supportedOps": [],
+    "capabilityState": [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "configuredBackend": "cpu",
+    "observedBackend": "unknown"
+  },
+  "verdict": {
+    "verdict": 1,
+    "publisherId": "org.edgeflow.lens",
+    "keyId": "lens-dev-1",
+    "manifestDigest": "1a7cfb4b10b455c026b31876a0e39b5599d0345f2953504b47a8ddf9cc01889e",
+    "metadataDigest": "985fd814df4487e86fda788e594d8d8b42a90b1de01a086dfbedbea9b8088e5e",
+    "metadataVersion": 1,
+    "rollbackEpoch": 1,
+    "issuedAt": 1766000000,
+    "expiresAt": 1900000000,
+    "validSignatures": 1,
+    "requiredSignatures": 1,
+    "reason": "trusted"
+  },
+  "compatibility": {
+    "modelId": "org.edgeflow.facemesh",
+    "version": 1,
+    "variant": "fp32",
+    "manifestDigest": "1a7cfb4b10b455c026b31876a0e39b5599d0345f2953504b47a8ddf9cc01889e",
+    "state": 5,
+    "verdict": 2,
+    "reasons": 0,
+    "detail": "compatible",
+    "source": "EdgeFlow ExecuTorch adapter capa",
+    "confidence": 80,
+    "precision": "fp32",
+    "backend": "cpu",
+    "quality": ""
+  },
+  "resolution": {
+    "modelId": "org.edgeflow.facemesh",
+    "version": 1,
+    "variant": "fp32",
+    "manifestDigest": "1a7cfb4b10b455c026b31876a0e39b5599d0345f2953504b47a8ddf9cc01889e",
+    "artifactSha256": "01a62af25f9038801edf65e5433348b83d0f40359e4c800114d9fa70e3b2ee8a",
+    "artifactBytes": 2470068,
+    "runtimeId": "executorch",
+    "runtimeVersion": "1.5.0",
+    "buildId": "1.5.0+unknown",
+    "snapshotKey": "4fd20e82d3428a03ad9735dc82d2bf455e9813efddad321af3d9b4deae3ea7fb",
+    "state": 5,
+    "verdict": 2,
+    "reasons": 0,
+    "detail": "compatible"
+  },
+  "trustReusedFromM1Fallback": false
+}

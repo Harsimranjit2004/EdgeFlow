@@ -1,7 +1,7 @@
 # EdgeFlow Lens
 
 A private, offline-first AI camera app powered by the published EdgeFlow mobile SDK
-(`@harsimranjit/edgeflow-sdk@2.2.0`). One consumer experience — live AR face filters, a measured
+(`@harsimranjit/edgeflow-sdk@2.5.0`). One consumer experience — live AR face filters, a measured
 Photo Coach, a Face Effects Studio, a local gallery and an effects/models store — built around
 what the real public SDK can execute on a physical iPhone today.
 
@@ -17,7 +17,7 @@ what the real public SDK can execute on a physical iPhone today.
 | **Discover** | Choose/take a photo and get Photo Coach tips (move closer, step back, center, keep face in frame, level, lighting, hold still, good framing) with the measurements behind them. | EdgeFlow M0 public facade (`createEngine → createPredictor → warm → predict`) on a 192×192 crop of the photo; thresholds in `src/edgeflow/photoMath.js`, documented in `docs/photo-coach.md`. |
 | **Create** | Pick a photo, apply Glasses/Hat/Face Paint/Neon with Soft/Medium/Full strength, compare original, save a PNG to the local gallery, or share it. | Same EdgeFlow Face Mesh landmarks; effects drawn with React Native views; PNG export via `react-native-view-shot`. |
 | **Gallery** | Your photos and creations in app-private storage: add from library, take a photo, share, delete; shows item count and storage used. | App-private `Documents/lens/gallery/` + `expo-file-system`; `expo-sharing`. No cloud sync. |
-| **Models** | See included Face Mesh effects; browse a catalog of extra packs, download + verify (byte size and SHA-256) + install + remove; storage used. | App-level pack store (`expo-crypto`, `expo-file-system`); EdgeFlow M0 predictor loads verified `.pte` files. Extra packs show "coming soon" until converted. |
+| **Models** | See included Face Mesh effects; **Run on-device verification** — EdgeFlow M1 registry/import/activate/lease/cache, M2 signed-manifest verification (pinned dev root, Ed25519) + artifact integrity, M3 runtime probe and pinned resolution; browse a catalog of extra packs, download + verify (byte size and SHA-256) + install + remove; storage used. | EdgeFlow `EdgeFlowModel` module (M1/M2/M3); app pack store (`expo-crypto`, `expo-file-system`); EdgeFlow M0 predictor loads verified `.pte` files. Extra packs show "coming soon" until converted. |
 | **Settings ⚙** | Privacy summary, on-device inference check (M0 smoke run), SDK/package identity, model contract + digest, capability report, live metrics (FPS, p50/p95/p99, drops, stale, queue, errors, memory), licenses. | Public SDK exports + `edgeflow.liveMetrics()`. |
 
 ## What is not implemented (and why)

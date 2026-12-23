@@ -11,26 +11,45 @@ const app = JSON.parse(readFileSync(new URL("app.json", root), "utf8"));
 const sdk = require("@harsimranjit/edgeflow-sdk");
 
 test("installed dependency is the official registry package, not a local alias", () => {
-  assert.equal(pkg.dependencies["@harsimranjit/edgeflow-sdk"], "2.2.0");
+  assert.equal(pkg.dependencies["@harsimranjit/edgeflow-sdk"], "2.5.0");
   const entry = lock.packages["node_modules/@harsimranjit/edgeflow-sdk"];
-  assert.equal(entry.version, "2.2.0");
-  assert.equal(entry.resolved, "https://registry.npmjs.org/@harsimranjit/edgeflow-sdk/-/edgeflow-sdk-2.2.0.tgz");
-  assert.equal(
-    entry.integrity,
-    "sha512-sCCgOtsyz/whKtcpc/is1WfBx7p6vvktkOqUPIrTM89hmLjLo4QBik3ZDabMNJiZ/6phmGlcfOLwQ9/BKXuTJQ==",
-  );
+  assert.equal(entry.version, "2.5.0");
+  assert.equal(entry.resolved, "https://registry.npmjs.org/@harsimranjit/edgeflow-sdk/-/edgeflow-sdk-2.5.0.tgz");
+  assert.equal(entry.integrity, "sha512-w3bigg0T8N2boxbSfHtvf2ae/wDThc/oI5DfffVEeyDRunqxTWPE3NSJuPSINr+sqWEtBh1BRkQ8yd4+yFoqCA==");
   assert.equal(existsSync(new URL("node_modules/@harsimranjit/edgeflow-sdk/package.json", root)), true);
 });
 
-test("published v2 surface is M0-only and M1-M10 are gated", () => {
-  assert.equal(sdk.SDK_VERSION, "2.2.0");
+test("published v2.5 surface binds M0-M10 through EdgeFlowModel and EdgeFlowRuntime", () => {
+  assert.equal(sdk.SDK_VERSION, "2.5.0");
   assert.equal(sdk.SURFACE_VERSION, "edgeflow.sdk.surface.v2");
   assert.equal(sdk.ABI_VERSION, 1);
   const rows = sdk.CAPABILITY_REPORT;
   assert.equal(rows.length, 11);
-  assert.equal(rows.find((r) => r.milestone === "M0").binding, "verified");
-  for (const row of rows.filter((r) => r.milestone !== "M0")) {
-    assert.equal(row.binding, "gated", `${row.milestone} should be gated`);
+  for (const row of rows) {
+    assert.equal(row.status, "verified", `${row.milestone} should be verified`);
+    assert.equal(row.binding, "verified", `${row.milestone} binding should be verified`);
+    assert.equal(row.cAbi, "verified");
+  }
+  for (const name of [
+    "openModelRegistry",
+    "openTrustStore",
+    "probeRuntimeCapabilities",
+    "openSessionManager",
+    "openScheduler",
+    "compilePipeline",
+    "openTelemetry",
+    "openPredictorRegistry",
+    "openReliabilityEngine",
+    "openStream",
+    "EdgeFlowSessionManager",
+    "EdgeFlowScheduler",
+    "EdgeFlowPipelinePlan",
+    "EdgeFlowTelemetry",
+    "EdgeFlowPredictorRegistry",
+    "EdgeFlowReliabilityEngine",
+    "EdgeFlowStream",
+  ]) {
+    assert.equal(name in sdk, true, `expected public export ${name}`);
   }
   for (const forbidden of [
     "ef_stream",
@@ -49,14 +68,27 @@ test("published v2 surface is M0-only and M1-M10 are gated", () => {
   }
 });
 
-test("published 2.2.0 tarball ships the iOS native reference module and Expo plugin, but no Android module", () => {
+test("published 2.5.0 tarball ships the iOS native modules (M0/M1-M3/M4-M10) and Expo plugin, but no Android module", () => {
   const sdkRoot = new URL("node_modules/@harsimranjit/edgeflow-sdk/", root);
   const files = readdirSync(sdkRoot, { recursive: true }).map(String);
   assert.equal(files.some((f) => f.endsWith("EdgeFlowCameraView.mm")), true);
   assert.equal(files.some((f) => f.endsWith("EdgeFlowModule.mm")), true);
+  assert.equal(files.some((f) => f.endsWith("EdgeFlowModelModule.mm")), true);
+  assert.equal(files.some((f) => f.endsWith("EdgeFlowRuntimeModule.mm")), true);
+  assert.equal(files.some((f) => f.endsWith("EdgeFlowBridge.h")), true);
   assert.equal(files.some((f) => f.includes("native/ios/assets/facemesh.pte")), true);
+  assert.equal(files.some((f) => f.includes("native/ios/runtime/iphoneos/libedgeflow_runtime.a")), true);
   assert.equal(existsSync(new URL("app.plugin.js", sdkRoot)), true);
   assert.equal(files.some((f) => /android|\.kt$|\.java$/i.test(f)), false);
+});
+
+test("EdgeFlow Lens model verification uses only public SDK exports and never logs or uploads", () => {
+  const source = readFileSync(new URL("src/edgeflow/modelCheck.ts", root), "utf8");
+  assert.match(source, /from "@harsimranjit\/edgeflow-sdk"/);
+  assert.equal(source.includes("NativeModules"), false);
+  assert.equal(/\bconsole\.(log|warn|error|debug)\b/.test(source), false);
+  assert.equal(/https?:\/\//.test(source), false);
+  assert.equal(/\bfetch\(/.test(source), false);
 });
 
 test("app resolves EdgeFlow from installed node_modules and never calls private native APIs", () => {

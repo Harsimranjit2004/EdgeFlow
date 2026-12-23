@@ -13,10 +13,10 @@ import {
 import type { BundledFaceMeshModel, EdgeFlowFacade, LiveMetrics, SdkCapability } from "@harsimranjit/edgeflow-sdk";
 
 export const PACKAGE_NAME = "@harsimranjit/edgeflow-sdk";
-export const PACKAGE_VERSION = "2.2.0";
-export const REGISTRY_URL = "https://registry.npmjs.org/@harsimranjit/edgeflow-sdk/-/edgeflow-sdk-2.2.0.tgz";
+export const PACKAGE_VERSION = "2.5.0";
+export const REGISTRY_URL = "https://registry.npmjs.org/@harsimranjit/edgeflow-sdk/-/edgeflow-sdk-2.5.0.tgz";
 // Updated after the 2.1.0 registry publication.
-export const PACKAGE_INTEGRITY = "sha512-sCCgOtsyz/whKtcpc/is1WfBx7p6vvktkOqUPIrTM89hmLjLo4QBik3ZDabMNJiZ/6phmGlcfOLwQ9/BKXuTJQ==";
+export const PACKAGE_INTEGRITY = "sha512-w3bigg0T8N2boxbSfHtvf2ae/wDThc/oI5DfffVEeyDRunqxTWPE3NSJuPSINr+sqWEtBh1BRkQ8yd4+yFoqCA==";
 export const CAMERA_COMPONENT_NAME = LIVE_REFERENCE_CAMERA_COMPONENT;
 export const FACEMESH_MODEL: BundledFaceMeshModel = BUNDLED_FACEMESH_MODEL;
 
@@ -80,6 +80,6 @@ export async function readLiveMetrics(): Promise<LiveMetrics | null> {
 }
 
 export const MODEL_LIFECYCLE_BLOCKER =
-  "Model install, select, verify, trust/integrity and runtime resolution are not exported by the installed public package; the capability matrix marks M1–M10 language bindings as gated. A bundled FaceMesh reference model ships as a package resource, explicitly labeled as not M1/M2 registry-verified; no mock install action is shown as functional.";
+  "The installed public package (2.5.0) binds M1–M10 through the EdgeFlowModel and EdgeFlowRuntime native modules: model registry/signed trust/runtime resolution, sessions/leases, scheduler/admission, pipeline DAG, telemetry, contracts/predictors, reliability and bounded stream. The bundled FaceMesh reference model is verified on-device through the M1/M2/M3 card in Models.";
 
 export { CAPABILITY_REPORT, EdgeFlowStatus, RunState };

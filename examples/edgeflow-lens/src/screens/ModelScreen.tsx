@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import * as FileSystem from "expo-file-system/legacy";
 import { Badge, Card, KeyValue } from "../components/Ui";
 import { FACEMESH_MODEL } from "../edgeflow/sdk";
+import { verifyBundledFaceMesh, type ModelVerification } from "../edgeflow/modelCheck";
 import { colors, radius, spacing } from "../theme";
 import {
   installPack,
@@ -29,6 +31,44 @@ export function ModelScreen() {
   const [installState, setInstallState] = useState<Record<string, string>>({});
   const [storageMB, setStorageMB] = useState<number | null>(null);
   const [showTechnical, setShowTechnical] = useState(false);
+  const [verification, setVerification] = useState<ModelVerification | null>(null);
+  const [verifying, setVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
+  async function runVerification() {
+    setVerifying(true);
+    setVerifyError(null);
+    const evidence = process.env.EXPO_PUBLIC_LENS_EVIDENCE_VERIFY === "1";
+    let documentDir: string | null = null;
+    try {
+      documentDir = FileSystem.documentDirectory;
+      if (!documentDir) throw new Error("app document directory unavailable");
+      // EdgeFlow's C ABI takes filesystem paths, while Expo exposes file:// URIs.
+      const modelsPath = `${decodeURIComponent(documentDir.replace(/^file:\/\//, ""))}models/`;
+      const result = await verifyBundledFaceMesh(modelsPath, Math.floor(Date.now() / 1000));
+      setVerification(result);
+      if (evidence) {
+        await FileSystem.writeAsStringAsync(`${documentDir}models/verification-result.json`, JSON.stringify(result, null, 2)).catch(
+          () => undefined,
+        );
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      setVerifyError(message);
+      if (evidence && documentDir) {
+        await FileSystem.writeAsStringAsync(`${documentDir}models/verification-result.json`, JSON.stringify({ error: message })).catch(
+          () => undefined,
+        );
+      }
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  useEffect(() => {
+    if (process.env.EXPO_PUBLIC_LENS_EVIDENCE_VERIFY === "1") void runVerification();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,6 +159,56 @@ export function ModelScreen() {
         </Text>
       </Card>
 
+      <Card
+        title="EdgeFlow model verification"
+        subtitle="Registers the bundled Face Mesh with the on-device EdgeFlow model registry (M1), verifies its signed manifest and artifact digest (M2), and resolves it against the probed runtime snapshot (M3)."
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Run on-device EdgeFlow model verification"
+          onPress={() => void runVerification()}
+          disabled={verifying}
+          style={({ pressed }) => [styles.verifyButton, pressed && { opacity: 0.8 }, verifying && { opacity: 0.6 }]}
+        >
+          <Text style={styles.verifyButtonText}>{verifying ? "Verifying on-device…" : "Run on-device verification"}</Text>
+        </Pressable>
+        {verifying ? (
+          <View style={styles.verifyRow}>
+            <ActivityIndicator color={colors.accent} />
+            <Text style={styles.footnote}>EdgeFlow registry, trust store and runtime probe running…</Text>
+          </View>
+        ) : null}
+        {verifyError ? <Text style={styles.warnText}>Verification failed: {verifyError}</Text> : null}
+        {verification ? (
+          <View style={styles.steps}>
+            <View style={styles.badgeRow}>
+              <Badge label={verification.ok ? "all checks passed" : "see details"} tone={verification.ok ? "ok" : "warn"} />
+              <Badge label={`digest ${verification.manifestDigest ? `${verification.manifestDigest.slice(0, 12)}…` : "—"}`} tone="info" />
+              {verification.generation != null ? <Badge label={`generation ${verification.generation}`} tone="neutral" /> : null}
+            </View>
+            {verification.steps.map((step) => (
+              <View key={step.id} style={styles.stepRow}>
+                <Text style={[styles.stepMark, step.ok ? { color: colors.accent } : { color: colors.warn }]}>{step.ok ? "✓" : "!"}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.stepLabel}>{step.label}</Text>
+                  <Text style={styles.stepDetail}>{step.detail}</Text>
+                </View>
+              </View>
+            ))}
+            {verification.trustReusedFromM1Fallback ? (
+              <Text style={styles.footnote}>
+                EdgeFlow trust verification is fail-closed: a repeated verification of the same signed metadata is rejected by the durable
+                freshness policy, so this run continued with the M1 registry path.
+              </Text>
+            ) : null}
+          </View>
+        ) : (
+          <Text style={styles.footnote}>
+            Signs are checked against the development trust root bundled in this app (assets/trust) with Ed25519. Nothing is uploaded.
+          </Text>
+        )}
+      </Card>
+
       <Card title="Storage">
         <KeyValue label="Model storage used" value={storageMB == null ? "…" : `${storageMB.toFixed(1)} MB`} />
         <KeyValue label="Installed packs" value={`${Object.values(installState).filter((s) => s === "installed").length}`} />
@@ -191,9 +281,10 @@ export function ModelScreen() {
 
       <Card title="About verification">
         <Text style={styles.body}>
-          Downloaded packs are verified by exact byte size and SHA-256 in the app before installation, and only ExecuTorch .pte files
-          are accepted. EdgeFlow SDK 2.2.0 does not expose signed model trust (M1/M2) to apps yet, so Lens never claims a pack is
-          registry-signed.
+          The bundled Face Mesh goes through the EdgeFlow M1 registry with the M2 signed-manifest + artifact-integrity path and
+          M3 runtime resolution (see the verification card). Packs downloaded from the catalog are verified by exact byte size and
+          SHA-256 in the app before installation and only ExecuTorch .pte files are accepted; catalog packs are not signed yet, so
+          Lens labels them as app-verified rather than EdgeFlow-trusted.
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -237,6 +328,23 @@ const styles = StyleSheet.create({
     borderColor: "#1d6b58",
   },
   effectChipText: { color: colors.accent, fontSize: 11, fontWeight: "700" },
+  verifyButton: {
+    minHeight: 46,
+    borderRadius: radius.sm,
+    backgroundColor: colors.accentDark,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+  },
+  verifyButtonText: { color: colors.accent, fontSize: 13, fontWeight: "700" },
+  verifyRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  steps: { gap: 8 },
+  stepRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  stepMark: { fontSize: 13, fontWeight: "800", width: 14 },
+  stepLabel: { color: colors.text, fontSize: 12, fontWeight: "700" },
+  stepDetail: { color: colors.muted, fontSize: 10, lineHeight: 15 },
   catalogRow: {
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
