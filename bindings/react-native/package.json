@@ -1,8 +1,8 @@
 {
   "name": "@harsimranjit/edgeflow-sdk",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "private": false,
-  "description": "EdgeFlow SDK v2.5 iOS native modules + React Native/Expo facade over frozen C ABI v1: M0 engine/predictor/run, M1 models, M2 trust, M3 runtime (EdgeFlowModel); M4 sessions, M5 scheduler, M6 pipeline, M7 telemetry, M8 contracts/predictors, M9 reliability, M10 stream (EdgeFlowRuntime)",
+  "description": "EdgeFlow SDK v2.5.1 \u2026",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "files": [

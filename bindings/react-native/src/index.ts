@@ -314,13 +314,15 @@ export type {
   TensorSpec,
 } from "./types";
 
-export const SDK_VERSION = "2.5.0";
+export const SDK_VERSION = "2.5.1";
 export const SURFACE_VERSION = "edgeflow.sdk.surface.v2";
 export const ABI_VERSION = 1;
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
 /** Native component name exported by the package's Expo config plugin (iOS reference view). */
 export const LIVE_REFERENCE_CAMERA_COMPONENT = "EdgeFlowCameraView";
+/** ARKit face-anchored 3D lens view (USDZ assets, e.g. aviator.usdz); iOS TrueDepth devices only. */
+export const AR_LENS_COMPONENT = "EdgeFlowARLensView";
 export const LIVE_FILTER_STYLES = ["none", "glasses", "hat", "paint", "neon"] as const;
 export type LiveFilterStyle = (typeof LIVE_FILTER_STYLES)[number];
 

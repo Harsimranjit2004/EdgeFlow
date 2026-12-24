@@ -14,6 +14,17 @@ import { CAMERA_COMPONENT_NAME, edgeflow, FACEMESH_MODEL, readLiveMetrics } from
 import { errorFor, type LiveErrorCode } from "../edgeflow/liveErrors";
 import { colors, radius, spacing } from "../theme";
 
+const ARLensView = requireNativeComponent<{
+  style?: object;
+  active: boolean;
+  paused: boolean;
+  lensOpacity: number;
+  lensScale: number;
+  lensOffsetY: number;
+  lensOffsetZ: number;
+  onTrackingChange?: (event: { nativeEvent: { tracking: boolean; supported: boolean } }) => void;
+}>("EdgeFlowARLensView");
+
 interface NativeCameraProps {
   style?: object;
   paused: boolean;
@@ -32,7 +43,7 @@ const EdgeFlowCameraView = (Platform.OS === "ios"
       </View>
     )) as React.ComponentType<NativeCameraProps>;
 
-type FilterStyle = "none" | "glasses" | "hat" | "paint" | "neon";
+type FilterStyle = "none" | "glasses" | "hat" | "paint" | "neon" | "aviator3d";
 
 const EFFECTS: { id: FilterStyle; label: string; glyph: string }[] = [
   { id: "none", label: "None", glyph: "○" },
@@ -40,6 +51,7 @@ const EFFECTS: { id: FilterStyle; label: string; glyph: string }[] = [
   { id: "hat", label: "Hat", glyph: "▲" },
   { id: "paint", label: "Paint", glyph: "◐" },
   { id: "neon", label: "Neon", glyph: "◎" },
+  { id: "aviator3d", label: "Aviator 3D", glyph: "🕶" },
 ];
 
 const STREAM_ERROR_MAP: Record<string, LiveErrorCode> = {
@@ -49,15 +61,46 @@ const STREAM_ERROR_MAP: Record<string, LiveErrorCode> = {
 };
 
 export function CameraScreen() {
+  if (Platform.OS === "ios") return <IosCameraScreen />;
+  return <AndroidCameraNotice />;
+}
+
+function AndroidCameraNotice() {
+  return (
+    <View style={styles.androidRoot}>
+      <View style={styles.androidCard}>
+        <Text style={styles.androidEyebrow}>EDGEFLOW LENS · ANDROID</Text>
+        <Text style={styles.androidTitle}>Live AR camera is iOS-only for now</Text>
+        <Text style={styles.androidBody}>
+          The live selfie-camera effects use the iPhone camera with Apple's Vision framework for face tracking. The Android
+          camera preview is not wired up in this build yet.
+        </Text>
+        <Text style={styles.androidBody}>
+          The rest of Lens runs on this phone with on-device EdgeFlow inference: Discover for the AI Photo Coach, Create for
+          the Face Effects Studio and stickers, Gallery for saved photos, and Models to verify the bundled Face Mesh
+          through the EdgeFlow model registry and signed trust.
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function IosCameraScreen() {
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [effect, setEffect] = useState<FilterStyle>("none");
   const [showLandmarks, setShowLandmarks] = useState(false);
   const [live, setLive] = useState<LiveMetrics | null>(null);
   const [errorCode, setErrorCode] = useState<LiveErrorCode | null>(null);
+  const [lensOpacity, setLensOpacity] = useState(1);
+  const [lensScale, setLensScale] = useState(1);
+  const [lensOffsetY, setLensOffsetY] = useState(0);
+  const [lensTracking, setLensTracking] = useState<boolean | null>(null);
+  const [lensSupported, setLensSupported] = useState(true);
+  const is3D = effect === "aviator3d";
 
   useEffect(() => {
-    if (!started) return undefined;
+    if (!started || effect === "aviator3d") return undefined;
     let cancelled = false;
     const poll = async () => {
       const stats = await readLiveMetrics();
@@ -76,7 +119,14 @@ export function CameraScreen() {
       clearInterval(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [started]);
+  }, [started, effect]);
+
+  useEffect(() => {
+    if (process.env.EXPO_PUBLIC_LENS_EVIDENCE_AR3D !== "1") return;
+    setEffect("aviator3d");
+    setStarted(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function startCamera() {
     if (!edgeflow.available) {
@@ -100,6 +150,7 @@ export function CameraScreen() {
   const active = started && !paused && streamState === "camera_active";
   const noFace = started && live != null && live.processedFrames > 0 && (!live.faceDetected || live.presence < 0.5);
   const error = errorCode ? errorFor(errorCode) : null;
+  const lensActive = is3D && started && !paused && lensTracking === true;
 
   if (!started) {
     return (
@@ -140,18 +191,48 @@ export function CameraScreen() {
 
   return (
     <View style={styles.stage}>
-      <EdgeFlowCameraView
-        style={StyleSheet.absoluteFill}
-        paused={paused}
-        meshVisible={showLandmarks}
-        overlayStyle="combined"
-        filterStyle={effect}
-      />
+      {is3D ? (
+        <ARLensView
+          style={StyleSheet.absoluteFill}
+          active={started}
+          paused={paused}
+          lensOpacity={lensOpacity}
+          lensScale={lensScale}
+          lensOffsetY={lensOffsetY}
+          lensOffsetZ={0}
+          onTrackingChange={(event) => {
+            setLensTracking(event.nativeEvent.tracking === true);
+            setLensSupported(event.nativeEvent.supported !== false);
+          }}
+        />
+      ) : (
+        <EdgeFlowCameraView
+          style={StyleSheet.absoluteFill}
+          paused={paused}
+          meshVisible={showLandmarks}
+          overlayStyle="combined"
+          filterStyle={effect}
+        />
+      )}
 
       <View style={styles.topBar} pointerEvents="box-none">
-        <View style={[styles.livePill, active ? styles.livePillActive : styles.livePillIdle]}>
-          <View style={[styles.liveDot, active ? styles.liveDotActive : styles.liveDotIdle]} />
-          <Text style={styles.liveText}>{active ? "LIVE" : paused ? "PAUSED" : streamState === "starting" ? "STARTING" : "STANDBY"}</Text>
+        <View style={[styles.livePill, (is3D ? lensActive : active) ? styles.livePillActive : styles.livePillIdle]}>
+          <View style={[styles.liveDot, (is3D ? lensActive : active) ? styles.liveDotActive : styles.liveDotIdle]} />
+          <Text style={styles.liveText}>
+            {is3D
+              ? paused
+                ? "PAUSED"
+                : lensActive
+                  ? "3D LENS · TRACKING"
+                  : "3D LENS · FIND FACE"
+              : active
+                ? "LIVE"
+                : paused
+                  ? "PAUSED"
+                  : streamState === "starting"
+                    ? "STARTING"
+                    : "STANDBY"}
+          </Text>
         </View>
         <View style={{ flex: 1 }} />
         <Pressable
@@ -164,9 +245,17 @@ export function CameraScreen() {
         </Pressable>
       </View>
 
-      {noFace && !paused ? (
+      {!is3D && noFace && !paused ? (
         <View style={styles.noFaceHint} pointerEvents="none">
           <Text style={styles.noFaceText}>Show your face to try this effect</Text>
+        </View>
+      ) : null}
+
+      {is3D && !paused && lensTracking !== true ? (
+        <View style={styles.noFaceHint} pointerEvents="none">
+          <Text style={styles.noFaceText}>
+            {lensSupported ? "Point the front camera at your face" : "3D lens needs a TrueDepth camera (front)"}
+          </Text>
         </View>
       ) : null}
 
@@ -212,6 +301,29 @@ export function CameraScreen() {
           })}
         </ScrollView>
 
+        {is3D ? (
+          <View style={styles.fitRow}>
+            <FitStepper
+              label="Size"
+              value={lensScale.toFixed(2)}
+              onMinus={() => setLensScale((v) => Math.max(0.6, Number((v - 0.04).toFixed(2))))}
+              onPlus={() => setLensScale((v) => Math.min(1.6, Number((v + 0.04).toFixed(2))))}
+            />
+            <FitStepper
+              label="Height"
+              value={`${lensOffsetY >= 0 ? "+" : ""}${(lensOffsetY * 1000).toFixed(0)}mm`}
+              onMinus={() => setLensOffsetY((v) => Number((v - 0.002).toFixed(3)))}
+              onPlus={() => setLensOffsetY((v) => Number((v + 0.002).toFixed(3)))}
+            />
+            <FitStepper
+              label="Tint"
+              value={lensOpacity.toFixed(1)}
+              onMinus={() => setLensOpacity((v) => Math.max(0.2, Number((v - 0.1).toFixed(1))))}
+              onPlus={() => setLensOpacity((v) => Math.min(1, Number((v + 0.1).toFixed(1))))}
+            />
+          </View>
+        ) : null}
+
         <View style={styles.controlsRow}>
           <Pressable
             accessibilityRole="button"
@@ -223,6 +335,7 @@ export function CameraScreen() {
             <Text style={styles.controlLabel}>{paused ? "Resume" : "Pause"}</Text>
           </Pressable>
 
+          {is3D ? null : (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={showLandmarks ? "Hide landmarks" : "Show landmarks"}
@@ -233,6 +346,7 @@ export function CameraScreen() {
             <Text style={styles.controlGlyph}>✳</Text>
             <Text style={styles.controlLabel}>Landmarks</Text>
           </Pressable>
+          )}
 
           <Pressable
             accessibilityRole="button"
@@ -244,12 +358,29 @@ export function CameraScreen() {
             <Text style={styles.controlLabel}>Stop</Text>
           </Pressable>
         </View>
-        {started && streamState === "starting" ? (
+        {!is3D && started && streamState === "starting" ? (
           <View style={styles.startingRow}>
             <ActivityIndicator color={colors.accent} size="small" />
             <Text style={styles.startingText}>Starting camera…</Text>
           </View>
         ) : null}
+      </View>
+    </View>
+  );
+}
+
+function FitStepper(props: { label: string; value: string; onMinus: () => void; onPlus: () => void }) {
+  return (
+    <View style={styles.fitGroup}>
+      <Text style={styles.fitLabel}>{props.label}</Text>
+      <View style={styles.fitControl}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${props.label}`} onPress={props.onMinus} style={styles.fitBtn}>
+          <Text style={styles.fitBtnText}>−</Text>
+        </Pressable>
+        <Text style={styles.fitValue}>{props.value}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${props.label}`} onPress={props.onPlus} style={styles.fitBtn}>
+          <Text style={styles.fitBtnText}>+</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -435,4 +566,23 @@ const styles = StyleSheet.create({
   controlLabel: { color: colors.muted, fontSize: 10, fontWeight: "700" },
   startingRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8 },
   startingText: { color: colors.muted, fontSize: 12 },
+  fitRow: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingHorizontal: 4, paddingBottom: 8 },
+  fitGroup: { flex: 1, gap: 4 },
+  fitLabel: { color: colors.muted, fontSize: 10, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.6 },
+  fitControl: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "rgba(8,12,18,0.72)", borderRadius: 999, borderWidth: 1, borderColor: "rgba(109,127,146,0.4)", paddingHorizontal: 4 },
+  fitBtn: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  fitBtnText: { color: colors.text, fontSize: 16, fontWeight: "800" },
+  fitValue: { color: colors.text, fontSize: 12, fontWeight: "700" },
+  androidRoot: { flex: 1, backgroundColor: colors.bg, padding: spacing.lg, justifyContent: "center" },
+  androidCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  androidEyebrow: { color: colors.accent, fontSize: 10, fontWeight: "800", letterSpacing: 1.4 },
+  androidTitle: { color: colors.text, fontSize: 20, fontWeight: "800" },
+  androidBody: { color: colors.muted, fontSize: 13, lineHeight: 20 },
 });

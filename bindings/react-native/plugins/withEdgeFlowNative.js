@@ -9,7 +9,7 @@ const path = require("path");
 
 const PACKAGE_ROOT = path.resolve(__dirname, "..");
 const NATIVE_ROOT = path.join(PACKAGE_ROOT, "native", "ios");
-const SOURCE_FILES = ["EdgeFlowModule.mm", "EdgeFlowCameraView.mm", "EdgeFlowModelModule.mm", "EdgeFlowRuntimeModule.mm"];
+const SOURCE_FILES = ["EdgeFlowModule.mm", "EdgeFlowCameraView.mm", "EdgeFlowModelModule.mm", "EdgeFlowRuntimeModule.mm", "EdgeFlowARLensView.mm"];
 const HEADER_FILES = ["EdgeFlowLiveStats.h", "EdgeFlowBridge.h"];
 
 function quote(value) {
@@ -33,6 +33,10 @@ function stageFiles(projectRoot, iosRoot, appName) {
     throw new Error("withEdgeFlowNative: package native/ios/assets/facemesh.pte is missing");
   }
   fs.copyFileSync(model, path.join(destination, "facemesh.pte"));
+  const lens = path.join(NATIVE_ROOT, "assets", "aviator.usdz");
+  if (fs.existsSync(lens)) {
+    fs.copyFileSync(lens, path.join(destination, "aviator.usdz"));
+  }
 }
 
 module.exports = function withEdgeFlowNative(config) {
@@ -66,6 +70,9 @@ module.exports = function withEdgeFlowNative(config) {
       project.addSourceFile(`${appName}/${name}`, { target: target.uuid }, groupKey);
     }
     project.addResourceFile(`${appName}/facemesh.pte`, { target: target.uuid }, groupKey);
+    if (fs.existsSync(path.join(NATIVE_ROOT, "assets", "aviator.usdz"))) {
+      project.addResourceFile(`${appName}/aviator.usdz`, { target: target.uuid }, groupKey);
+    }
 
     const relInclude = path.relative(iosRoot, path.join(NATIVE_ROOT, "include"));
     const relRuntime = path.relative(iosRoot, path.join(NATIVE_ROOT, "runtime"));
@@ -81,6 +88,8 @@ module.exports = function withEdgeFlowNative(config) {
       "-framework", "Vision",
       "-framework", "CoreImage",
       "-framework", "AVFoundation",
+      "-framework", "ARKit",
+      "-framework", "SceneKit",
       "-lc++",
       "-lz",
     ];

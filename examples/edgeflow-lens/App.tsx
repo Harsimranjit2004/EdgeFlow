@@ -1,7 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
 import * as FileSystem from "expo-file-system/legacy";
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { CameraScreen } from "./src/screens/CameraScreen";
 import { DiscoverScreen } from "./src/screens/DiscoverScreen";
 import { CreateScreen } from "./src/screens/CreateScreen";
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: 8,
-    paddingBottom: 24,
+    paddingBottom: Platform.OS === "android" ? 54 : 24,
     paddingHorizontal: spacing.sm,
   },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 52, gap: 3 },

@@ -358,12 +358,12 @@ test("predict is asynchronous and does not block the JS thread", async () => {
 
 test("M14 SDK info and capability report expose only gated surface truth", () => {
   const facade = createEdgeFlow(new FakeNativeModule());
-  assert.equal(SDK_VERSION, "2.5.0");
+  assert.equal(SDK_VERSION, "2.5.1");
   assert.equal(SURFACE_VERSION, "edgeflow.sdk.surface.v2");
   assert.equal(ABI_VERSION, 1);
-  assert.equal(facade.sdkVersion, "2.5.0");
+  assert.equal(facade.sdkVersion, "2.5.1");
   assert.deepEqual(facade.sdkInfo, {
-    sdkVersion: "2.5.0",
+    sdkVersion: "2.5.1",
     abiVersion: 1,
     surfaceVersion: "edgeflow.sdk.surface.v2",
   });
