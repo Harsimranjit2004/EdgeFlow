@@ -10,3 +10,10 @@
 - Runtime files: `aviator.glb` and `aviator.usdz` exported from the same Blender scene; `preview.png` is a transparent 512×512 orthographic front render.
 - USDZ: Preview Surface materials, lens opacity 0.65, no texture assets.
 - License/attribution: no third-party license or attribution applies; created for this project.
+
+## AR variant (aviator_ar.usdz / .glb)
+
+Front-only mesh for ARKit face lenses: temple arms trimmed at the hinge (depth <= 10 mm) and
+nose pads removed. ARKit front-camera face tracking has no occlusion mesh, so full temples
+show as lines over the cheeks and pads show through the lenses. The SDK ships this variant as
+`native/ios/assets/aviator.usdz` (bundle resource name `aviator`); the full model stays here.

@@ -47,11 +47,11 @@ type FilterStyle = "none" | "glasses" | "hat" | "paint" | "neon" | "aviator3d";
 
 const EFFECTS: { id: FilterStyle; label: string; glyph: string }[] = [
   { id: "none", label: "None", glyph: "○" },
+  { id: "aviator3d", label: "Aviator 3D", glyph: "🕶" },
   { id: "glasses", label: "Glasses", glyph: "◉" },
   { id: "hat", label: "Hat", glyph: "▲" },
   { id: "paint", label: "Paint", glyph: "◐" },
   { id: "neon", label: "Neon", glyph: "◎" },
-  { id: "aviator3d", label: "Aviator 3D", glyph: "🕶" },
 ];
 
 const STREAM_ERROR_MAP: Record<string, LiveErrorCode> = {

@@ -211,9 +211,9 @@ static const CGFloat kLensModelWidth = 0.1327;
   }
   if (surfaceZ < -0.4f) surfaceZ = 0.0f;
 
-  // Face mesh max|x| includes the hidden temple/ear-side shell, ~1.25x the
-  // visible face width, so aim at 0.82 * mesh width for glasses ~ face width.
-  const CGFloat targetScale = MAX(0.70, MIN(1.30, ((2.0 * maxAbsX) * 0.82) / kLensModelWidth));
+  // Face mesh max|x| includes the hidden temple/ear-side shell, ~1.2x the
+  // visible face width, so aim at 0.93 * mesh width for glasses ~ face width.
+  const CGFloat targetScale = MAX(0.70, MIN(1.30, ((2.0 * maxAbsX) * 0.93) / kLensModelWidth));
   // Model origin is at the top of the bridge; lens centres sit ~13 mm below the
   // origin at scale 1, so raise the origin to seat lens centres on the eye line.
   const CGFloat targetY = eyeLineY + 0.007 * targetScale;
